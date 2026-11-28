@@ -8,6 +8,22 @@ from pathlib import Path
 
 HISTORICO = Path("historico.json")
 DIAS_SEM_REPETIR = 14
+LADO_MIN_FOTO = 700            # px: foto menor que isso fica pixelada na arte 1080x1350
+REPROVADAS = Path("reprovadas.json")  # {id: motivo}: reprovadas à mão ao olhar a foto
+
+# Marcas famosas de terceiros: não usamos a imagem delas (nem anúncio que se pareça com elas).
+MARCAS_TERCEIROS = {
+    "apple", "iphone", "ipad", "airpods", "airpod", "macbook", "samsung", "galaxy", "xiaomi", "redmi",
+    "poco", "motorola", "jbl", "bose", "sony", "playstation", "xbox", "nintendo", "lg", "philips",
+    "nike", "adidas", "puma", "oakley", "lacoste", "gucci", "chanel", "dior", "stanley", "yeti",
+    "dyson", "garmin", "gopro", "huawei", "lenovo", "dell", "hp", "logitech", "razer", "harman",
+    "beats", "marshall", "ray-ban", "rayban", "havaianas", "hering", "disney", "marvel", "pokemon",
+}
+# Sinais de que o anúncio imita produto de marca famosa.
+TERMOS_IMITACAO = {
+    "pop up", "popup", "similar", "inspirado", "inspired", "replica", "copia", "paralelo",
+    "primeira linha",
+}
 SIMILARIDADE_MIN = 0.6  # proporção de palavras em comum para considerar o mesmo produto
 
 # Suplementos e produtos de saúde pedem alegações que não podemos garantir: ficam de fora.
@@ -34,6 +50,32 @@ def _palavras(titulo: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", sem_acento))
 
 
+def _norm(titulo: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", titulo.lower()).encode("ascii", "ignore").decode()
+    return " ".join(re.findall(r"[a-z0-9]+", sem_acento))
+
+
+def motivo_marca(o: dict) -> str | None:
+    """Marca famosa de terceiros ou anúncio que imita uma: devolve o motivo, ou None se estiver ok."""
+    texto = " " + _norm(o["titulo"]) + " "
+    for termo in sorted(MARCAS_TERCEIROS):
+        if f" {_norm(termo)} " in texto:
+            return f"marca de terceiros: {termo}"
+    for termo in sorted(TERMOS_IMITACAO):
+        if f" {termo} " in texto:
+            return f"parece imitação de marca famosa: {termo}"
+    return None
+
+
+def carregar_reprovadas(caminho: Path = REPROVADAS) -> dict:
+    return json.loads(caminho.read_text()) if caminho.exists() else {}
+
+
+def filtrar_fotos(ofertas: list[dict], lado_menor, minimo: int = LADO_MIN_FOTO) -> list[dict]:
+    """Tira fotos pequenas. `lado_menor(url)` devolve o menor lado da imagem em px."""
+    return [o for o in ofertas if lado_menor(o["foto"]) >= minimo]
+
+
 def e_saude(o: dict) -> bool:
     palavras = _palavras(o["titulo"])
     return bool(palavras & PALAVRAS_SAUDE)
@@ -58,6 +100,7 @@ def carregar_historico(caminho: Path = HISTORICO) -> dict:
 
 
 def filtrar_e_ranquear(ofertas: list[dict], historico: dict, hoje: date | None = None,
+                       reprovadas: dict | None = None,
                        min_avaliacao: float = 4.5, min_desconto: float = 10) -> list[dict]:
     hoje = hoje or date.today()
     corte = hoje - timedelta(days=DIAS_SEM_REPETIR)
@@ -65,6 +108,7 @@ def filtrar_e_ranquear(ofertas: list[dict], historico: dict, hoje: date | None =
         o for o in ofertas
         if o["avaliacao"] >= min_avaliacao and o["desconto_pct"] >= min_desconto
         and o["foto"] and o["link_afiliado"] and not e_saude(o)
+        and motivo_marca(o) is None and o["id"] not in (reprovadas or {})
         and date.fromisoformat(historico.get(o["id"], "1970-01-01")) < corte
     ]
     return sorted(agrupar_repetidos(boas), key=nota, reverse=True)

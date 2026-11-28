@@ -123,10 +123,13 @@ def _gradiente_v(w, h, topo, base):
 
 
 def _brilho(img, cx, cy, raio, cor, forca):
-    """Brilho radial suave centrado em (cx, cy), coordenadas 1080."""
+    """Brilho radial suave centrado em (cx, cy), coordenadas 1080. Chega a zero na borda (sem quadrado)."""
+    import numpy as np
     n = _s(raio * 2)
-    g = Image.radial_gradient("L").resize((n, n)).point(lambda v: max(0, int((255 - v) * forca / 255)))
-    img.paste(Image.new("RGB", (n, n), cor), (_s(cx) - n // 2, _s(cy) - n // 2), g)
+    yy, xx = np.mgrid[0:n, 0:n]
+    dist = np.sqrt((xx - n / 2) ** 2 + (yy - n / 2) ** 2) / (n / 2)
+    alfa = (np.clip(1 - dist, 0, 1) ** 1.7 * forca).astype("uint8")
+    img.paste(Image.new("RGB", (n, n), cor), (_s(cx) - n // 2, _s(cy) - n // 2), Image.fromarray(alfa, "L"))
 
 
 def _cena() -> Image.Image:

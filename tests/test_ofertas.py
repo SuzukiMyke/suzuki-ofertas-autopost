@@ -53,3 +53,29 @@ def test_bloqueia_suplementos_e_saude():
               "Colágeno Hidrolisado Vitamina C", "Termogênico Pré-Treino Cafeína"):
         assert filtrar_e_ranquear([_oferta(2, t)], {}, date(2026, 12, 1)) == []
     assert len(filtrar_e_ranquear([ok], {}, date(2026, 12, 1))) == 1
+
+
+def test_recusa_marca_de_terceiros_e_imitacao():
+    from ofertas.ranking import motivo_marca
+    assert motivo_marca(_oferta(1, "Capa Case para iPhone 15 Pro")) is not None
+    assert motivo_marca(_oferta(1, "Fone Bluetooth Sem Fio Pop-Up Cancelamento de Ruído")) is not None
+    assert motivo_marca(_oferta(1, "Fone Tipo AirPods Pro")) is not None
+    assert motivo_marca(_oferta(1, "Cabo USB Tipo C 2m Reforçado")) is None
+    assert motivo_marca(_oferta(1, "Pilha AAA Recarregável 4 unidades")) is None
+    assert motivo_marca(_oferta(1, "Omeleteira Elétrica Agratto Mr Cheff Inox")) is None
+
+
+def test_ranking_recusa_marca_e_reprovadas():
+    marca = _oferta(1, "Fone Bluetooth Pop-Up Premium")
+    manual = _oferta(2, "Fone de Ouvido Sem Fio Com Cancelamento")
+    ok = _oferta(3, "Garrafa Térmica Inox 1 Litro")
+    r = filtrar_e_ranquear([marca, manual, ok], {}, date(2026, 12, 1),
+                           reprovadas={manual["id"]: "foto mostra iPhone"})
+    assert [o["id"] for o in r] == [ok["id"]]
+
+
+def test_recusa_foto_pequena():
+    from ofertas.ranking import filtrar_fotos
+    grande, pequena = _oferta(1, "A"), _oferta(2, "B")
+    grande["foto"], pequena["foto"] = "g", "p"
+    assert filtrar_fotos([grande, pequena], {"g": 1000, "p": 586}.get) == [grande]

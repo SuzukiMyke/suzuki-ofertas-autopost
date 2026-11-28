@@ -35,3 +35,21 @@ def test_pagina_tem_todos_os_links_precos_e_aviso():
     h = pagina([{**OFERTA, "id": "shopee:1"}, o2], "28/11/2026")
     assert OFERTA["link_afiliado"] in h and o2["link_afiliado"] in h
     assert "R$ 42,89" in h and "R$ 194,95" in h and AVISO in h and "#publi" in h
+
+
+def test_nome_curto_nunca_corta_com_reticencias():
+    from artes.estilos import nome_exibicao
+    o = {"id": "shopee:0", "titulo": "Fone de Ouvido Sem Fio Com Cancelamento De Ruído Bluetooth Pop-Up"}
+    nome = nome_exibicao(o)
+    assert "…" not in nome and "..." not in nome and len(nome) <= 30
+    assert nome.split()[-1].lower() not in ("de", "com", "para", "e", "sem")
+    assert o["titulo"].startswith(nome)  # só palavras inteiras do título original
+    assert nome_exibicao({**o, "nome": "Fone Bluetooth"}) == "Fone Bluetooth"
+
+
+def test_tres_estilos_1080x1350():
+    from artes.estilos import arte_a, arte_b, arte_c
+    o = {**OFERTA, "id": "shopee:0", "preco": 1234.56, "preco_original": 2999.99}
+    foto = Image.new("RGBA", (400, 500), (120, 120, 120, 255))
+    for fn in (arte_a, arte_b, arte_c):
+        assert fn(o, foto).size == (W, H)
