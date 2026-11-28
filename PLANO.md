@@ -1,0 +1,53 @@
+# Plano — Suzuki Ofertas no automático
+
+Aprovado pelo dono em 28/11/2026. Ordem de execução abaixo; cada etapa só começa quando a anterior gerou resultado visível.
+
+## Decisões já tomadas
+- Fontes: **Shopee** (API de afiliado aprovada) e **Amazon** (tem acesso; atenção: a PA-API 5 foi substituída pela **Creators API** em 2026, com OAuth e credenciais novas — confirmar qual ele tem). Mercado Livre não tem API: fica de fora ou entra manual depois. Ele tem outras contas de afiliado.
+- Preço aparece na arte, com "Preço sujeito a alteração" (sem horário).
+- Simplificação aprovada: burocracia antiga congelada; aprovação via Metricool.
+- Tudo feito pela IA. O dono só aprova. Frequência: a IA gerencia, começando devagar e ajustando pelas métricas.
+- Orçamento: aceita pagar com cautela, **sempre avisado antes**.
+
+## Pendência a avaliar
+- O "agente de ofertas" que já alimenta os grupos de WhatsApp/Telegram: descobrir onde roda e se exporta dados (o dono não sabe). Se exportar, vira fonte extra. Não bloqueia nada: Shopee + Amazon bastam.
+
+## Etapa 1 — Ofertas reais (custo zero)
+- Cliente Shopee Affiliate Open API (GraphQL `https://open-api.affiliate.shopee.com.br/graphql`, assinatura SHA256 com AppId+Secret): `productOfferV2` (título, foto, preço, desconto, comissão, link) e `generateShortLink`.
+- Cliente Amazon Creators API (depois da Shopee).
+- Ranking simples: desconto %, comissão, preço atrativo, avaliação/vendas; sem repetir produto em 14 dias (arquivo `historico.json`).
+- Saída: `ofertas/AAAA-MM-DD.json`.
+- Atenção: a assinatura da Shopee precisa do Secret dentro do container (não é token de cabeçalho). Combinar com o dono a forma mais segura disponível no ambiente.
+
+## Etapa 2 — Artes que vendem (custo zero no início)
+Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do produto:
+- **Oferta única:** produto grande recortado (rembg), "DE R$ X" riscado, "POR R$ Y" enorme em amarelo, selo "-NN%", logo da loja, logo Suzuki, "Preço sujeito a alteração".
+- **Carrossel "Top 5 achadinhos até R$ NN":** capa com gancho forte, 1 produto por slide, último slide = "Comente QUERO" / "Link na bio" / grupos WhatsApp e Telegram.
+- **Story diário** com a melhor oferta.
+- Legenda escrita pelo Claude: 1ª linha gancho, preço, CTA único, "#publi | link de afiliado", 3–5 hashtags.
+- Mostrar amostras ao dono antes de seguir.
+
+## Etapa 3 — Agendamento automático
+- Imagens publicadas em URL pública → Metricool (rascunho/revisão) → dono aprova no celular.
+- Tarefa agendada diária na nuvem: ofertas → ranking → artes → legenda → Metricool.
+- Ritmo inicial sugerido: 1 post de feed/dia + 1 story/dia; Reels entram na etapa 4.
+- Relatório semanal pelas métricas do Metricool (alcance, salvamentos, envios, seguidores) e ajuste automático do mix.
+
+## Etapa 4 — IA paga, Reels e crescimento (só com aprovação de custo)
+- Nano Banana Pro (edição): coloca o produto real num cenário bonito. ~US$ 0,15/imagem.
+- Kling (imagem→vídeo) para Reels de 5–10 s a partir da foto real. ~US$ 0,07/s (2.5 Turbo) → ~US$ 0,35–0,70 por Reel.
+- Música em alta pelo próprio Metricool ao agendar Reel.
+- Comentário→DM com link (ManyChat Pro ~US$ 15/mês, ou similar nacional como Youze).
+- Otimizar bio, destaques e fixados.
+
+## Estimativa de custo mensal (fase de teste)
+| Item | Custo |
+|---|---|
+| APIs Shopee / Amazon | grátis |
+| Claude (texto e código) | dentro da assinatura atual |
+| Metricool | plano atual; Starter ~US$ 20/mês só se faltar recurso |
+| Imagens IA (~60/mês) | ~US$ 9 |
+| Reels IA (~30/mês, 5 s) | ~US$ 10 |
+| ManyChat (opcional, etapa 4) | ~US$ 15 |
+| **Total teste** | **~US$ 20–35/mês (+ US$ 20 se Metricool Starter)** |
+Valores de referência de nov/2026 (fal.ai, Metricool); confirmar antes de ativar cada item. Teto no código: US$ 25/mês até o dono aumentar.

@@ -1,0 +1,23 @@
+# suzuki-ofertas-autopost — instruções para o Claude
+
+Projeto: postagens automáticas, feitas 100% por IA, para o Instagram **@suzukiofertas** (perfil de ofertas/achadinhos com links de afiliado; canais também no WhatsApp e Telegram). O dono não cria conteúdo: a IA escolhe a oferta, escreve, gera a arte e agenda. Ele só aprova no celular.
+
+Leia `PLANO.md` antes de qualquer trabalho.
+
+## Regras de ouro (aprendidas na auditoria de 28/11/2026)
+1. **Simplicidade acima de tudo.** O projeto anterior (repos `SuzukiOfertas-Instagram-*`) gastou 13 dias e ~22 mil linhas em segurança/burocracia (assinaturas Ed25519, manifestos, portões fail-closed) e publicou ZERO posts. Não repetir: nada de atestados, ledgers, matrizes de requisitos ou contratos entre "chats". Testes só para o que quebra de verdade (preço, link, formato da imagem).
+2. **Entregar post real rápido.** Cada etapa termina com algo que dá para ver no celular.
+3. **Produto sempre real.** A foto do produto vem da loja (API de afiliado). IA pode criar fundo/cenário/vídeo a partir da foto real, nunca inventar o produto, preço ou característica.
+4. **Preço pode aparecer**, sempre vindo da API no momento da geração, com o aviso "Preço sujeito a alteração". Legenda sempre com "#publi | link de afiliado".
+5. **Aprovação humana = Metricool.** Posts entram como rascunho/revisão no Metricool; o dono aprova no app. Nunca publicar direto sem aprovação até ele liberar.
+6. **Custo controlado.** Toda chamada paga (imagem/vídeo IA) passa por um contador com teto mensal (`ORCAMENTO_MENSAL_USD`, padrão 25). Estourou → para e avisa.
+7. **Segredos** nunca no código nem no git. Usar Network Secrets/variáveis do ambiente.
+
+## Reaproveitar do projeto antigo (repo público SuzukiMyke/SuzukiOfertas-Instagram-Media, branch `claude/wizardly-gauss-d6f47h`)
+- `brand/logo-suzuki-ofertas.png` e paleta (`brand/identidade-visual.md`): azul #012D6B, azul vivo #034EE7, vermelho #F60213, amarelo #FEC618, branco.
+- Ideias de render em `gerador/render.py` e `gerador/layouts.py` (Pillow, recorte sem deformar, quebra de linha) e `reels/reel_gen/` (FFmpeg). Copiar só o necessário; não importar o resto.
+
+## Metricool
+- Marca `suzukiofertas`, brandId **8137623**, fuso **America/Sao_Paulo**. Ferramentas MCP `mcp__Metricool_Social_Media_Management__*`.
+- `createScheduledPostForReview` exige plano com equipe; se falhar, usar `createScheduledPost` como rascunho.
+- Imagens precisam de URL pública (ex.: raw.githubusercontent.com de um repo público, ou Cloudflare R2).
