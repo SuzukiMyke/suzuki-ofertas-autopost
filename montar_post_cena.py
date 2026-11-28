@@ -6,7 +6,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H = 1080, 1350
 AZUL, VERMELHO, AMARELO = (1, 45, 107), (246, 2, 19), (254, 198, 24)
 F = "/usr/share/fonts/opentype/inter/"
-def fonte(n, t): return ImageFont.truetype(F + n, t)
+WIN = {"Inter-ExtraBold.otf": "ariblk.ttf", "Inter-Black.otf": "ariblk.ttf",
+       "Inter-Medium.otf": "arial.ttf"}  # plano B no Windows (sem a fonte Inter)
+def fonte(n, t):
+    try:
+        return ImageFont.truetype(F + n, t)
+    except OSError:
+        return ImageFont.truetype("C:/Windows/Fonts/" + WIN[n], t)
 
 def gradiente(h, de_cima, cor, a_max):
     g = Image.new("RGBA", (W, h))
