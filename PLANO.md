@@ -7,7 +7,8 @@ Aprovado pelo dono em 28/11/2026. Ordem de execução abaixo; cada etapa só com
 - Preço aparece na arte, com "Preço sujeito a alteração" (sem horário).
 - Simplificação aprovada: burocracia antiga congelada; aprovação via Metricool.
 - Tudo feito pela IA. O dono só aprova. Frequência: a IA gerencia, começando devagar e ajustando pelas métricas.
-- Orçamento: aceita pagar com cautela, **sempre avisado antes**.
+- Orçamento: até **R$ 200/mês** aprovado, **sempre avisado antes** de ativar cada item pago.
+- Amazon: o dono já usa a **Creators API** (confirmado).
 
 ## Pendência a avaliar
 - O "agente de ofertas" que já alimenta os grupos de WhatsApp/Telegram: descobrir onde roda e se exporta dados (o dono não sabe). Se exportar, vira fonte extra. Não bloqueia nada: Shopee + Amazon bastam.
@@ -50,4 +51,4 @@ Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do prod
 | Reels IA (~30/mês, 5 s) | ~US$ 10 |
 | ManyChat (opcional, etapa 4) | ~US$ 15 |
 | **Total teste** | **~US$ 20–35/mês (+ US$ 20 se Metricool Starter)** |
-Valores de referência de nov/2026 (fal.ai, Metricool); confirmar antes de ativar cada item. Teto no código: US$ 25/mês até o dono aumentar.
+Valores de referência de nov/2026 (fal.ai, Metricool); confirmar antes de ativar cada item. Teto no código: R$ 200/mês (aprovado pelo dono), avisando o custo antes de ativar cada item.

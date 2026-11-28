@@ -10,7 +10,7 @@ Leia `PLANO.md` antes de qualquer trabalho.
 3. **Produto sempre real.** A foto do produto vem da loja (API de afiliado). IA pode criar fundo/cenário/vídeo a partir da foto real, nunca inventar o produto, preço ou característica.
 4. **Preço pode aparecer**, sempre vindo da API no momento da geração, com o aviso "Preço sujeito a alteração". Legenda sempre com "#publi | link de afiliado".
 5. **Aprovação humana = Metricool.** Posts entram como rascunho/revisão no Metricool; o dono aprova no app. Nunca publicar direto sem aprovação até ele liberar.
-6. **Custo controlado.** Toda chamada paga (imagem/vídeo IA) passa por um contador com teto mensal (`ORCAMENTO_MENSAL_USD`, padrão 25). Estourou → para e avisa.
+6. **Custo controlado.** Toda chamada paga (imagem/vídeo IA) passa por um contador com teto mensal (`ORCAMENTO_MENSAL_BRL`, padrão 200 (aprovado pelo dono em 28/11/2026; avisar o custo antes de ativar cada item pago)). Estourou → para e avisa.
 7. **Segredos** nunca no código nem no git. Usar Network Secrets/variáveis do ambiente.
 
 ## Reaproveitar do projeto antigo (repo público SuzukiMyke/SuzukiOfertas-Instagram-Media, branch `claude/wizardly-gauss-d6f47h`)
