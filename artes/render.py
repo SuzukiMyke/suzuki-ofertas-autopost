@@ -122,6 +122,13 @@ def _gradiente_v(w, h, topo, base):
     return g.resize((w, h))
 
 
+def _brilho(img, cx, cy, raio, cor, forca):
+    """Brilho radial suave centrado em (cx, cy), coordenadas 1080."""
+    n = _s(raio * 2)
+    g = Image.radial_gradient("L").resize((n, n)).point(lambda v: max(0, int((255 - v) * forca / 255)))
+    img.paste(Image.new("RGB", (n, n), cor), (_s(cx) - n // 2, _s(cy) - n // 2), g)
+
+
 def _cena() -> Image.Image:
     rnd = random.Random(7)
     parede = _gradiente_v(_s(W), _s(SUPERFICIE_Y), (250, 238, 224), (240, 212, 178))
@@ -131,20 +138,32 @@ def _cena() -> Image.Image:
 
     luz = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(luz)
-    for x0, larg in ((-60, 150), (150, 110), (330, 80)):  # raios de luz da janela
-        d.polygon([(_s(x0), 0), (_s(x0 + larg), 0), (_s(x0 + larg + 380), _s(SUPERFICIE_Y + 80)),
-                   (_s(x0 + 380), _s(SUPERFICIE_Y + 80))], fill=(255, 250, 238, 70))
-    for _ in range(16):  # bokeh
-        x, y, r = rnd.randint(500, 1080), rnd.randint(0, 700), rnd.randint(18, 55)
-        d.ellipse([_s(x - r), _s(y - r), _s(x + r), _s(y + r)], fill=(255, 244, 214, rnd.randint(40, 90)))
-    luz = luz.filter(ImageFilter.GaussianBlur(_s(28)))
+    for x0, larg in ((-40, 130), (170, 90), (330, 60)):  # faixas de luz da janela, bem suaves
+        d.polygon([(_s(x0), 0), (_s(x0 + larg), 0), (_s(x0 + larg + 420), _s(SUPERFICIE_Y + 80)),
+                   (_s(x0 + 420), _s(SUPERFICIE_Y + 80))], fill=(255, 252, 240, 60))
+    luz = luz.filter(ImageFilter.GaussianBlur(_s(30)))
     img.paste(luz, (0, 0), luz)
+    _brilho(img, 150, 120, 620, (255, 250, 235), 150)       # luz entrando pela janela
+    _brilho(img, 900, 330, 380, (255, 226, 160), 70)        # calor do lado direito
+
+    bk = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(bk)
+    for _ in range(22):  # bokeh: discos com borda mais clara
+        x, y, r = rnd.randint(620, 1080), rnd.randint(10, 700), rnd.randint(16, 60)
+        al = rnd.randint(28, 60)
+        d.ellipse([_s(x - r), _s(y - r), _s(x + r), _s(y + r)], fill=(255, 244, 214, al))
+    bk = bk.filter(ImageFilter.GaussianBlur(_s(7)))
+    img.paste(bk, (0, 0), bk)
 
     borda = Image.new("RGBA", img.size, (0, 0, 0, 0))  # brilho na quina da bancada
     ImageDraw.Draw(borda).rectangle([0, _s(SUPERFICIE_Y - 3), _s(W), _s(SUPERFICIE_Y + 5)], fill=(255, 250, 238, 200))
     borda = borda.filter(ImageFilter.GaussianBlur(_s(3)))
     img.paste(borda, (0, 0), borda)
-    return img
+    # vinheta suave + grão fino, para sair do aspecto "chapado"
+    vig = Image.radial_gradient("L").resize(img.size).point(lambda v: int(max(v - 150, 0) * 0.9))
+    img.paste(Image.new("RGB", img.size, (70, 40, 15)), (0, 0), vig)
+    ruido = Image.effect_noise(img.size, 14).convert("RGB")
+    return Image.blend(img, ImageChops.add(img, ruido, 1, -128), 0.35)
 
 
 def _sombra_chao(img, cx, base_y, largura):
@@ -155,9 +174,10 @@ def _sombra_chao(img, cx, base_y, largura):
     img.paste(cam, (0, 0), cam)
 
 
-def _colar_produto(img, rec, cx, base_y, caixa_w, caixa_h):
+def _colar_produto(img, rec, cx, base_y, caixa_w, caixa_h, brilho=0.75):
     """Produto em pé na bancada: sombra no chão e sombra projetada."""
     p = ImageOps.contain(rec, (_s(caixa_w), _s(caixa_h)), Image.LANCZOS)
+    _brilho(img, cx, base_y - p.height / K / 2, max(caixa_w, caixa_h) * brilho, (255, 248, 230), 170)
     _sombra_chao(img, cx, base_y, p.width / K * 0.9)
     x, y = _s(cx) - p.width // 2, _s(base_y) - p.height
     sh = Image.new("RGBA", p.size, (0, 0, 0, 0))
@@ -270,9 +290,10 @@ def _faixa_preco(img, o):
 
 def _cabecalho(img, linhas, cor2=VERMELHO):
     d = ImageDraw.Draw(img)
-    f1, f2 = fonte(104, True), fonte(104, True)
-    _texto(d, 56, 36, linhas[0], f1, AZUL, sombra=True)
-    _texto(d, 56, 140, linhas[1], f2, cor2, sombra=True)
+    f = fonte(104, True)
+    _texto(d, 56, 36, linhas[0], f, AZUL, sombra=True)
+    d.text((_s(56) + 4, _s(140) + 6), linhas[1], font=f, fill=(0, 0, 0, 70), stroke_width=_s(3), stroke_fill=(0, 0, 0, 70))
+    d.text((_s(56), _s(140)), linhas[1], font=f, fill=cor2, stroke_width=_s(3), stroke_fill=BRANCO)
 
 
 def _chip_info(img, o, y):
@@ -291,6 +312,17 @@ def _chip_info(img, o, y):
     _texto(d, 56 + 70, y + 12, texto, f, AZUL)
 
 
+def _chip_economia(img, o, y):
+    if not o.get("preco_original"):
+        return
+    d = ImageDraw.Draw(img)
+    texto = f"VOCÊ ECONOMIZA {reais(o['preco_original'] - o['preco'])}"
+    f = fonte(32)
+    larg = _larg(d, texto, f) + 56
+    _pilula(d, (56, y, 56 + larg, y + 62), AMARELO)
+    _texto(d, 84, y + 12, texto, f, AZUL)
+
+
 def arte_oferta(o: dict, rec: Image.Image, headline=("OFERTA", "DO DIA")) -> Image.Image:
     img = _cena()
     _cabecalho(img, headline)
@@ -300,7 +332,8 @@ def arte_oferta(o: dict, rec: Image.Image, headline=("OFERTA", "DO DIA")) -> Ima
     _pilula(d, (56, 268, 56 + _larg(d, nome, f_nome) + 56, 340), AZUL)
     _texto(d, 84, 281, nome, f_nome, BRANCO)
     _chip_info(img, o, 362)
-    _colar_produto(img, rec, 560, SUPERFICIE_Y + 70, 760, 640)
+    _chip_economia(img, o, 438)
+    _colar_produto(img, rec, 580, SUPERFICIE_Y + 70, 760, 560)
     if o["desconto_pct"] >= 5:
         _selo(img, 905, 470, f"-{o['desconto_pct']:.0f}%")
     _logo(img, 900, 30, 140)
@@ -310,14 +343,14 @@ def arte_oferta(o: dict, rec: Image.Image, headline=("OFERTA", "DO DIA")) -> Ima
 
 def arte_capa(titulo_linhas, subtitulo, recortes) -> Image.Image:
     img = _cena()
+    posicoes = ((205, 330, 370), (875, 330, 370), (540, 430, 400))  # centro por último (fica na frente)
+    for rec, (cx, cw, ch) in zip(recortes[:3], posicoes):
+        _colar_produto(img, rec, cx, SUPERFICIE_Y + 75, cw, ch, brilho=0.55)
     d = ImageDraw.Draw(img)
-    _logo(img, (W - 230) // 2, 36, 230)
-    _centro(d, 285, titulo_linhas[0], fonte(150, True), VERMELHO, sombra=True)
-    _centro(d, 440, titulo_linhas[1], fonte(96, True), AZUL, sombra=True)
-    _centro(d, 550, titulo_linhas[2], fonte(96, True), AZUL, sombra=True)
-    posicoes = ((215, 370, 400), (865, 370, 400), (540, 470, 440))
-    for rec, (cx, cw, ch) in sorted(zip(recortes[:3], posicoes), key=lambda t: t[1][2]):
-        _colar_produto(img, rec, cx, SUPERFICIE_Y + 60, cw, ch)
+    _logo(img, (W - 210) // 2, 36, 210)
+    _centro(d, 262, titulo_linhas[0], fonte(150, True), VERMELHO, sombra=True)
+    _centro(d, 415, titulo_linhas[1], fonte(96, True), AZUL, sombra=True)
+    _centro(d, 520, titulo_linhas[2], fonte(96, True), AZUL, sombra=True)
     _pilula(d, (110, 1150, 970, 1250), AZUL)
     _centro(d, 1170, subtitulo, fonte(50), BRANCO)
     _centro(d, 1275, "Arraste para o lado  >>", fonte(40), AZUL)
