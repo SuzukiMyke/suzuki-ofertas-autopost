@@ -24,3 +24,32 @@ def test_historico_14_dias():
     hoje = date(2026, 12, 1)
     assert filtrar_e_ranquear([o], {o["id"]: "2026-11-25"}, hoje) == []
     assert len(filtrar_e_ranquear([o], {o["id"]: "2026-11-10"}, hoje)) == 1
+
+
+def _oferta(i, titulo, preco=50.0, comissao="0.10"):
+    return normalizar({**NODE, "itemId": i, "productName": titulo, "price": str(preco),
+                       "commissionRate": comissao})
+
+
+def test_agrupa_anuncios_repetidos():
+    a = _oferta(1, "40 Peças / 46 Peças Jogo De Chave Catraca Caixa De Ferramentas", 29.90, "0.19")
+    b = _oferta(2, "Jogo De Chave Catraca 40 Peças Caixa De Ferramentas Completa", 28.99, "0.19")
+    c = _oferta(3, "Fone de Ouvido Bluetooth Sem Fio", 42.89)
+    r = filtrar_e_ranquear([a, b, c], {}, date(2026, 12, 1))
+    assert len(r) == 2
+    assert [o["preco"] for o in r if "Catraca" in o["titulo"]] == [28.99]  # empate de comissão: mais barato
+
+
+def test_agrupamento_prefere_maior_comissao():
+    a = _oferta(1, "Garrafa Térmica Inox 1 Litro Com Capa", 30.0, "0.10")
+    b = _oferta(2, "Garrafa Térmica Inox 1 Litro Com Capa Silicone", 35.0, "0.25")
+    r = filtrar_e_ranquear([a, b], {}, date(2026, 12, 1))
+    assert [o["id"] for o in r] == ["shopee:2"]
+
+
+def test_bloqueia_suplementos_e_saude():
+    ok = _oferta(1, "Fone de Ouvido Bluetooth")
+    for t in ("Creatina Monohidratada Pura 300g", "Whey Protein Concentrado 900g",
+              "Colágeno Hidrolisado Vitamina C", "Termogênico Pré-Treino Cafeína"):
+        assert filtrar_e_ranquear([_oferta(2, t)], {}, date(2026, 12, 1)) == []
+    assert len(filtrar_e_ranquear([ok], {}, date(2026, 12, 1))) == 1
