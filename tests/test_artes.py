@@ -12,8 +12,8 @@ def test_formato_preco():
 
 
 def test_imagens_1080x1350():
-    foto = Image.new("RGB", (500, 300), "gray")  # foto não quadrada: não pode quebrar nem deformar
-    for img in (arte_oferta(OFERTA, foto), arte_oferta(OFERTA, foto, 3), arte_capa(["A", "B", "C"], "x"), arte_final()):
+    foto = Image.new("RGBA", (500, 300), (120, 120, 120, 255))  # recorte não quadrado: não pode quebrar nem deformar
+    for img in (arte_oferta(OFERTA, foto), arte_oferta(OFERTA, foto, ("ACHADINHO", "#3")), arte_capa(["A", "B", "C"], "x", [foto] * 3), arte_final()):
         assert img.size == (W, H)
 
 
