@@ -1,28 +1,30 @@
 # Rotina diária (roda sozinha; o dono só aprova no Metricool)
 
-Fuso: America/Sao_Paulo. Post do Instagram às **12h**. Marca Metricool `suzukiofertas` (blogId 8137623).
+Fuso: America/Sao_Paulo. Post do Instagram às **12h**, publicado pela API da Meta (@suzukiofertas), depois do OK do dono no Telegram.
 Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pessoal ali).
 
 ## Preparar a sessão (sempre)
 1. Código está na branch `claude/confident-edison-deiukp`: `git fetch origin claude/confident-edison-deiukp && git checkout claude/confident-edison-deiukp`.
 2. `pip install -q -r requirements.txt`. Variáveis já existem no ambiente: TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, SHOPEE_APP_ID, SHOPEE_SECRET. Nunca imprimir nem gravar.
-3. Carregar as ferramentas do Metricool (ToolSearch "Metricool") antes de usar.
 
-## Passo 1 — gerar e agendar (todo dia ~21h)
-1. `python3 postar_dia.py` → imprime JSON com `agenda`, `data_post` e `info_metricool`.
-2. `createScheduledPost` com blogId 8137623, `date` = data_post + "-03:00", `info` = `info_metricool` EXATAMENTE como veio (é RASCUNHO: `draft: true`; não mudar).
-3. Do resultado, pegar `data.id` e `data.uuid` e rodar `python3 postar_dia.py --registrar AAAA-MM-DD ID UUID`.
-4. Se algo falhar, avisar o dono: `python3 -c "import telegram_bot as t; t.avisar_dono('⚠️ ...')"`. Nunca publicar direto.
+## Passo 1 — gerar e pedir aprovação (todo dia ~21h)
+1. `python3 postar_dia.py`: escolhe a oferta, gera arte e legenda, guarda na branch de dados e manda ao dono no Telegram a prévia com botões ✅ Aprovar / ❌ Cancelar.
+2. Se falhar, avisar o dono: `python3 -c "import telegram_bot as t; t.avisar_dono('⚠️ ...')"`.
 
 ## Passo 2 — conferir preço (todo dia 11:30, 30 min antes de publicar)
-1. `python3 verificar_preco.py` → JSON com `acao`:
-   - `nada`: não fazer nada (sem post, já tratado, ou a hora já passou — depois de postado ninguém mexe).
-   - `manter`: nada a fazer (cola e canal do Telegram já foram enviados pelo script).
-   - `refazer`: `updateScheduledPost` (id/uuid do JSON, blogId 8137623) com `info` = `info_metricool` do JSON. Depois ler o novo `id` no resultado de `getScheduledPosts` do dia e anotar se precisar.
-   - `cancelar`: `updateScheduledPost` mantendo o conteúdo e `draft: true` (tira da fila) — o script já avisou o dono no Telegram.
-2. Se o post ainda estiver como rascunho não aprovado (11:30), avisar o dono com `avisar_dono`.
+1. `python3 verificar_preco.py` e ler o JSON (`acao`): `nada` | `manter` | `refazer` | `cancelar`. O próprio script aplica tudo:
+   - `manter`: manda a cola ao dono e o post ao canal de teste; avisa se ainda não foi aprovado.
+   - `refazer`: gera a arte com o preço novo e pede NOVA aprovação (aprovação anterior vale só para a arte antiga).
+   - `cancelar`: avisa o dono; o post não sai.
+   - `nada`: já tratado, sem post, ou a hora já passou (depois de postado ninguém mexe).
+
+## Passo 3 — aprovar e publicar (GitHub Actions, a cada 5 min, não é sessão do Claude)
+`.github/workflows/publicar.yml` roda `aprovar_e_publicar.py`: registra os toques do dono e publica pela API da Meta
+só o que está **aprovado** e cuja hora (12h) já chegou. Nunca publica sem o toque em Aprovar; nunca mexe depois de publicado.
+Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, INSTAGRAM_TOKEN.
+O INSTAGRAM_TOKEN vale 60 dias: renovar antes (instagram.renovar_token()) e atualizar o segredo.
 
 ## Regras
 - Tolerância de preço: 5%. Acima disso refaz (ou cancela se deixou de ser oferta ou saiu do ar).
-- Custo zero: nada de IA paga aqui.
+- Custo zero: nada de IA paga aqui. Sem limite de 20 posts: o Metricool deixou de ser usado para publicar.
 - Canal do Telegram: por enquanto só o de teste `@SuzukiLab`.

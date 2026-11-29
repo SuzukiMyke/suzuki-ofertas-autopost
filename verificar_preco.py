@@ -2,7 +2,7 @@
 
 Uso: python3 verificar_preco.py [AAAA-MM-DD]     (padrão: hoje, horário de Brasília)
 Regras (decididas pelo dono): variação até 5% mantém; acima disso refaz ou cancela; depois que o post
-saiu, ninguém mexe. Imprime um JSON com a ação; o agente aplica no Metricool (refazer/cancelar).
+saiu, ninguém mexe. Cancelar/refazer são aplicados aqui mesmo; refazer pede nova aprovação ao dono.
 """
 import json
 import sys
@@ -24,20 +24,18 @@ def main(dia):
         return {"acao": "nada", "motivo": f"sem post agendado para {dia}"}
     if pl.agora_brt() >= datetime.fromisoformat(ag["data_post"]):
         return {"acao": "nada", "motivo": "hora de publicar já passou: não mexer depois de postado"}
-    if ag["status"] in ("cancelado", "verificado"):
+    if ag["status"] in ("cancelado", "rejeitado", "publicado", "falhou") or ag.get("preco_verificado"):
         return {"acao": "nada", "motivo": f"já tratado ({ag['status']})"}
 
     o = ag["oferta"]
     atual = shopee.buscar_por_id(o["id"])
     acao, motivo = pl.decidir(ag["preco_arte"], atual)
-    res = {"acao": acao, "motivo": motivo, "dia": dia, "metricool_id": ag.get("metricool_id"),
-           "metricool_uuid": ag.get("metricool_uuid")}
+    res = {"acao": acao, "motivo": motivo, "dia": dia}
 
     if acao == "cancelar":
         ag["status"] = "cancelado"
         pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Post de {dia} cancelado: {motivo}")
-        tg.avisar_dono(f"⚠️ O post de hoje às 12h foi CANCELADO: {motivo}.\n📦 {tg.nome_curto(o)}\n"
-                       "Se ele já estava aprovado no Metricool, confira se saiu da fila.")
+        tg.avisar_dono(f"⚠️ O post de hoje às {pl.HORA_POST}h foi CANCELADO: {motivo}.\n📦 {tg.nome_curto(o)}")
         return res
 
     img_rel = ag["imagem"]
@@ -51,7 +49,8 @@ def main(dia):
                    "url_imagem": pl.url_publica(img_rel),
                    "legenda": legenda_oferta(atual, ag["legenda"].splitlines()[0], pl.HASHTAGS)})
         pl.salvar_dados({img_rel: img_local}, f"Arte refeita para {dia}")
-        res["info_metricool"] = pl.info_metricool(ag)
+        ag["status"] = "aguardando"  # arte mudou: precisa de novo OK do dono
+        tg.pedir_aprovacao(dia, atual, img_local, f"{dia} às {pl.HORA_POST}h — ARTE REFEITA: {motivo}")
         o = atual
     else:
         img_local = pl.baixar_dados(img_rel, TMP / f"{dia}.jpg")
@@ -59,7 +58,9 @@ def main(dia):
     # Telegram com o preço de agora: cola ao dono (foto + botão copiar) e post no canal de teste
     res["telegram_cola"] = tg.enviar_cola(o, imagem=img_local)["message_id"]
     res["telegram_canal"] = tg.publicar_canal(o, img_local)["message_id"]
-    ag["status"] = "verificado"
+    if ag["status"] == "aguardando" and acao == "manter":
+        tg.avisar_dono(f"⏰ O post das {pl.HORA_POST}h ainda não foi aprovado. Toque em ✅ Aprovar na prévia acima.")
+    ag["preco_verificado"] = True
     pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Preço verificado para {dia}: {acao}")
     return res
 

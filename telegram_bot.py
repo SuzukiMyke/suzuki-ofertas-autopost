@@ -94,6 +94,36 @@ def avisar_dono(texto):
     return _chamar("sendMessage", {"chat_id": chat, "text": texto})
 
 
+def pedir_aprovacao(dia, oferta, imagem, quando):
+    """Prévia do post do Instagram para o dono, com botões Aprovar/Cancelar (nada publica sem o toque)."""
+    legenda = f"📸 Post do Instagram — {quando}\n📦 {nome_curto(oferta)}\n💰 {_preco(oferta)}\n\nAprovar para publicar?"
+    botoes = {"inline_keyboard": [[{"text": "✅ Aprovar", "callback_data": f"ap:{dia}"},
+                                   {"text": "❌ Cancelar", "callback_data": f"rj:{dia}"}]]}
+    with open(imagem, "rb") as f:
+        return _chamar("sendPhoto", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "caption": legenda,
+                                     "reply_markup": json.dumps(botoes)}, {"photo": f})
+
+
+def ler_cliques():
+    """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', dia, id_do_clique, message_id)].
+    Confirma as mensagens lidas (offset) para não repetir."""
+    dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
+    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"])})
+    cliques = []
+    for u in ups:
+        c = u.get("callback_query")
+        if c and str(c["from"]["id"]) == dono and ":" in c.get("data", ""):
+            acao, dia = c["data"].split(":", 1)
+            cliques.append((acao, dia, c["id"], c["message"]["message_id"]))
+    if ups:
+        _chamar("getUpdates", {"offset": ups[-1]["update_id"] + 1, "limit": 1})
+    return cliques
+
+
+def responder_clique(id_clique, texto):
+    _chamar("answerCallbackQuery", {"callback_query_id": id_clique, "text": texto})
+
+
 def publicar_canal(oferta, imagem=None):
     texto = texto_canal(oferta)
     if imagem and Path(imagem).exists():

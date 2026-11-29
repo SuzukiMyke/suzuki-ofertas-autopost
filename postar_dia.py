@@ -1,15 +1,14 @@
 """Rotina diária, passo 1: escolhe a oferta, gera a arte e a legenda, guarda tudo na branch de dados.
 
-Uso: python3 postar_dia.py            (imprime o JSON que o agente leva ao Metricool como RASCUNHO)
-Depois do Metricool: python3 postar_dia.py --registrar AAAA-MM-DD ID UUID
+Uso: python3 postar_dia.py   (gera, guarda e manda a prévia com botões Aprovar/Cancelar ao dono no Telegram)
 """
-import argparse
 import json
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import pipeline as pl
+import telegram_bot as tg
 from artes.legenda import GANCHOS, legenda_oferta
 from artes.render import baixar_foto, recortar_produto, arte_oferta
 from ofertas import shopee
@@ -41,26 +40,16 @@ def gerar():
         "legenda": legenda_oferta(o, GANCHOS[quando.toordinal() % len(GANCHOS)], pl.HASHTAGS),
         "imagem": rel,
         "url_imagem": pl.url_publica(rel),
-        "status": "gerado",
+        "status": "aguardando",
         "geracao": pl.agora_brt().isoformat(timespec="seconds"),
     }
     registrar([o], historico, caminho=TMP / "historico.json")
+    tg.pedir_aprovacao(dia, o, img_local, f"{dia} às {pl.HORA_POST}h")
     pl.salvar_dados({rel: img_local, pl.caminho_agenda(dia): ag,
                      "historico.json": json.loads((TMP / "historico.json").read_text())},
                     f"Post do dia {dia}: {o['titulo'][:50]}")
-    print(json.dumps({"agenda": pl.caminho_agenda(dia), "data_post": ag["data_post"],
-                      "info_metricool": pl.info_metricool(ag)}, ensure_ascii=False, indent=1))
-
-
-def registrar_metricool(dia, id_, uuid):
-    ag = pl.ler_dados(pl.caminho_agenda(dia))
-    ag.update({"metricool_id": id_, "metricool_uuid": uuid, "status": "agendado"})
-    pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Metricool registrado para {dia}")
-    print("registrado")
+    print(f"Prévia enviada ao dono. Post de {dia} às {pl.HORA_POST}h aguardando aprovação.")
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--registrar", nargs=3, metavar=("DIA", "ID", "UUID"))
-    a = p.parse_args()
-    registrar_metricool(*a.registrar) if a.registrar else gerar()
+    gerar()

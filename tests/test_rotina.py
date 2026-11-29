@@ -22,11 +22,13 @@ def test_decidir_cancela():
     assert pl.decidir(100, atual(130, desc=3))[0] == "cancelar"  # subiu e deixou de ser oferta
 
 
-def test_metricool_e_sempre_rascunho_com_link_na_legenda():
-    info = pl.info_metricool(AG)
-    assert info["draft"] is True and info["media"] == [AG["url_imagem"]]
-    assert info["providers"] == [{"network": "instagram"}] and "#publi | link de afiliado" in info["text"]
-    assert info["publicationDate"] == {"dateTime": "2026-11-30T12:00:00", "timezone": "America/Sao_Paulo"}
+def test_so_publica_aprovado_e_na_hora():
+    ag = dict(AG, status="aprovado")
+    assert not pl.deve_publicar(ag, datetime(2026, 11, 30, 11, 59))        # antes da hora
+    assert pl.deve_publicar(ag, datetime(2026, 11, 30, 12, 0))
+    assert pl.deve_publicar(ag, datetime(2026, 11, 30, 13, 0))             # aprovou tarde: sai assim que der
+    for st in ("aguardando", "rejeitado", "cancelado", "publicado", "falhou"):
+        assert not pl.deve_publicar(dict(AG, status=st), datetime(2026, 11, 30, 13, 0))
 
 
 def test_hora_do_post_12h():

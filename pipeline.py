@@ -1,7 +1,8 @@
 """Miolo da rotina diária: gerar post, guardar estado, decidir se o preço mudou demais.
 
+Publica direto pela API da Meta, mas só depois do toque em "Aprovar" no Telegram.
 Estado e imagens ficam na branch pública `claude/autopost-dados` (sem dado pessoal), porque cada
-sessão agendada começa do zero e a imagem precisa de URL pública para o Metricool.
+sessão agendada começa do zero e a imagem precisa de URL pública para a API do Instagram.
 """
 import json
 import shutil
@@ -51,24 +52,10 @@ def data_do_post(agora: datetime | None = None) -> datetime:
     return alvo if alvo - agora > timedelta(hours=1) else alvo + timedelta(days=1)
 
 
-# ---------- Metricool ----------
-def info_metricool(ag: dict) -> dict:
-    """Corpo `info` do createScheduledPost: RASCUNHO (o dono aprova no app; nunca publica sozinho)."""
-    return {
-        "autoPublish": True,
-        "draft": True,
-        "descendants": [],
-        "firstCommentText": "",
-        "hasNotReadNotes": False,
-        "media": [ag["url_imagem"]],
-        "mediaAltText": [],
-        "providers": [{"network": "instagram"}],
-        "publicationDate": {"dateTime": ag["data_post"], "timezone": FUSO},
-        "shortener": False,
-        "smartLinkData": {"ids": []},
-        "text": ag["legenda"],
-        "instagramData": {"type": "POST"},
-    }
+# ---------- aprovação e publicação ----------
+def deve_publicar(ag: dict, agora: datetime) -> bool:
+    """Só publica o que o dono aprovou, e só a partir da hora marcada. Nunca republica."""
+    return ag.get("status") == "aprovado" and agora >= datetime.fromisoformat(ag["data_post"])
 
 
 # ---------- estado na branch de dados ----------

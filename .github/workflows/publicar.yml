@@ -1,0 +1,33 @@
+name: Aprovar e publicar
+
+# A cada 5 minutos: registra os toques do dono no Telegram (Aprovar/Cancelar) e publica no Instagram
+# o que estiver aprovado e na hora. Segredos ficam em Settings > Secrets and variables > Actions.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python aprovar_e_publicar.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO_CHAT_ID: ${{ secrets.TELEGRAM_DONO_CHAT_ID }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
