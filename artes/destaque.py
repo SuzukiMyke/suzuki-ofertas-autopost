@@ -25,6 +25,19 @@ def _cor_dominante(rec: Image.Image) -> tuple:
     return tuple(int(0.55 * c + 0.45 * a) for c, a in zip((r, g, b), (3, 78, 231)))
 
 
+def _fundo_claro(cor) -> Image.Image:
+    topo, base = (252, 250, 246), (222, 228, 240)
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(topo, base)))
+    halo = Image.new("RGB", (W, H), (0, 0, 0))
+    ImageDraw.Draw(halo).ellipse([140, 380, W - 140, 1100], fill=tuple(int(c * 0.35) for c in cor))
+    halo = halo.filter(ImageFilter.GaussianBlur(170))
+    return ImageChops.screen(img, halo)
+
+
 def _fundo(cor) -> Image.Image:
     topo, base = (2, 22, 66), tuple(int(c * 0.55) for c in cor)
     img = Image.new("RGB", (W, H))
@@ -68,9 +81,9 @@ def _selo(img, cx, cy, texto):
     d.text((cx, cy + 2), texto, font=fonte("Inter-Black.otf", 62), fill="white", anchor="mm")
 
 
-def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image.Image:
+def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None, claro: bool = False) -> Image.Image:
     cor = _cor_dominante(rec)
-    img = _fundo(cor).convert("RGBA")
+    img = (_fundo_claro(cor) if claro else _fundo(cor)).convert("RGBA")
     d = ImageDraw.Draw(img)
 
     # produto grande, com sombra no chão
@@ -91,7 +104,8 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
     linhas, f = _quebrar(d, gancho, W - M - 190 - M)  # deixa o espaço do logo livre
     passo = f.size + 12
     for i, l in enumerate(linhas):
-        d.text((M, 60 + i * passo), l, font=f, fill="white", stroke_width=3, stroke_fill=(2, 22, 66))
+        d.text((M, 60 + i * passo), l, font=f, fill=(1, 45, 107) if claro else "white",
+               stroke_width=0 if claro else 3, stroke_fill=(2, 22, 66))
     d.rectangle([M + 2, 60 + len(linhas) * passo + 4, M + 172, 60 + len(linhas) * passo + 12], fill=AMARELO)
 
     # logo (círculo, canto direito)
@@ -100,10 +114,6 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
     m = Image.new("L", (L, L), 0)
     ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
     img.paste(lg, (W - M - L, 52), m)
-
-    # selo de desconto sobre o produto
-    if o["desconto_pct"] >= 5:
-        _selo(img, 860, 520, f"-{o['desconto_pct']:.0f}%")
 
     # faixa de baixo: preço, CTA e aviso
     faixa = Image.new("RGBA", (W, 250), (0, 0, 0, 0))
@@ -116,6 +126,13 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
         d.text((M, H - 226), t, font=fd, fill=(190, 208, 245))
         w = d.textlength(t, font=fd)
         d.line([(M - 4, H - 208), (M + 4 + w, H - 208)], fill=VERMELHO, width=5)
+        if o["desconto_pct"] >= 5:  # etiqueta ao lado do "DE", fora do produto
+            ft = fonte("Inter-Black.otf", 34)
+            tx = f"-{o['desconto_pct']:.0f}%"
+            wt = d.textlength(tx, font=ft)
+            x0 = M + w + 24
+            d.rounded_rectangle([x0, H - 244, x0 + wt + 36, H - 192], 14, fill=VERMELHO)
+            d.text((x0 + 18 + wt / 2, H - 218), tx, font=ft, fill="white", anchor="mm")
     fc = fonte("Inter-Black.otf", 38)
     cta = "COMENTE QUERO"
     wc = d.textlength(cta, font=fc)
