@@ -121,7 +121,11 @@ def ler_cliques():
 
 
 def responder_clique(id_clique, texto):
-    _chamar("answerCallbackQuery", {"callback_query_id": id_clique, "text": texto})
+    """Tira o 'relógio' do botão. O Telegram recusa respostas a toques antigos: isso nunca pode parar o resto."""
+    try:
+        _chamar("answerCallbackQuery", {"callback_query_id": id_clique, "text": texto})
+    except RuntimeError:
+        pass
 
 
 def publicar_canal(oferta, imagem=None):
