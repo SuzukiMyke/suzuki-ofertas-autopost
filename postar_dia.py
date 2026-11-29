@@ -10,14 +10,15 @@ from pathlib import Path
 import pipeline as pl
 import telegram_bot as tg
 from artes.legenda import GANCHOS, legenda_oferta
-from artes.render import baixar_foto, recortar_produto, arte_oferta
+from artes.destaque import arte_destaque
+from artes.render import baixar_foto, recortar_produto
 from ofertas import shopee
 from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos, registrar
 
 TMP = Path("saida/rotina")
 
 
-def gerar(agora=False):
+def gerar(agora=False, gancho=None):
     historico = pl.ler_dados("historico.json", {})
     todas = shopee.buscar_ofertas()
     recentes = pl.ler_dados("titulos_recentes.json", [])
@@ -32,7 +33,7 @@ def gerar(agora=False):
     dia = quando.date().isoformat()
     TMP.mkdir(parents=True, exist_ok=True)
     img_local = TMP / f"{dia}.jpg"
-    arte_oferta(o, recortar_produto(o["foto"], cache), ("OFERTA", "DO DIA")).save(img_local, quality=94)
+    arte_destaque(o, recortar_produto(o["foto"], cache), gancho).save(img_local, quality=94)
     rel = f"posts/{dia}/post.jpg"
     ag = {
         "dia": dia,
@@ -42,6 +43,7 @@ def gerar(agora=False):
         "legenda": legenda_oferta(o, GANCHOS[quando.toordinal() % len(GANCHOS)], pl.HASHTAGS),
         "imagem": rel,
         "url_imagem": pl.url_publica(rel),
+        "gancho": gancho,
         "status": "aguardando",
         "geracao": pl.agora_brt().isoformat(timespec="seconds"),
     }
@@ -55,4 +57,6 @@ def gerar(agora=False):
 
 
 if __name__ == "__main__":
-    gerar(agora="--agora" in sys.argv)  # --agora: só para teste (publica assim que o dono aprovar)
+    # --gancho "texto do topo da arte" (escrito pelo agente, até 10 palavras); --agora: só para teste
+    gancho = sys.argv[sys.argv.index("--gancho") + 1] if "--gancho" in sys.argv else None
+    gerar(agora="--agora" in sys.argv, gancho=gancho)

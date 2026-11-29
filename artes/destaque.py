@@ -8,6 +8,9 @@ from artes.estilos import nome_exibicao
 from artes.render import AVISO, LOGO, reais
 from montar_post_cena import AMARELO, AZUL, H, VERMELHO, W, fonte
 
+M = 76  # margem lateral de segurança (a grade do perfil corta as bordas)
+MAX_PALAVRAS_GANCHO = 10
+
 
 def _cor_dominante(rec: Image.Image) -> tuple:
     pq = rec.copy()
@@ -65,22 +68,24 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
 
     # gancho (topo, até 2 linhas) + sublinhado amarelo
     gancho = gancho or f"{nome_exibicao(o)}\ncom {o['desconto_pct']:.0f}% OFF"
+    if len(gancho.split()) > MAX_PALAVRAS_GANCHO:
+        raise ValueError(f"Gancho com mais de {MAX_PALAVRAS_GANCHO} palavras: {gancho!r}")
     linhas = gancho.split("\n")[:2]
     f = fonte("Inter-Black.otf", 80 if max(len(l) for l in linhas) <= 17 else 66)
     for i, l in enumerate(linhas):
-        d.text((60, 56 + i * 92), l, font=f, fill="white", stroke_width=3, stroke_fill=(2, 22, 66))
-    d.rectangle([62, 56 + len(linhas) * 92 + 8, 232, 56 + len(linhas) * 92 + 16], fill=AMARELO)
+        d.text((M, 60 + i * 92), l, font=f, fill="white", stroke_width=3, stroke_fill=(2, 22, 66))
+    d.rectangle([M + 2, 60 + len(linhas) * 92 + 8, M + 172, 60 + len(linhas) * 92 + 16], fill=AMARELO)
 
     # logo (círculo, canto direito)
     L = 140
     lg = Image.open(LOGO).convert("RGB").resize((L, L), Image.LANCZOS)
     m = Image.new("L", (L, L), 0)
     ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
-    img.paste(lg, (W - 56 - L, 50), m)
+    img.paste(lg, (W - M - L, 52), m)
 
     # selo de desconto sobre o produto
     if o["desconto_pct"] >= 5:
-        _selo(img, 880, 520, f"-{o['desconto_pct']:.0f}%")
+        _selo(img, 860, 520, f"-{o['desconto_pct']:.0f}%")
 
     # faixa de baixo: preço, CTA e aviso
     faixa = Image.new("RGBA", (W, 250), (0, 0, 0, 0))
@@ -90,18 +95,18 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
     if o.get("preco_original"):
         t = f"DE {reais(o['preco_original'])}"
         fd = fonte("Inter-Medium.otf", 34)
-        d.text((60, H - 226), t, font=fd, fill=(190, 208, 245))
+        d.text((M, H - 226), t, font=fd, fill=(190, 208, 245))
         w = d.textlength(t, font=fd)
-        d.line([(56, H - 208), (64 + w, H - 208)], fill=VERMELHO, width=5)
+        d.line([(M - 4, H - 208), (M + 4 + w, H - 208)], fill=VERMELHO, width=5)
     fc = fonte("Inter-Black.otf", 38)
     cta = "COMENTE QUERO"
     wc = d.textlength(cta, font=fc)
-    xc = W - 56 - wc - 64
+    xc = W - M - wc - 64
     tam = 124  # o preço encolhe até caber ao lado do botão (preços de 3 dígitos são mais largos)
-    while tam > 70 and d.textlength(reais(o["preco"]), font=fonte("Inter-Black.otf", tam)) > xc - 56 - 24:
+    while tam > 70 and d.textlength(reais(o["preco"]), font=fonte("Inter-Black.otf", tam)) > xc - M - 24:
         tam -= 4
-    d.text((56, H - 120), reais(o["preco"]), font=fonte("Inter-Black.otf", tam), fill=AMARELO, anchor="lm")
-    d.rounded_rectangle([xc, H - 190, W - 56, H - 108], 41, fill=VERMELHO)
-    d.text(((xc + W - 56) / 2, H - 149), cta, font=fc, fill="white", anchor="mm")
-    d.text(((xc + W - 56) / 2, H - 76), AVISO, font=fonte("Inter-Medium.otf", 26), fill=(190, 208, 245), anchor="mm")
+    d.text((M, H - 120), reais(o["preco"]), font=fonte("Inter-Black.otf", tam), fill=AMARELO, anchor="lm")
+    d.rounded_rectangle([xc, H - 190, W - M, H - 108], 41, fill=VERMELHO)
+    d.text(((xc + W - M) / 2, H - 149), cta, font=fc, fill="white", anchor="mm")
+    d.text(((xc + W - M) / 2, H - 76), AVISO, font=fonte("Inter-Medium.otf", 28), fill=(190, 208, 245), anchor="mm")
     return img.convert("RGB")

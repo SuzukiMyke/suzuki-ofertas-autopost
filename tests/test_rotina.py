@@ -50,3 +50,14 @@ def test_nao_repete_produto_parecido():
     assert pl.parecido_recente(novo, rec, date(2026, 11, 29))
     assert not pl.parecido_recente(novo, rec, date(2026, 12, 10))                          # já passou a semana
     assert not pl.parecido_recente({"titulo": "Garrafa Térmica Inox 1 Litro"}, rec, date(2026, 11, 29))
+
+
+def test_arte_destaque_formato_e_limite_do_gancho():
+    import pytest
+    from PIL import Image
+    from artes.destaque import arte_destaque
+    foto = Image.new("RGBA", (500, 300), (200, 40, 40, 255))
+    o = {"id": "x", "titulo": "Produto Teste", "preco": 29.9, "preco_original": 59.9, "desconto_pct": 50.0}
+    assert arte_destaque(o, foto, "Gancho curto?").size == (1080, 1350)
+    with pytest.raises(ValueError):
+        arte_destaque(o, foto, "um dois tres quatro cinco seis sete oito nove dez onze")
