@@ -2,25 +2,35 @@
 
 Nada vai ao Instagram sem o toque em "Aprovar". Depois de publicado, nunca mexe de novo.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import instagram
 import pipeline as pl
 import telegram_bot as tg
 
 
+def _hora(ag):
+    return f"{datetime.fromisoformat(ag['data_post']):%H:%M}"
+
+
 def registrar_cliques():
-    for acao, dia, id_clique, _msg in tg.ler_cliques():
-        ag = pl.ler_dados(pl.caminho_agenda(dia))
+    for acao, id_post, id_clique, msg, teclado in tg.ler_cliques():
+        ag = pl.ler_dados(pl.caminho_agenda(id_post))
         if not ag:
             tg.responder_clique(id_clique, "Post não encontrado.")
+            tg.fechar_botoes(msg, "Post não encontrado", teclado)
         elif ag["status"] in ("publicado", "cancelado"):
             tg.responder_clique(id_clique, f"Esse post já está '{ag['status']}'.")
+            tg.fechar_botoes(msg, "✅ Já publicado" if ag["status"] == "publicado" else "❌ Cancelado", teclado)
         else:
             ag["status"] = "aprovado" if acao == "ap" else "rejeitado"
-            pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Dono {ag['status']} o post de {dia}")
-            tg.responder_clique(id_clique, "Aprovado ✅ Vai ao ar às %dh." % pl.HORA_POST if acao == "ap"
-                                else "Cancelado ❌")
+            pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Dono {ag['status']} o post {id_post}")
+            if acao == "ap":
+                tg.responder_clique(id_clique, f"Aprovado ✅ Publica às {_hora(ag)}.")
+                tg.fechar_botoes(msg, f"✅ Aprovado — publica às {_hora(ag)}", teclado)
+            else:
+                tg.responder_clique(id_clique, "Cancelado ❌")
+                tg.fechar_botoes(msg, "❌ Cancelado", teclado)
 
 
 def _publicar(ag):

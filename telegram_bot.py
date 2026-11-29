@@ -120,7 +120,7 @@ def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo):
 
 
 def ler_cliques():
-    """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', dia, id_do_clique, message_id)].
+    """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)].
     Confirma as mensagens lidas (offset) para não repetir."""
     dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
     ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"])})
@@ -129,10 +129,23 @@ def ler_cliques():
         c = u.get("callback_query")
         if c and str(c["from"]["id"]) == dono and ":" in c.get("data", ""):
             acao, dia = c["data"].split(":", 1)
-            cliques.append((acao, dia, c["id"], c["message"]["message_id"]))
+            cliques.append((acao, dia, c["id"], c["message"]["message_id"], c["message"].get("reply_markup")))
     if ups:
         _chamar("getUpdates", {"offset": ups[-1]["update_id"] + 1, "limit": 1})
     return cliques
+
+
+def fechar_botoes(message_id, rotulo, teclado=None):
+    """Depois da decisão do dono, troca ✅ Aprovar / ❌ Cancelar por um único rótulo sem ação (ex.: '✅ Aprovado').
+    Mantém os outros botões (como 'Copiar DM'). Nunca derruba o programa se o Telegram recusar."""
+    linhas = [r for r in (teclado or {}).get("inline_keyboard", [])
+              if not any(str(b.get("callback_data", "")).startswith(("ap:", "rj:")) for b in r)]
+    novo = {"inline_keyboard": [[{"text": rotulo, "callback_data": "nop"}]] + linhas}
+    try:
+        _chamar("editMessageReplyMarkup", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "message_id": message_id,
+                                           "reply_markup": json.dumps(novo)})
+    except RuntimeError:
+        pass
 
 
 def responder_clique(id_clique, texto):
