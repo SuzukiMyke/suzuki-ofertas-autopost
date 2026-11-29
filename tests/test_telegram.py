@@ -27,11 +27,16 @@ def rede(monkeypatch):
     return chamadas
 
 
-def test_cola_tem_link_preco_e_dm():
+def test_cola_so_nome_e_preco():
     t = tb.texto_cola(OFERTA, "resumo")
-    assert OFERTA["link_afiliado"] in t and "De R$ 149,15 por R$ 105,90" in t
-    assert t.count(OFERTA["link_afiliado"]) == 2  # link solto + dentro do texto da DM
-    assert "<code>" in t and "me segue e entra no nosso canal de ofertas" in t and "Oi! Aqui está o link do(a) " in t
+    assert t == "📦 Omeleteira Elétrica Agratto\n💰 De R$ 149,15 por R$ 105,90"
+    assert "http" not in t and "Teste" not in t and "resumo" not in t
+
+
+def test_dm_tem_link_e_convite():
+    dm = tb.texto_dm(OFERTA)
+    assert OFERTA["link_afiliado"] in dm and "me segue e entra no nosso canal de ofertas" in dm
+    assert dm.startswith("Oi! Aqui está o link do(a) Omeleteira Elétrica Agratto 👉")
 
 
 def test_canal_tem_link_e_aviso_de_preco():
@@ -81,4 +86,12 @@ def test_botao_copia_a_dm_pronta(rede):
     botoes = json.loads(dados["reply_markup"])["inline_keyboard"]
     assert botoes[0][0]["copy_text"]["text"] == tb.texto_dm(OFERTA)
     assert len(botoes) == 1 and len(botoes[0]) == 1
-    assert dados["parse_mode"] == "HTML"
+    assert "parse_mode" not in dados
+
+
+def test_cola_com_foto_usa_sendphoto_e_botao(rede, tmp_path):
+    img = tmp_path / "a.jpg"
+    img.write_bytes(b"x")
+    tb.enviar_cola(OFERTA, imagem=img)
+    url, kw = rede[0]
+    assert url.endswith("/sendPhoto") and "reply_markup" in kw["data"] and "caption" in kw["data"]

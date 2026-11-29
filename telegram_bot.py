@@ -5,7 +5,6 @@ Segredos só por variável de ambiente (nunca no código/git/log):
   TELEGRAM_DONO_CHAT_ID   conversa privada do dono (dado pessoal)
 Canal (por enquanto só de TESTE): @SuzukiLab
 """
-import html
 import json
 import os
 import sys
@@ -42,13 +41,8 @@ def texto_dm(oferta):
 
 
 def texto_cola(oferta, legenda_resumo=""):
-    """Mensagem ao dono (HTML). A DM vai em bloco de código: tocar nela também copia."""
-    e = html.escape
-    partes = [f"📦 {e(nome_curto(oferta))}", f"💰 {e(_preco(oferta))}", f"🔗 {e(oferta['link_afiliado'])}"]
-    if legenda_resumo:
-        partes.insert(0, f"📝 Post: {e(legenda_resumo)}")
-    partes += ["", "Texto da DM (toque no botão abaixo para copiar):", f"<code>{e(texto_dm(oferta))}</code>"]
-    return "\n".join(partes)
+    """Legenda enxuta para o dono conferir o post certo: só nome e preço (a DM vai no botão de copiar)."""
+    return f"📦 {nome_curto(oferta)}\n💰 {_preco(oferta)}"
 
 
 def botoes_cola(oferta):
@@ -76,16 +70,20 @@ def _chamar(metodo, dados, arquivos=None):
     return j["result"]
 
 
-def enviar_cola(oferta, legenda_resumo=""):
+def enviar_cola(oferta, legenda_resumo="", imagem=None):
+    """Manda ao dono a foto do post + nome/preço + botão que copia a DM pronta."""
     chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")
     if not chat:
         raise RuntimeError("Defina TELEGRAM_DONO_CHAT_ID")
-    dados = {"chat_id": chat, "text": texto_cola(oferta, legenda_resumo), "parse_mode": "HTML",
-             "disable_web_page_preview": "true"}
+    dados = {"chat_id": chat}
     botoes = botoes_cola(oferta)
     if botoes:
         dados["reply_markup"] = json.dumps(botoes)
-    return _chamar("sendMessage", dados)
+    texto = texto_cola(oferta, legenda_resumo)
+    if imagem and Path(imagem).exists():
+        with open(imagem, "rb") as f:
+            return _chamar("sendPhoto", {**dados, "caption": texto}, {"photo": f})
+    return _chamar("sendMessage", {**dados, "text": texto})
 
 
 def publicar_canal(oferta, imagem=None):
@@ -100,7 +98,7 @@ def teste():
     oferta = json.loads((RAIZ / "ofertas/2026-11-28.json").read_text(encoding="utf-8"))[0]
     img = RAIZ / "saida/cenas/post_omeleteira_v5.jpg"
     if os.environ.get("TELEGRAM_DONO_CHAT_ID"):
-        a = enviar_cola(oferta, "Teste: omeleteira")
+        a = enviar_cola(oferta, imagem=img)
         print("cola ao dono: message_id =", a["message_id"])
     else:
         print("cola ao dono: PULADA (TELEGRAM_DONO_CHAT_ID não definido)")
