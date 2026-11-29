@@ -46,14 +46,15 @@ def arte_original(o: dict, foto: Image.Image, formato: str = "feed") -> Image.Im
     img = _fundo(foto, H)
     s = W / foto.width
     f = foto.resize((W, round(foto.height * s)), Image.LANCZOS)
-    img.paste(f, (0, (H - f.height) // 2 - 40))
+    sobe = 40 if formato == "story" else 90  # no feed a foto sobe mais, para a etiqueta de preço não cobrir o produto
+    img.paste(f, (0, (H - f.height) // 2 - sobe))
     d = ImageDraw.Draw(img)
 
     # etiqueta de preço (única informação em destaque)
     preco = reais(o["preco"])
     fp = fonte("Inter-Black.otf", 92)
     wp = d.textlength(preco, font=fp)
-    base = 420 if formato == "story" else 200  # no story, o preço sobe para sair da área coberta pela interface
+    base = 420 if formato == "story" else 190  # no story, o preço sobe para sair da área coberta pela interface
     y0, hh = H - base, 128
     sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sombra).rounded_rectangle([M + 6, y0 + 10, M + wp + 76, y0 + hh + 10], 34, fill=(0, 0, 0, 90))
