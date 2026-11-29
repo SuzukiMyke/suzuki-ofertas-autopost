@@ -62,3 +62,10 @@ def test_so_cliques_do_dono_valem(monkeypatch):
     ups = [upd(1, 999, "ap:2026-11-30"), upd(2, int(DONO), "ap:2026-11-30"), upd(3, int(DONO), "rj:2026-12-01")]
     monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: ups if "allowed_updates" in dados else [])
     assert tb.ler_cliques() == [("ap", "2026-11-30", "c2", 2), ("rj", "2026-12-01", "c3", 3)]
+
+
+def test_resposta_a_toque_antigo_nao_derruba(monkeypatch):
+    def recusa(metodo, dados, arq=None):
+        raise RuntimeError("Telegram answerCallbackQuery falhou: query is too old")
+    monkeypatch.setattr(tb, "_chamar", recusa)
+    tb.responder_clique("c1", "ok")  # não pode levantar erro

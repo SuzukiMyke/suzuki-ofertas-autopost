@@ -39,6 +39,18 @@ def decidir(preco_arte: float, atual: dict | None, tolerancia: float = TOLERANCI
     return "refazer", f"preço mudou {var:+.1%}: de R$ {preco_arte:.2f} para R$ {novo:.2f}"
 
 
+# ---------- repetição ----------
+DIAS_SEM_PARECIDO = 7
+
+
+def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
+    """True se já postamos algo do mesmo tipo (títulos parecidos) nos últimos dias."""
+    from ofertas.ranking import _mesmo_produto
+    corte = (hoje or agora_brt().date()) - timedelta(days=DIAS_SEM_PARECIDO)
+    return any(date.fromisoformat(r["dia"]) >= corte and _mesmo_produto(o, {"titulo": r["titulo"]})
+               for r in recentes)
+
+
 # ---------- datas ----------
 def agora_brt() -> datetime:
     """Hora de Brasília como datetime sem fuso (o container roda em UTC)."""
