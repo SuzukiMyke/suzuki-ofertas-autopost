@@ -21,13 +21,13 @@ def test_legenda_tem_preco_link_e_aviso():
     t = legenda_oferta(OFERTA, "Gancho", TAGS)
     assert t.splitlines()[0] == "Gancho"
     assert "R$ 42,89" in t and "R$ 194,95" in t
-    assert "#publi" in t and "link de afiliado" not in t and AVISO in t
+    assert "#publi" not in t and "link de afiliado" not in t and AVISO in t
     assert "Comente QUERO" in t and OFERTA["link_afiliado"] not in t  # o link vai na DM, não na legenda
 
 
 def test_legenda_carrossel():
     t = legenda_carrossel([OFERTA], "Gancho", TAGS)
-    assert OFERTA["link_afiliado"] in t and "#publi" in t
+    assert OFERTA["link_afiliado"] in t
 
 
 def test_nome_curto_nunca_corta_com_reticencias():

@@ -8,7 +8,7 @@ Leia `PLANO.md` antes de qualquer trabalho.
 1. **Simplicidade acima de tudo.** O projeto anterior (repos `SuzukiOfertas-Instagram-*`) gastou 13 dias e ~22 mil linhas em segurança/burocracia (assinaturas Ed25519, manifestos, portões fail-closed) e publicou ZERO posts. Não repetir: nada de atestados, ledgers, matrizes de requisitos ou contratos entre "chats". Testes só para o que quebra de verdade (preço, link, formato da imagem).
 2. **Entregar post real rápido.** Cada etapa termina com algo que dá para ver no celular.
 3. **Produto sempre real.** A foto do produto vem da loja (API de afiliado). IA pode criar fundo/cenário/vídeo a partir da foto real, nunca inventar o produto, preço ou característica.
-4. **Preço pode aparecer**, sempre vindo da API no momento da geração, com o aviso "Preço sujeito a alteração". Legenda sempre com "#publi | link de afiliado".
+4. **Preço pode aparecer**, sempre vindo da API no momento da geração, com o aviso "Preço sujeito a alteração". Legenda sem "#publi" nem "link de afiliado" (decisão do dono em 29/11/2026; o link vai na DM).
 5. **Aprovação humana = Metricool.** Posts entram como rascunho/revisão no Metricool; o dono aprova no app. Nunca publicar direto sem aprovação até ele liberar.
 6. **Custo controlado.** Toda chamada paga (imagem/vídeo IA) passa por um contador com teto mensal (`ORCAMENTO_MENSAL_BRL`, padrão 200 (aprovado pelo dono em 28/11/2026; avisar o custo antes de ativar cada item pago)). Estourou → para e avisa.
 7. **Segredos** nunca no código nem no git. Usar Network Secrets/variáveis do ambiente.
