@@ -5,6 +5,7 @@ Segredos só por variável de ambiente (nunca no código/git/log):
   TELEGRAM_DONO_CHAT_ID   conversa privada do dono (dado pessoal)
 Canal (por enquanto só de TESTE): @SuzukiLab
 """
+import html
 import json
 import os
 import sys
@@ -36,14 +37,27 @@ def _preco(oferta):
     return f"Por {reais(p)}"
 
 
+def texto_dm(oferta):
+    return DM.format(nome=nome_curto(oferta), link=oferta["link_afiliado"])
+
+
 def texto_cola(oferta, legenda_resumo=""):
-    nome = nome_curto(oferta)
-    link = oferta["link_afiliado"]
-    partes = [f"📦 {nome}", f"💰 {_preco(oferta)}", f"🔗 {link}"]
+    """Mensagem ao dono (HTML). A DM vai em bloco de código: tocar nela também copia."""
+    e = html.escape
+    partes = [f"📦 {e(nome_curto(oferta))}", f"💰 {e(_preco(oferta))}", f"🔗 {e(oferta['link_afiliado'])}"]
     if legenda_resumo:
-        partes.insert(0, f"📝 Post: {legenda_resumo}")
-    partes += ["", "Texto da DM (copie e cole):", DM.format(nome=nome, link=link)]
+        partes.insert(0, f"📝 Post: {e(legenda_resumo)}")
+    partes += ["", "Texto da DM (toque no botão abaixo para copiar):", f"<code>{e(texto_dm(oferta))}</code>"]
     return "\n".join(partes)
+
+
+def botoes_cola(oferta):
+    """Botão de um toque que copia a DM pronta (copy_text aceita até 256 caracteres)."""
+    dm = texto_dm(oferta)
+    if len(dm) > 256:
+        return None
+    return {"inline_keyboard": [[{"text": "📋 Copiar mensagem da DM", "copy_text": {"text": dm}}],
+                                [{"text": "🔗 Copiar só o link", "copy_text": {"text": oferta["link_afiliado"]}}]]}
 
 
 def texto_canal(oferta):
@@ -67,8 +81,12 @@ def enviar_cola(oferta, legenda_resumo=""):
     chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")
     if not chat:
         raise RuntimeError("Defina TELEGRAM_DONO_CHAT_ID")
-    return _chamar("sendMessage", {"chat_id": chat, "text": texto_cola(oferta, legenda_resumo),
-                                   "disable_web_page_preview": "true"})
+    dados = {"chat_id": chat, "text": texto_cola(oferta, legenda_resumo), "parse_mode": "HTML",
+             "disable_web_page_preview": "true"}
+    botoes = botoes_cola(oferta)
+    if botoes:
+        dados["reply_markup"] = json.dumps(botoes)
+    return _chamar("sendMessage", dados)
 
 
 def publicar_canal(oferta, imagem=None):

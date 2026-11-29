@@ -31,7 +31,7 @@ def test_cola_tem_link_preco_e_dm():
     t = tb.texto_cola(OFERTA, "resumo")
     assert OFERTA["link_afiliado"] in t and "De R$ 149,15 por R$ 105,90" in t
     assert t.count(OFERTA["link_afiliado"]) == 2  # link solto + dentro do texto da DM
-    assert "me segue e entra no nosso canal de ofertas" in t and "Oi! Aqui está o link do(a) " in t
+    assert "<code>" in t and "me segue e entra no nosso canal de ofertas" in t and "Oi! Aqui está o link do(a) " in t
 
 
 def test_canal_tem_link_e_aviso_de_preco():
@@ -72,3 +72,13 @@ def test_erro_e_log_sem_token_nem_chat_id(monkeypatch, caplog):
         tb.enviar_cola(OFERTA)
     visto = str(e.value) + caplog.text
     assert TOKEN not in visto and CHAT not in visto
+
+
+def test_botao_copia_a_dm_pronta(rede):
+    import json
+    tb.enviar_cola(OFERTA)
+    dados = rede[0][1]["data"]
+    botoes = json.loads(dados["reply_markup"])["inline_keyboard"]
+    assert botoes[0][0]["copy_text"]["text"] == tb.texto_dm(OFERTA)
+    assert botoes[1][0]["copy_text"]["text"] == OFERTA["link_afiliado"]
+    assert dados["parse_mode"] == "HTML"
