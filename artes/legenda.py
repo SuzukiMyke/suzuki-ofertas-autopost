@@ -1,4 +1,4 @@
-"""Legendas: 1ª linha gancho, preço, um pedido só, '#publi | link de afiliado', 3-5 hashtags."""
+"""Legendas: 1ª linha gancho, preço, um pedido só, '#publi', 3-5 hashtags."""
 from artes.render import AVISO, nome_curto, reais
 
 GANCHOS = [
@@ -23,7 +23,7 @@ def legenda_oferta(o: dict, gancho: str, hashtags: list[str]) -> str:
         f"{_preco(o)}\n"
         f"{AVISO}.\n\n"
         f"Comente QUERO que eu te envio o link no direct 📩\n\n"
-        f"#publi | link de afiliado\n\n"
+        f"#publi\n\n"
         + " ".join(hashtags)
     )
 
@@ -38,5 +38,5 @@ def legenda_carrossel(ofertas: list[dict], gancho: str, hashtags: list[str]) -> 
         f"{gancho}\n\n{itens}\n\n"
         f"{AVISO}.\n\n"
         f"Salve este post para não perder 🔖\n\n"
-        f"#publi | links de afiliado\n\n" + " ".join(hashtags)
+        f"#publi\n\n" + " ".join(hashtags)
     )
