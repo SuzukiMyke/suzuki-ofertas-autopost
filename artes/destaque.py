@@ -145,3 +145,64 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None, claro: b
     d.text(((xc + W - M) / 2, H - 149), cta, font=fc, fill="white", anchor="mm")
     d.text(((xc + W - M) / 2, H - 76), AVISO, font=fonte("Inter-Medium.otf", 28), fill=(190, 208, 245), anchor="mm")
     return img.convert("RGB")
+
+
+def arte_minima(o: dict, rec: Image.Image, gancho: str | None = None, cta: bool = True,
+                rotulo: str | None = None) -> Image.Image:
+    """Versão enxuta: fundo claro, título curto, produto grande e uma etiqueta de preço.
+    cta=True mostra 'Comente QUERO'; no carrossel só o último slide leva o pedido (cta=False, com `rotulo` tipo '1 / 8')."""
+    cor = _cor_dominante(rec)
+    img = _fundo_claro(cor).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    gancho = gancho or f"{nome_exibicao(o)}\ncom {o['desconto_pct']:.0f}% OFF"
+    if len(gancho.split()) > MAX_PALAVRAS_GANCHO:
+        raise ValueError(f"Gancho com mais de {MAX_PALAVRAS_GANCHO} palavras: {gancho!r}")
+    linhas, f = _quebrar(d, gancho, W - M - 190 - M)
+    passo = f.size + 12
+    for i, l in enumerate(linhas):
+        d.text((M, 60 + i * passo), l, font=f, fill=(1, 45, 107))
+    d.rectangle([M + 2, 60 + len(linhas) * passo + 4, M + 172, 60 + len(linhas) * passo + 12], fill=AMARELO)
+    L = 130
+    lg = Image.open(LOGO).convert("RGB").resize((L, L), Image.LANCZOS)
+    m = Image.new("L", (L, L), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
+    img.paste(lg, (W - M - L, 52), m)
+
+    # produto grande, com sombra suave no chão
+    box_w, box_h, base_y = 930, 790, 1120
+    s = min(box_w / rec.width, box_h / rec.height)
+    prod = rec.resize((round(rec.width * s), round(rec.height * s)), Image.LANCZOS)
+    cx = W // 2
+    sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).ellipse([cx - prod.width // 2 + 60, base_y - 16, cx + prod.width // 2 - 60, base_y + 30], fill=(0, 0, 0, 70))
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(22)))
+    img.alpha_composite(prod, (cx - prod.width // 2, base_y - prod.height))
+
+    # etiqueta de preço (esquerda) e pedido de ação (direita), em linha, no rodapé
+    d = ImageDraw.Draw(img)
+    preco = reais(o["preco"])
+    fp = fonte("Inter-Black.otf", 74)
+    wp = d.textlength(preco, font=fp)
+    y0, hh = H - 190, 108
+    d.rounded_rectangle([M, y0, M + wp + 64, y0 + hh], 30, fill=(1, 45, 107))
+    d.text((M + 32, y0 + hh / 2), preco, font=fp, fill=AMARELO, anchor="lm")
+    if o["desconto_pct"] >= 5:
+        ft = fonte("Inter-Black.otf", 30)
+        tx = f"-{o['desconto_pct']:.0f}%"
+        wt = d.textlength(tx, font=ft)
+        x0 = M + wp + 64 - wt - 30
+        d.rounded_rectangle([x0, y0 - 24, x0 + wt + 28, y0 + 22], 12, fill=VERMELHO)
+        d.text((x0 + 14 + wt / 2, y0 - 1), tx, font=ft, fill="white", anchor="mm")
+    if cta:
+        fc = fonte("Inter-Black.otf", 34)
+        texto = "COMENTE QUERO"
+        wc = d.textlength(texto, font=fc)
+        d.rounded_rectangle([W - M - wc - 56, y0 + 14, W - M, y0 + hh - 14], 40, fill=VERMELHO)
+        d.text((W - M - wc / 2 - 28, y0 + hh / 2), texto, font=fc, fill="white", anchor="mm")
+    elif rotulo:
+        fr = fonte("Inter-Black.otf", 34)
+        wr = d.textlength(rotulo, font=fr)
+        d.rounded_rectangle([W - M - wr - 56, y0 + 22, W - M, y0 + hh - 22], 34, outline=(1, 45, 107), width=4)
+        d.text((W - M - wr / 2 - 28, y0 + hh / 2), rotulo, font=fr, fill=(1, 45, 107), anchor="mm")
+    d.text((W // 2, H - 52), AVISO, font=fonte("Inter-Medium.otf", 26), fill=(80, 96, 130), anchor="mm")
+    return img.convert("RGB")
