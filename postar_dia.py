@@ -20,7 +20,7 @@ from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fot
 TMP = Path("saida/rotina")
 
 
-def gerar(agora=False, gancho=None, indice=0, prever=False):
+def gerar(agora=False, gancho=None, indice=0, prever=False, forcar=False):
     historico = pl.ler_dados("historico.json", {})
     todas = shopee.buscar_ofertas()
     recentes = pl.ler_dados("titulos_recentes.json", [])
@@ -40,6 +40,9 @@ def gerar(agora=False, gancho=None, indice=0, prever=False):
     o = boas[indice]
     quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post()
     dia = quando.date().isoformat()
+    existente = pl.ler_dados(pl.caminho_agenda(dia)) if not prever else None
+    if existente and existente.get("status") not in ("rejeitado", "cancelado", "falhou") and not forcar:
+        sys.exit(f"Já existe post para {dia} (status {existente['status']}): nada a fazer. Use --forcar para refazer.")
     TMP.mkdir(parents=True, exist_ok=True)
     img_local = TMP / f"{dia}.jpg"
     arte_original(o, baixar_foto(o["foto"], cache)).save(img_local, quality=94)
@@ -72,4 +75,4 @@ if __name__ == "__main__":
     # --gancho "texto do topo da arte" (escrito pelo agente, até 10 palavras); --agora: só para teste
     gancho = sys.argv[sys.argv.index("--gancho") + 1] if "--gancho" in sys.argv else None
     indice = int(sys.argv[sys.argv.index("--indice") + 1]) if "--indice" in sys.argv else 0
-    gerar(agora="--agora" in sys.argv, gancho=gancho, indice=indice, prever="--prever" in sys.argv)
+    gerar(agora="--agora" in sys.argv, gancho=gancho, indice=indice, prever="--prever" in sys.argv, forcar="--forcar" in sys.argv)

@@ -1,38 +1,33 @@
-# Rotina diária (roda sozinha; o dono só aprova no Metricool)
+# Rotina diária (100% no GitHub Actions; o dono só aprova no Telegram)
 
-Fuso: America/Sao_Paulo. Post do Instagram às **12h**, publicado pela API da Meta (@suzukiofertas), depois do OK do dono no Telegram.
+Fuso: America/Sao_Paulo. Post do Instagram às **12h**, publicado pela API da Meta (@suzukiofertas) depois do OK do dono.
 Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pessoal ali).
+Nada roda em sessão do Claude: sessões agendadas não conseguem gravar na branch de dados (erro 403 do proxy git).
 
-## Preparar a sessão (sempre)
-1. Código está na branch `claude/confident-edison-deiukp`: `git fetch origin claude/confident-edison-deiukp && git checkout claude/confident-edison-deiukp`.
-2. `pip install -q -r requirements.txt`. Variáveis já existem no ambiente: TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, SHOPEE_APP_ID, SHOPEE_SECRET. Nunca imprimir nem gravar.
+## Os três workflows (`.github/workflows/`), todos disparados pelo cron-job.org
+| Workflow | Quando | O que faz |
+|---|---|---|
+| `gerar.yml` | todo dia ~21h07 | `postar_dia.py`: escolhe a oferta, gera a arte (foto original + preço) e a legenda, guarda e manda a **prévia** ao dono (✅ Aprovar / ❌ Cancelar) |
+| `conferir.yml` | todo dia 11h30 | `verificar_preco.py`: confere o preço (tolerância 5%), manda a "cola" ao dono e posta no canal; refaz (nova aprovação) ou cancela se mudou demais |
+| `publicar.yml` | a cada 5 min | `aprovar_e_publicar.py`: registra os toques e publica o que está **aprovado** e na hora |
 
-## Passo 1 — gerar e pedir aprovação (todo dia ~21h)
-0. **Olhar a arte antes de mandar ao dono:** `python3 postar_dia.py --prever` e abrir a imagem impressa (Read). Se a foto for pequena, tiver texto da loja em cima, ou estiver confusa, tentar a próxima oferta com `--indice 1`, `--indice 2`... (até 5). Se nenhuma servir, avisar o dono e não gerar post.
-1. Roda `python3 postar_dia.py`: escolhe a oferta, gera arte e legenda, guarda na branch de dados e manda ao dono no Telegram a prévia com botões ✅ Aprovar / ❌ Cancelar.
-2. Se falhar, avisar o dono: `python3 -c "import telegram_bot as t; t.avisar_dono('⚠️ ...')"`.
-
-## Passo 2 — conferir preço (todo dia 11:30, 30 min antes de publicar)
-1. `python3 verificar_preco.py` e ler o JSON (`acao`): `nada` | `manter` | `refazer` | `cancelar`. O próprio script aplica tudo:
-   - `manter`: manda a cola ao dono e o post ao canal de teste; avisa se ainda não foi aprovado.
-   - `refazer`: gera a arte com o preço novo e pede NOVA aprovação (aprovação anterior vale só para a arte antiga).
-   - `cancelar`: avisa o dono; o post não sai.
-   - `nada`: já tratado, sem post, ou a hora já passou (depois de postado ninguém mexe).
-
-## Passo 3 — aprovar e publicar (GitHub Actions, a cada 5 min, não é sessão do Claude)
-`.github/workflows/publicar.yml` roda `aprovar_e_publicar.py`: registra os toques do dono e publica pela API da Meta
-só o que está **aprovado** e cuja hora (12h) já chegou. Nunca publica sem o toque em Aprovar; nunca mexe depois de publicado.
-Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, INSTAGRAM_TOKEN (token de usuário do sistema, não expira), INSTAGRAM_USER_ID.
-
-## Regras
-- Tolerância de preço: 5%. Acima disso refaz (ou cancela se deixou de ser oferta ou saiu do ar).
-- Custo zero: nada de IA paga aqui. Sem limite de 20 posts: o Metricool deixou de ser usado para publicar.
-- Canal do Telegram: por enquanto só o de teste `@SuzukiLab`.
+Disparo: `POST https://api.github.com/repos/SuzukiMyke/suzuki-ofertas-autopost/actions/workflows/<arquivo>/dispatches`
+com corpo `{"ref":"main"}`. Segredos (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID,
+INSTAGRAM_TOKEN, INSTAGRAM_USER_ID, SHOPEE_APP_ID, SHOPEE_SECRET.
 
 ## Regras da arte (modelo 'original', artes/original.py)
 - **Foto com cenário** (a da loja já traz ambiente): usa a foto ORIGINAL inteira, sem recorte e sem trocar o fundo, só com a
   etiqueta de preço (e desconto) e o logo pequeno. Feed em 4:5 (1080x1350); story/reels em 9:16 (1080x1920).
 - **Foto de fundo liso** (estúdio): precisa de cenário por IA (a validar; custo a aprovar). Enquanto isso, essas ofertas ficam de fora.
-- O modelo 'destaque' (produto recortado sobre fundo colorido, estilo panfleto) está **aposentado**: o dono achou que piorava a imagem.
+- O modelo 'destaque' (produto recortado, estilo panfleto) está **aposentado**: o dono achou que piorava a imagem.
 - Sem "Comente QUERO" na imagem do carrossel, só no último slide. Sem `#publi`. Preço da API com "Preço sujeito a alteração" na legenda.
-- Antes de mandar ao dono, olhar a arte (`--prever`): foto pequena, texto da loja em cima ou foto confusa → `--indice N`.
+- Qualidade: foto com no mínimo 700 px, com cenário; o **dono confere a prévia** antes de aprovar.
+
+## Regras
+- Tolerância de preço: 5%. Acima disso refaz (ou cancela se deixou de ser oferta ou saiu do ar). Depois de publicado, ninguém mexe.
+- Custo zero: nada de IA paga aqui sem o dono aprovar o custo antes.
+- Canal do Telegram: por enquanto só o de teste `@SuzukiLab`.
+
+## Testes manuais
+- `gerar.yml` com a opção `agora` marcada: publica assim que o dono aprovar (cuidado: publica de verdade).
+- Rodar localmente: `python3 postar_dia.py --prever` (só gera a arte para olhar) e `python3 -m pytest tests`.

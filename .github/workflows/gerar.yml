@@ -1,0 +1,38 @@
+name: Gerar post do dia
+
+# Escolhe a oferta, gera a arte (foto original + preço) e manda a prévia ao dono no Telegram (Aprovar/Cancelar).
+# Disparado todo dia ~21h (horário de Brasília) pelo cron-job.org. Não publica nada.
+on:
+  workflow_dispatch:
+    inputs:
+      agora:
+        description: "TESTE: horário de publicação = agora"
+        type: boolean
+        default: false
+
+concurrency:
+  group: autopost          # um por vez: todos gravam na mesma branch de dados
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-liberation
+      - run: pip install -q requests pillow numpy
+      - run: python postar_dia.py ${{ inputs.agora && '--agora' || '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO_CHAT_ID: ${{ secrets.TELEGRAM_DONO_CHAT_ID }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}

@@ -9,25 +9,26 @@ Leia também: `CLAUDE.md` (regras do projeto), `PLANO.md` (plano e decisões), `
 ## Como funciona (o dia a dia)
 
 ```
-21h07  Sessão do Claude (tarefa agendada)  → escolhe a oferta, escreve o gancho, gera a arte
-                                              → manda a PRÉVIA ao dono no Telegram (✅ Aprovar / ❌ Cancelar)
-11h30  Sessão do Claude (tarefa agendada)  → confere o preço (tolerância 5%) e manda a "cola" ao dono
-12h    Relógio (cron-job.org, a cada 5 min) → dispara o workflow do GitHub
-       GitHub Actions (publicar.yml)       → registra o toque do dono; se APROVADO e a hora chegou,
-                                              publica no Instagram pela API da Meta e avisa no Telegram
+21h07  GitHub Actions (gerar.yml)     → escolhe a oferta, gera a arte (foto original + preço) e a legenda
+                                        → manda a PRÉVIA ao dono no Telegram (✅ Aprovar / ❌ Cancelar)
+11h30  GitHub Actions (conferir.yml)  → confere o preço (tolerância 5%) e manda a "cola" ao dono
+12h    GitHub Actions (publicar.yml)  → registra o toque do dono; se APROVADO e a hora chegou,
+                                        publica no Instagram pela API da Meta e avisa no Telegram
 ```
+
+Os três são disparados pelo **cron-job.org** (POST na API do GitHub); o relógio do próprio GitHub é lento e serve só de reserva.
 
 - **Nada vai ao Instagram sem o toque em Aprovar.** Depois de publicado, nada mexe no post.
 - Preço sempre vem da API da Shopee, com "Preço sujeito a alteração". A legenda não leva link nem `#publi`
   (decisão do dono, 29/11/2026): o link do produto vai na DM ("Comente QUERO") e no canal.
-- A foto do produto é sempre a **real** da loja (recortada). Nada de inventar produto, preço ou característica.
+- A foto é a **original da loja** (com o cenário dela), só com a etiqueta de preço. Fotos de fundo liso esperam o cenário por IA.
 
 ## Peças do sistema
 
 | O quê | Onde roda | Para quê |
 |---|---|---|
-| `postar_dia.py` | sessão do Claude | escolhe a oferta, gera arte/legenda, guarda e pede aprovação |
-| `verificar_preco.py` | sessão do Claude | confere o preço 30 min antes; refaz ou cancela se mudou mais de 5% |
+| `postar_dia.py` | GitHub Actions (`gerar.yml`) | escolhe a oferta, gera arte/legenda, guarda e pede aprovação |
+| `verificar_preco.py` | GitHub Actions (`conferir.yml`) | confere o preço 30 min antes; refaz ou cancela se mudou mais de 5% |
 | `aprovar_e_publicar.py` | GitHub Actions | lê os toques (Aprovar/Cancelar) e publica o que está aprovado e na hora |
 | `.github/workflows/publicar.yml` | GitHub Actions | roda o worker; disparado pelo cron-job.org (e, de reserva, pelo relógio do GitHub) |
 | `instagram.py` | worker | publica foto (e carrossel) pela API da Meta (login unificado, token de usuário do sistema) |
@@ -49,7 +50,7 @@ Status de um post: `aguardando` → `aprovado` → `publicado` (ou `rejeitado`, 
 | `TELEGRAM_DONO_CHAT_ID` | ambiente do Claude **e** Secrets do GitHub | conversa privada do dono (dado pessoal) |
 | `INSTAGRAM_TOKEN` | Secrets do GitHub | publicação (token de usuário do sistema; não expira) |
 | `INSTAGRAM_USER_ID` | Secrets do GitHub | id da conta do Instagram |
-| `SHOPEE_APP_ID`, `SHOPEE_SECRET` | ambiente do Claude | API de afiliado da Shopee |
+| `SHOPEE_APP_ID`, `SHOPEE_SECRET` | Secrets do GitHub | API de afiliado da Shopee |
 | `TELEGRAM_CANAL` (opcional) | ambiente | canal de destino; padrão `@SuzukiLab` (**canal de teste**) |
 | token `cron-publicar` (GitHub) | só dentro do cron-job.org | permite só **disparar** o workflow deste repositório |
 
@@ -87,7 +88,7 @@ python3 telegram_bot.py teste                        # cola de teste ao dono + p
 - **Pausar tudo:** desligue o job no cron-job.org (e, se quiser, desative o workflow em Actions).
 - **Token do Instagram:** se parar de funcionar, gere outro em developers.facebook.com → app → Casos de uso →
   "Gerar tokens de acesso" e troque o segredo `INSTAGRAM_TOKEN`.
-- **Rede da sessão do Claude:** o ambiente precisa liberar `api.telegram.org` e `open-api.affiliate.shopee.com.br`.
+- **Sessões agendadas do Claude não funcionam para isso:** não conseguem gravar na branch de dados (403). Por isso tudo roda no GitHub Actions.
 - **Ver erros:** aba Actions do GitHub (execuções do "Aprovar e publicar"); o worker também avisa o dono no Telegram.
 
 ## Estado atual (29/11/2026)
