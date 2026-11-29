@@ -80,5 +80,5 @@ def test_botao_copia_a_dm_pronta(rede):
     dados = rede[0][1]["data"]
     botoes = json.loads(dados["reply_markup"])["inline_keyboard"]
     assert botoes[0][0]["copy_text"]["text"] == tb.texto_dm(OFERTA)
-    assert botoes[1][0]["copy_text"]["text"] == OFERTA["link_afiliado"]
+    assert len(botoes) == 1 and len(botoes[0]) == 1
     assert dados["parse_mode"] == "HTML"

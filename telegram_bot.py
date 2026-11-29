@@ -56,8 +56,7 @@ def botoes_cola(oferta):
     dm = texto_dm(oferta)
     if len(dm) > 256:
         return None
-    return {"inline_keyboard": [[{"text": "📋 Copiar mensagem da DM", "copy_text": {"text": dm}}],
-                                [{"text": "🔗 Copiar só o link", "copy_text": {"text": oferta["link_afiliado"]}}]]}
+    return {"inline_keyboard": [[{"text": "📋 Copiar mensagem da DM", "copy_text": {"text": dm}}]]}
 
 
 def texto_canal(oferta):
