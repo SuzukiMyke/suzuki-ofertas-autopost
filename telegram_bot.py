@@ -1,0 +1,151 @@
+"""Bot do Telegram (@SzkResposta_bot): cola de DM para o dono + post no canal.
+
+Segredos só por variável de ambiente (nunca no código/git/log):
+  TELEGRAM_BOT_TOKEN      chave do bot
+  TELEGRAM_DONO_CHAT_ID   conversa privada do dono (dado pessoal)
+Canal (por enquanto só de TESTE): @SuzukiLab
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).parent
+CANAL = "@SuzukiLab"
+AVISO = "Preço sujeito a alteração."
+DM = ("Oi! Aqui está o link do(a) {nome} 👉 {link}\n"
+      "Se puder, me segue e entra no nosso canal de ofertas (link na bio). Tem produto novo todo dia 😉")
+
+
+def reais(v):
+    return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def nome_curto(oferta):
+    """Mesmo nome curto das artes (nomes.json ou primeiras palavras inteiras); nunca cortado com '…'."""
+    from artes.estilos import nome_exibicao
+    return nome_exibicao(oferta)
+
+
+def _preco(oferta):
+    po, p = oferta.get("preco_original"), oferta["preco"]
+    if po and po > p:
+        return f"De {reais(po)} por {reais(p)}"
+    return f"Por {reais(p)}"
+
+
+def texto_dm(oferta):
+    return DM.format(nome=nome_curto(oferta), link=oferta["link_afiliado"])
+
+
+def texto_cola(oferta, legenda_resumo=""):
+    """Legenda enxuta para o dono conferir o post certo: só nome e preço (a DM vai no botão de copiar)."""
+    return f"📦 {nome_curto(oferta)}\n💰 {_preco(oferta)}"
+
+
+def botoes_cola(oferta):
+    """Botão de um toque que copia a DM pronta (copy_text aceita até 256 caracteres)."""
+    dm = texto_dm(oferta)
+    if len(dm) > 256:
+        return None
+    return {"inline_keyboard": [[{"text": "📋 Copiar mensagem da DM", "copy_text": {"text": dm}}]]}
+
+
+def texto_canal(oferta):
+    return "\n".join([f"🔥 {nome_curto(oferta)}", f"💰 {_preco(oferta)}", AVISO, f"👉 {oferta['link_afiliado']}"])
+
+
+def _chamar(metodo, dados, arquivos=None):
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}", data=dados, files=arquivos, timeout=60)
+    try:
+        j = r.json()
+    except ValueError:
+        j = {"ok": False, "description": f"HTTP {r.status_code}"}
+    if not j.get("ok"):
+        # nunca inclui token/chat_id na mensagem de erro
+        raise RuntimeError(f"Telegram {metodo} falhou: {j.get('description', 'erro')}")
+    return j["result"]
+
+
+def enviar_cola(oferta, legenda_resumo="", imagem=None):
+    """Manda ao dono a foto do post + nome/preço + botão que copia a DM pronta."""
+    chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")
+    if not chat:
+        raise RuntimeError("Defina TELEGRAM_DONO_CHAT_ID")
+    dados = {"chat_id": chat}
+    botoes = botoes_cola(oferta)
+    if botoes:
+        dados["reply_markup"] = json.dumps(botoes)
+    texto = texto_cola(oferta, legenda_resumo)
+    if imagem and Path(imagem).exists():
+        with open(imagem, "rb") as f:
+            return _chamar("sendPhoto", {**dados, "caption": texto}, {"photo": f})
+    return _chamar("sendMessage", {**dados, "text": texto})
+
+
+def avisar_dono(texto):
+    """Aviso simples ao dono (ex.: post cancelado, ainda sem aprovação)."""
+    chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")
+    if not chat:
+        raise RuntimeError("Defina TELEGRAM_DONO_CHAT_ID")
+    return _chamar("sendMessage", {"chat_id": chat, "text": texto})
+
+
+def pedir_aprovacao(dia, oferta, imagem, quando):
+    """Prévia do post do Instagram para o dono, com botões Aprovar/Cancelar (nada publica sem o toque)."""
+    legenda = f"📸 Post do Instagram — {quando}\n📦 {nome_curto(oferta)}\n💰 {_preco(oferta)}\n\nAprovar para publicar?"
+    botoes = {"inline_keyboard": [[{"text": "✅ Aprovar", "callback_data": f"ap:{dia}"},
+                                   {"text": "❌ Cancelar", "callback_data": f"rj:{dia}"}]]}
+    with open(imagem, "rb") as f:
+        return _chamar("sendPhoto", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "caption": legenda,
+                                     "reply_markup": json.dumps(botoes)}, {"photo": f})
+
+
+def ler_cliques():
+    """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', dia, id_do_clique, message_id)].
+    Confirma as mensagens lidas (offset) para não repetir."""
+    dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
+    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"])})
+    cliques = []
+    for u in ups:
+        c = u.get("callback_query")
+        if c and str(c["from"]["id"]) == dono and ":" in c.get("data", ""):
+            acao, dia = c["data"].split(":", 1)
+            cliques.append((acao, dia, c["id"], c["message"]["message_id"]))
+    if ups:
+        _chamar("getUpdates", {"offset": ups[-1]["update_id"] + 1, "limit": 1})
+    return cliques
+
+
+def responder_clique(id_clique, texto):
+    _chamar("answerCallbackQuery", {"callback_query_id": id_clique, "text": texto})
+
+
+def publicar_canal(oferta, imagem=None):
+    texto = texto_canal(oferta)
+    if imagem and Path(imagem).exists():
+        with open(imagem, "rb") as f:
+            return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto}, {"photo": f})
+    return _chamar("sendMessage", {"chat_id": CANAL, "text": texto})
+
+
+def teste():
+    oferta = json.loads((RAIZ / "ofertas/2026-11-28.json").read_text(encoding="utf-8"))[0]
+    img = RAIZ / "saida/cenas/post_omeleteira_v5.jpg"
+    if os.environ.get("TELEGRAM_DONO_CHAT_ID"):
+        a = enviar_cola(oferta, imagem=img)
+        print("cola ao dono: message_id =", a["message_id"])
+    else:
+        print("cola ao dono: PULADA (TELEGRAM_DONO_CHAT_ID não definido)")
+    b = publicar_canal(oferta, img)
+    print(f"canal {CANAL}: message_id =", b["message_id"])
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["teste"]:
+        teste()
+    else:
+        print("uso: python3 telegram_bot.py teste")

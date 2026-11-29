@@ -1,0 +1,37 @@
+from datetime import datetime
+
+import pipeline as pl
+
+AG = {"url_imagem": "https://x/a.jpg", "data_post": "2026-11-30T12:00:00",
+      "legenda": "Gancho\n#publi | link de afiliado: https://s.shopee.com.br/x"}
+
+
+def atual(preco, desc=30.0):
+    return {"preco": preco, "desconto_pct": desc}
+
+
+def test_decidir_tolerancia_5pct():
+    assert pl.decidir(100, atual(104.9))[0] == "manter"
+    assert pl.decidir(100, atual(95.0))[0] == "manter"     # exatamente 5%
+    assert pl.decidir(100, atual(106))[0] == "refazer"
+    assert pl.decidir(100, atual(90))[0] == "refazer"      # caiu mais de 5%: arte com o preço novo
+
+
+def test_decidir_cancela():
+    assert pl.decidir(100, None)[0] == "cancelar"
+    assert pl.decidir(100, atual(130, desc=3))[0] == "cancelar"  # subiu e deixou de ser oferta
+
+
+def test_so_publica_aprovado_e_na_hora():
+    ag = dict(AG, status="aprovado")
+    assert not pl.deve_publicar(ag, datetime(2026, 11, 30, 11, 59))        # antes da hora
+    assert pl.deve_publicar(ag, datetime(2026, 11, 30, 12, 0))
+    assert pl.deve_publicar(ag, datetime(2026, 11, 30, 13, 0))             # aprovou tarde: sai assim que der
+    for st in ("aguardando", "rejeitado", "cancelado", "publicado", "falhou"):
+        assert not pl.deve_publicar(dict(AG, status=st), datetime(2026, 11, 30, 13, 0))
+
+
+def test_hora_do_post_12h():
+    assert pl.data_do_post(datetime(2026, 11, 29, 21, 0)) == datetime(2026, 11, 30, 12, 0)
+    assert pl.data_do_post(datetime(2026, 11, 29, 8, 0)) == datetime(2026, 11, 29, 12, 0)
+    assert pl.data_do_post(datetime(2026, 11, 29, 11, 30)) == datetime(2026, 11, 30, 12, 0)  # sem tempo de aprovar

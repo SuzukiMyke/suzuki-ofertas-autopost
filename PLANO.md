@@ -28,6 +28,10 @@ Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do prod
 - Legenda escrita pelo Claude: 1ª linha gancho, preço, CTA único, "#publi | link de afiliado", 3–5 hashtags.
 - Mostrar amostras ao dono antes de seguir.
 
+## Canais e bio (decidido em 29/11/2026)
+- A bio do Instagram já aponta para os canais de ofertas (WhatsApp e Telegram). **Não haverá página de ofertas**: foi removida (`gerar_pagina.py`, `docs/`).
+- Os posts levam o seguidor para os canais ("link na bio" = canais). O link de afiliado do produto fica no canal e, mais tarde, na DM (Etapa 4).
+
 ## Etapa 3 — Agendamento automático
 - Imagens publicadas em URL pública → Metricool (rascunho/revisão) → dono aprova no celular.
 - Tarefa agendada diária na nuvem: ofertas → ranking → artes → legenda → Metricool.
@@ -38,7 +42,7 @@ Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do prod
 - Nano Banana Pro (edição): coloca o produto real num cenário bonito. ~US$ 0,15/imagem.
 - Kling (imagem→vídeo) para Reels de 5–10 s a partir da foto real. ~US$ 0,07/s (2.5 Turbo) → ~US$ 0,35–0,70 por Reel.
 - Música em alta pelo próprio Metricool ao agendar Reel.
-- Comentário→DM com link (ManyChat Pro ~US$ 15/mês, ou similar nacional como Youze).
+- Comentário→DM com link (ManyChat Pro ~US$ 15/mês, ou similar nacional como Youze). Decisão do dono (28/11/2026): o link do produto vai na DM, não na imagem nem na legenda (link na imagem não é clicável). A arte e a legenda dizem "Comente QUERO". A mensagem automática da DM deve pedir explicitamente para seguir o perfil e o canal do Telegram, para o Instagram não bloquear/enviar a DM para solicitações.
 - Otimizar bio, destaques e fixados.
 
 ## Estimativa de custo mensal (fase de teste)

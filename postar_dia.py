@@ -1,0 +1,55 @@
+"""Rotina diária, passo 1: escolhe a oferta, gera a arte e a legenda, guarda tudo na branch de dados.
+
+Uso: python3 postar_dia.py   (gera, guarda e manda a prévia com botões Aprovar/Cancelar ao dono no Telegram)
+"""
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pipeline as pl
+import telegram_bot as tg
+from artes.legenda import GANCHOS, legenda_oferta
+from artes.render import baixar_foto, recortar_produto, arte_oferta
+from ofertas import shopee
+from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos, registrar
+
+TMP = Path("saida/rotina")
+
+
+def gerar():
+    historico = pl.ler_dados("historico.json", {})
+    todas = shopee.buscar_ofertas()
+    cand = filtrar_e_ranquear(todas, historico, reprovadas=carregar_reprovadas())
+    cache = Path("saida/fotos")
+    boas = filtrar_fotos(cand[:12], lambda url: min(baixar_foto(url, cache).size))
+    if not boas:
+        sys.exit("Nenhuma oferta boa hoje: nada foi gerado.")
+    o = boas[0]
+    quando = pl.data_do_post()
+    dia = quando.date().isoformat()
+    TMP.mkdir(parents=True, exist_ok=True)
+    img_local = TMP / f"{dia}.jpg"
+    arte_oferta(o, recortar_produto(o["foto"], cache), ("OFERTA", "DO DIA")).save(img_local, quality=94)
+    rel = f"posts/{dia}/post.jpg"
+    ag = {
+        "dia": dia,
+        "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
+        "oferta": o,
+        "preco_arte": o["preco"],
+        "legenda": legenda_oferta(o, GANCHOS[quando.toordinal() % len(GANCHOS)], pl.HASHTAGS),
+        "imagem": rel,
+        "url_imagem": pl.url_publica(rel),
+        "status": "aguardando",
+        "geracao": pl.agora_brt().isoformat(timespec="seconds"),
+    }
+    registrar([o], historico, caminho=TMP / "historico.json")
+    tg.pedir_aprovacao(dia, o, img_local, f"{dia} às {pl.HORA_POST}h")
+    pl.salvar_dados({rel: img_local, pl.caminho_agenda(dia): ag,
+                     "historico.json": json.loads((TMP / "historico.json").read_text())},
+                    f"Post do dia {dia}: {o['titulo'][:50]}")
+    print(f"Prévia enviada ao dono. Post de {dia} às {pl.HORA_POST}h aguardando aprovação.")
+
+
+if __name__ == "__main__":
+    gerar()
