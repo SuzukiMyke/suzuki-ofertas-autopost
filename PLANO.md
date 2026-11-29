@@ -28,8 +28,9 @@ Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do prod
 - Legenda escrita pelo Claude: 1ª linha gancho, preço, CTA único, "#publi | link de afiliado", 3–5 hashtags.
 - Mostrar amostras ao dono antes de seguir.
 
-## Link na bio (decidido em 28/11/2026, grátis)
-- `python gerar_pagina.py` gera `docs/index.html` com as ofertas do dia e links de afiliado, para o GitHub Pages (pasta /docs). O dono ativa em Settings > Pages. Link na bio do Instagram aponta para ela. A Etapa 3 deve regerar a página todo dia.
+## Canais e bio (decidido em 29/11/2026)
+- A bio do Instagram já aponta para os canais de ofertas (WhatsApp e Telegram). **Não haverá página de ofertas**: foi removida (`gerar_pagina.py`, `docs/`).
+- Os posts levam o seguidor para os canais ("link na bio" = canais). O link de afiliado do produto fica no canal e, mais tarde, na DM (Etapa 4).
 
 ## Etapa 3 — Agendamento automático
 - Imagens publicadas em URL pública → Metricool (rascunho/revisão) → dono aprova no celular.

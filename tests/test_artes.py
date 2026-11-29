@@ -29,14 +29,6 @@ def test_legenda_carrossel():
     assert OFERTA["link_afiliado"] in t and "#publi" in t
 
 
-def test_pagina_tem_todos_os_links_precos_e_aviso():
-    from gerar_pagina import pagina
-    o2 = {**OFERTA, "id": "shopee:2", "link_afiliado": "https://s.shopee.com.br/xyz"}
-    h = pagina([{**OFERTA, "id": "shopee:1"}, o2], "28/11/2026")
-    assert OFERTA["link_afiliado"] in h and o2["link_afiliado"] in h
-    assert "R$ 42,89" in h and "R$ 194,95" in h and AVISO in h and "#publi" in h
-
-
 def test_nome_curto_nunca_corta_com_reticencias():
     from artes.estilos import nome_exibicao
     o = {"id": "shopee:0", "titulo": "Fone de Ouvido Sem Fio Com Cancelamento De Ruído Bluetooth Pop-Up"}
