@@ -13,7 +13,11 @@ from pathlib import Path
 import requests
 
 RAIZ = Path(__file__).parent
-CANAL = "@SuzukiLab"
+CANAL = os.environ.get("TELEGRAM_CANAL", "@SuzukiLab")  # por ora só o de TESTE; o real é @SuzukiOfertas
+LINK_TELEGRAM = "https://t.me/SuzukiOfertas"
+LINK_WHATSAPP = "https://whatsapp.com/channel/0029VbDjv2YBVJlDNfHVeM0F"
+DM_CANAIS = ("Oi! Aqui estão os nossos canais de ofertas 👇\nTelegram: " + LINK_TELEGRAM +
+             "\nWhatsApp: " + LINK_WHATSAPP + "\nTem produto novo todo dia 😉")
 AVISO = "Preço sujeito a alteração."
 DM = ("Oi! Aqui está o link do(a) {nome} 👉 {link}\n"
       "Se puder, me segue e entra no nosso canal de ofertas (link na bio). Tem produto novo todo dia 😉")
@@ -104,6 +108,17 @@ def pedir_aprovacao(dia, oferta, imagem, quando):
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
+def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo):
+    """Prévia do carrossel (todas as lâminas numa imagem só) com Aprovar/Cancelar e botão que copia a DM dos canais."""
+    legenda = f"🎠 Carrossel do Instagram — {quando}\n{titulo}\n\nAprovar para publicar?"
+    botoes = {"inline_keyboard": [
+        [{"text": "✅ Aprovar", "callback_data": f"ap:{id_post}"}, {"text": "❌ Cancelar", "callback_data": f"rj:{id_post}"}],
+        [{"text": "📋 Copiar DM dos canais", "copy_text": {"text": DM_CANAIS}}]]}
+    with open(imagem_resumo, "rb") as f:
+        return _chamar("sendPhoto", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "caption": legenda,
+                                     "reply_markup": json.dumps(botoes)}, {"photo": f})
+
+
 def ler_cliques():
     """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', dia, id_do_clique, message_id)].
     Confirma as mensagens lidas (offset) para não repetir."""
@@ -130,6 +145,8 @@ def responder_clique(id_clique, texto):
 
 def publicar_canal(oferta, imagem=None):
     texto = texto_canal(oferta)
+    if imagem and str(imagem).startswith("http"):  # foto por URL pública (ex.: lâmina do carrossel)
+        return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto, "photo": str(imagem)})
     if imagem and Path(imagem).exists():
         with open(imagem, "rb") as f:
             return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto}, {"photo": f})

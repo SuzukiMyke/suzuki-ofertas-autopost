@@ -288,7 +288,7 @@ def _faixa_preco(img, o):
     _pilula(d, (650, topo + 62, 1022, topo + 132), VERMELHO)
     _centro(d, topo + 72, "Comente QUERO", fonte(36), BRANCO, 650, 1022)
     _centro(d, topo + 142, AVISO, fonte(27), "#BFD0F5", 650, 1022)
-    _centro(d, H - 38, "@suzukiofertas  •  #publi", fonte(24), "#BFD0F5", 0, W)
+    _centro(d, H - 38, "@suzukiofertas", fonte(24), "#BFD0F5", 0, W)
 
 
 def _cabecalho(img, linhas, cor2=VERMELHO):
@@ -374,5 +374,5 @@ def arte_final() -> Image.Image:
         _pilula(d, (90, y, W - 90, y + 110), cor)
         _centro(d, y + 28, txt, fonte(46), BRANCO)
     _centro(d, 1110, AVISO, fonte(34), AZUL)
-    _centro(d, 1160, "#publi  •  links de afiliado", fonte(30), AZUL)
+    _centro(d, 1160, "Links no direct: comente QUERO", fonte(30), AZUL)
     return img.resize((W, H), Image.LANCZOS)

@@ -23,22 +23,34 @@ def registrar_cliques():
                                 else "Cancelado ❌")
 
 
+def _publicar(ag):
+    if ag.get("tipo") == "carrossel":
+        return instagram.publicar_carrossel(ag["urls_imagens"], ag["legenda"])
+    return instagram.publicar_foto(ag["url_imagem"], ag["legenda"])
+
+
 def publicar_aprovados():
     agora = pl.agora_brt()
-    for dia in (agora.date(), agora.date() - timedelta(days=1)):
-        ag = pl.ler_dados(pl.caminho_agenda(dia))
+    for id_post in pl.listar_agendas(agora.date() - timedelta(days=1)):
+        ag = pl.ler_dados(pl.caminho_agenda(id_post))
         if not ag or not pl.deve_publicar(ag, agora):
             continue
         try:
-            r = instagram.publicar_foto(ag["url_imagem"], ag["legenda"])
+            r = _publicar(ag)
         except Exception as e:  # avisa uma vez e para (não repete a cada rodada)
             ag["status"] = "falhou"
-            pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Falha ao publicar {dia}")
-            tg.avisar_dono(f"⚠️ Não consegui publicar o post de {dia}: {e}")
+            pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Falha ao publicar {id_post}")
+            tg.avisar_dono(f"⚠️ Não consegui publicar o post {id_post}: {e}")
             continue
         ag.update({"status": "publicado", "instagram_id": r["id"], "instagram_link": r["link"]})
-        pl.salvar_dados({pl.caminho_agenda(dia): ag}, f"Post de {dia} publicado")
+        pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Post {id_post} publicado")
         tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}")
+        if ag.get("tipo") == "carrossel":  # os produtos (com link de afiliado) vão para o canal do Telegram
+            for o, url in zip(ag["ofertas"], ag["urls_produtos"]):
+                try:
+                    tg.publicar_canal(o, url)
+                except Exception as e:
+                    tg.avisar_dono(f"⚠️ Falhou ao postar no canal: {e}")
 
 
 if __name__ == "__main__":

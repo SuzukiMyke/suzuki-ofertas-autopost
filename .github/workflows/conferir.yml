@@ -1,0 +1,33 @@
+name: Conferir preço
+
+# 30 min antes de publicar: confere o preço do post do dia (tolerância 5%), manda a cola ao dono e posta no canal.
+# Disparado todo dia 11h30 (horário de Brasília) pelo cron-job.org. Não publica no Instagram.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: autopost          # um por vez: todos gravam na mesma branch de dados
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-liberation
+      - run: pip install -q requests pillow numpy
+      - run: python verificar_preco.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_DONO_CHAT_ID: ${{ secrets.TELEGRAM_DONO_CHAT_ID }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
