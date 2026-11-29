@@ -20,7 +20,9 @@ TMP = Path("saida/rotina")
 def gerar(agora=False):
     historico = pl.ler_dados("historico.json", {})
     todas = shopee.buscar_ofertas()
-    cand = filtrar_e_ranquear(todas, historico, reprovadas=carregar_reprovadas())
+    recentes = pl.ler_dados("titulos_recentes.json", [])
+    cand = [o for o in filtrar_e_ranquear(todas, historico, reprovadas=carregar_reprovadas())
+            if not pl.parecido_recente(o, recentes)]
     cache = Path("saida/fotos")
     boas = filtrar_fotos(cand[:12], lambda url: min(baixar_foto(url, cache).size))
     if not boas:
@@ -46,7 +48,8 @@ def gerar(agora=False):
     registrar([o], historico, caminho=TMP / "historico.json")
     tg.pedir_aprovacao(dia, o, img_local, f"{dia} às {quando:%H:%M}")
     pl.salvar_dados({rel: img_local, pl.caminho_agenda(dia): ag,
-                     "historico.json": json.loads((TMP / "historico.json").read_text())},
+                     "historico.json": json.loads((TMP / "historico.json").read_text()),
+                     "titulos_recentes.json": recentes[-30:] + [{"dia": dia, "titulo": o["titulo"]}]},
                     f"Post do dia {dia}: {o['titulo'][:50]}")
     print(f"Prévia enviada ao dono. Post de {dia} às {quando:%H:%M} aguardando aprovação.")
 

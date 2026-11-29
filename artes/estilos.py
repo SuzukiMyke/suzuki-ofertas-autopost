@@ -17,6 +17,7 @@ from artes.render import (AMARELO, AVISO, AZUL, AZUL_VIVO, BRANCO, H, K, VERMELH
                           reais)
 
 NOMES = Path(__file__).parent.parent / "nomes.json"
+CONTAGEM = {"peças", "peça", "pçs", "pcs", "unidades", "und", "pç"}
 LIGACAO = {"de", "da", "do", "das", "dos", "com", "para", "e", "em", "sem", "a", "o", "1x", "kit", "por"}
 
 
@@ -26,6 +27,9 @@ def nome_exibicao(o: dict, max_palavras: int = 4, max_chars: int = 30) -> str:
     if o.get("nome") or o.get("id") in escritos:
         return o.get("nome") or escritos[o["id"]]
     palavras = nome_curto(o["titulo"]).split()
+    # tira contagens do começo do título da loja ("40 Peças / 46 Peças Jogo De Chave...")
+    while len(palavras) > 1 and (re.fullmatch(r"[\d/.,xX+\-]+", palavras[0]) or palavras[0].lower() in CONTAGEM):
+        palavras.pop(0)
     nome = []
     for p in palavras[:max_palavras]:
         if len(" ".join(nome + [p])) > max_chars:

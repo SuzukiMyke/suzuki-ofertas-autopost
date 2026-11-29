@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import pipeline as pl
+from artes.estilos import nome_exibicao
 
 AG = {"url_imagem": "https://x/a.jpg", "data_post": "2026-11-30T12:00:00",
       "legenda": "Gancho\n#publi | link de afiliado: https://s.shopee.com.br/x"}
@@ -35,3 +36,17 @@ def test_hora_do_post_12h():
     assert pl.data_do_post(datetime(2026, 11, 29, 21, 0)) == datetime(2026, 11, 30, 12, 0)
     assert pl.data_do_post(datetime(2026, 11, 29, 8, 0)) == datetime(2026, 11, 29, 12, 0)
     assert pl.data_do_post(datetime(2026, 11, 29, 11, 30)) == datetime(2026, 11, 30, 12, 0)  # sem tempo de aprovar
+
+
+def test_nome_sem_contagem_no_comeco():
+    o = {"id": "shopee:0", "titulo": "40 Peças / 46 Peças Jogo De Chave Catraca Caixa De Ferramentas"}
+    assert nome_exibicao(o) == "Jogo De Chave Catraca"
+
+
+def test_nao_repete_produto_parecido():
+    from datetime import date
+    novo = {"titulo": "40 Peças / 46 Peças Jogo De Chave Catraca Caixa De Ferramentas"}
+    rec = [{"dia": "2026-11-28", "titulo": "Jogo De Chave Catraca 46 Peças Reparo De Carros"}]
+    assert pl.parecido_recente(novo, rec, date(2026, 11, 29))
+    assert not pl.parecido_recente(novo, rec, date(2026, 12, 10))                          # já passou a semana
+    assert not pl.parecido_recente({"titulo": "Garrafa Térmica Inox 1 Litro"}, rec, date(2026, 11, 29))
