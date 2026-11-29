@@ -8,6 +8,7 @@ Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pe
 2. `pip install -q -r requirements.txt`. Variáveis já existem no ambiente: TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, SHOPEE_APP_ID, SHOPEE_SECRET. Nunca imprimir nem gravar.
 
 ## Passo 1 — gerar e pedir aprovação (todo dia ~21h)
+0. **Olhar a arte antes de mandar ao dono:** `python3 postar_dia.py --prever --gancho "..."` e abrir a imagem impressa (Read). Se o recorte do produto estiver quebrado, com pessoa/mão cortada, manchas, borda branca forte ou foto confusa, tentar a próxima oferta com `--indice 1`, `--indice 2`... (até 5). Se nenhuma servir, avisar o dono e não gerar post.
 1. O agente escolhe um **gancho** para o topo da arte (veja regras abaixo) e roda `python3 postar_dia.py --gancho "..."`: escolhe a oferta, gera arte e legenda, guarda na branch de dados e manda ao dono no Telegram a prévia com botões ✅ Aprovar / ❌ Cancelar.
 2. Se falhar, avisar o dono: `python3 -c "import telegram_bot as t; t.avisar_dono('⚠️ ...')"`.
 
@@ -30,6 +31,6 @@ Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRA
 
 ## Regras da arte (modelo 'destaque', artes/destaque.py)
 - Gancho: até 10 palavras (o código recusa mais que isso), em geral uma pergunta ou surpresa curta, em até 2 linhas
-  (ex.: "Omelete sem óleo?"). Só fale do que o produto realmente tem (foto, título e preço da API); nada inventado.
+  (ex.: "Omelete sem óleo?"). Só fale do que o produto realmente tem (foto e título da API); nada inventado. **Não cite valores em R$ nem percentuais no gancho**: o preço pode mudar até 5% antes de publicar.
 - Uma ideia, um ponto de foco, um pedido ("Comente QUERO"); margem lateral de 76 px; texto com contraste forte.
 - Fonte das regras: skills públicas social-graphics e social-graphic, lidas e adaptadas à mão (nada instalado).

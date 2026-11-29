@@ -1,6 +1,8 @@
 """Rotina diária, passo 1: escolhe a oferta, gera a arte e a legenda, guarda tudo na branch de dados.
 
-Uso: python3 postar_dia.py   (gera, guarda e manda a prévia com botões Aprovar/Cancelar ao dono no Telegram)
+Uso: python3 postar_dia.py [--gancho "..."] [--indice N] [--prever]
+  --prever: só gera a arte local para o agente olhar; sem prévia ao dono, sem salvar nada.
+  Sem --prever: guarda e manda a prévia com botões Aprovar/Cancelar ao dono no Telegram.
 """
 import json
 import sys
@@ -18,7 +20,7 @@ from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fot
 TMP = Path("saida/rotina")
 
 
-def gerar(agora=False, gancho=None):
+def gerar(agora=False, gancho=None, indice=0, prever=False):
     historico = pl.ler_dados("historico.json", {})
     todas = shopee.buscar_ofertas()
     recentes = pl.ler_dados("titulos_recentes.json", [])
@@ -28,12 +30,17 @@ def gerar(agora=False, gancho=None):
     boas = filtrar_fotos(cand[:12], lambda url: min(baixar_foto(url, cache).size))
     if not boas:
         sys.exit("Nenhuma oferta boa hoje: nada foi gerado.")
-    o = boas[0]
+    if indice >= len(boas):
+        sys.exit(f"Só há {len(boas)} ofertas boas hoje; índice {indice} não existe.")
+    o = boas[indice]
     quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post()
     dia = quando.date().isoformat()
     TMP.mkdir(parents=True, exist_ok=True)
     img_local = TMP / f"{dia}.jpg"
     arte_destaque(o, recortar_produto(o["foto"], cache), gancho).save(img_local, quality=94)
+    if prever:  # só para o agente OLHAR a arte (recorte quebrado? foto com pessoa?) antes de mandar ao dono
+        print(f"PRÉVIA {img_local} | #{indice} | {o['id']} | {o['titulo'][:70]}")
+        return
     rel = f"posts/{dia}/post.jpg"
     ag = {
         "dia": dia,
@@ -59,4 +66,5 @@ def gerar(agora=False, gancho=None):
 if __name__ == "__main__":
     # --gancho "texto do topo da arte" (escrito pelo agente, até 10 palavras); --agora: só para teste
     gancho = sys.argv[sys.argv.index("--gancho") + 1] if "--gancho" in sys.argv else None
-    gerar(agora="--agora" in sys.argv, gancho=gancho)
+    indice = int(sys.argv[sys.argv.index("--indice") + 1]) if "--indice" in sys.argv else 0
+    gerar(agora="--agora" in sys.argv, gancho=gancho, indice=indice, prever="--prever" in sys.argv)

@@ -38,6 +38,24 @@ def _fundo(cor) -> Image.Image:
     return ImageChops.screen(img, brilho)
 
 
+def _quebrar(d, texto, largura):
+    """Quebra o gancho em no máximo 2 linhas que caibam na largura (encolhe a fonte até caber)."""
+    for tam in range(84, 47, -4):
+        f = fonte("Inter-Black.otf", tam)
+        linhas, atual = [], ""
+        for pal in texto.replace("\n", " ").split():
+            teste = (atual + " " + pal).strip()
+            if d.textlength(teste, font=f) <= largura:
+                atual = teste
+            else:
+                linhas.append(atual)
+                atual = pal
+        linhas.append(atual)
+        if len(linhas) <= 2 and all(d.textlength(l, font=f) <= largura for l in linhas):
+            return linhas, f
+    raise ValueError(f"Gancho não cabe em 2 linhas: {texto!r}")
+
+
 def _selo(img, cx, cy, texto):
     d = ImageDraw.Draw(img)
     pts = []
@@ -70,11 +88,11 @@ def arte_destaque(o: dict, rec: Image.Image, gancho: str | None = None) -> Image
     gancho = gancho or f"{nome_exibicao(o)}\ncom {o['desconto_pct']:.0f}% OFF"
     if len(gancho.split()) > MAX_PALAVRAS_GANCHO:
         raise ValueError(f"Gancho com mais de {MAX_PALAVRAS_GANCHO} palavras: {gancho!r}")
-    linhas = gancho.split("\n")[:2]
-    f = fonte("Inter-Black.otf", 80 if max(len(l) for l in linhas) <= 17 else 66)
+    linhas, f = _quebrar(d, gancho, W - M - 190 - M)  # deixa o espaço do logo livre
+    passo = f.size + 12
     for i, l in enumerate(linhas):
-        d.text((M, 60 + i * 92), l, font=f, fill="white", stroke_width=3, stroke_fill=(2, 22, 66))
-    d.rectangle([M + 2, 60 + len(linhas) * 92 + 8, M + 172, 60 + len(linhas) * 92 + 16], fill=AMARELO)
+        d.text((M, 60 + i * passo), l, font=f, fill="white", stroke_width=3, stroke_fill=(2, 22, 66))
+    d.rectangle([M + 2, 60 + len(linhas) * passo + 4, M + 172, 60 + len(linhas) * passo + 12], fill=AMARELO)
 
     # logo (círculo, canto direito)
     L = 140
