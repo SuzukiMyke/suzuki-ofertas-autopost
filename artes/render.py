@@ -273,7 +273,7 @@ def _faixa_preco(img, o):
     img.paste(faixa, (0, _s(topo)), m)
     d = ImageDraw.Draw(img)
 
-    y = topo + 22
+    y = topo + 14
     f_de = fonte(38)
     x = 60
     if o["preco_original"]:
@@ -283,10 +283,10 @@ def _faixa_preco(img, o):
         x += _larg(d, t, f_de) + 18
     prefixo = "A PARTIR DE" if o.get("preco_a_partir_de") else "POR"
     _texto(d, x, y, prefixo, f_de, BRANCO)
-    _texto(d, 56, y + 38, reais(o["preco"]), fonte(122, True), AMARELO, sombra=True)
+    _texto(d, 56, y + 50, reais(o["preco"]), fonte(116, True), AMARELO, sombra=True)
 
     _pilula(d, (650, topo + 62, 1022, topo + 132), VERMELHO)
-    _centro(d, topo + 72, "Veja no link da bio", fonte(36), BRANCO, 650, 1022)
+    _centro(d, topo + 72, "Comente QUERO", fonte(36), BRANCO, 650, 1022)
     _centro(d, topo + 142, AVISO, fonte(27), "#BFD0F5", 650, 1022)
     _centro(d, H - 38, "@suzukiofertas  •  #publi", fonte(24), "#BFD0F5", 0, W)
 
@@ -331,7 +331,8 @@ def arte_oferta(o: dict, rec: Image.Image, headline=("OFERTA", "DO DIA")) -> Ima
     _cabecalho(img, headline)
     d = ImageDraw.Draw(img)
     f_nome = fonte(40)
-    nome = _cortar_texto(d, nome_curto(o["titulo"]), f_nome, 700)
+    from artes.estilos import nome_exibicao  # nome curto e inteiro (nomes.json ou primeiras palavras)
+    nome = _cortar_texto(d, nome_exibicao(o), f_nome, 700)
     _pilula(d, (56, 268, 56 + _larg(d, nome, f_nome) + 56, 340), AZUL)
     _texto(d, 84, 281, nome, f_nome, BRANCO)
     _chip_info(img, o, 362)

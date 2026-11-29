@@ -1,0 +1,132 @@
+"""Miolo da rotina diária: gerar post, guardar estado, decidir se o preço mudou demais.
+
+Estado e imagens ficam na branch pública `claude/autopost-dados` (sem dado pessoal), porque cada
+sessão agendada começa do zero e a imagem precisa de URL pública para o Metricool.
+"""
+import json
+import shutil
+import subprocess
+import tempfile
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+REPO = "SuzukiMyke/suzuki-ofertas-autopost"
+BRANCH_DADOS = "claude/autopost-dados"
+HORA_POST = 12            # hora (America/Sao_Paulo) da publicação
+FUSO = "America/Sao_Paulo"
+TOLERANCIA = 0.05         # variação de preço aceita antes de refazer/cancelar (decidido pelo dono)
+DESCONTO_MIN = 10         # abaixo disso deixou de ser oferta
+HASHTAGS = ["#achadinhos", "#ofertas", "#promoção", "#shopee"]
+
+
+def url_publica(caminho: str) -> str:
+    return f"https://raw.githubusercontent.com/{REPO}/{BRANCH_DADOS}/{caminho}"
+
+
+# ---------- decisão de preço ----------
+def decidir(preco_arte: float, atual: dict | None, tolerancia: float = TOLERANCIA) -> tuple[str, str]:
+    """('manter'|'refazer'|'cancelar', motivo). `atual` é a oferta de agora (None = saiu do ar)."""
+    if atual is None:
+        return "cancelar", "produto fora do ar ou sem estoque"
+    novo = atual["preco"]
+    var = (novo - preco_arte) / preco_arte
+    if abs(var) <= tolerancia:
+        return "manter", f"preço quase igual (variação {var:+.1%})"
+    if novo > preco_arte and atual["desconto_pct"] < DESCONTO_MIN:
+        return "cancelar", f"preço subiu {var:+.1%} e deixou de ser oferta"
+    return "refazer", f"preço mudou {var:+.1%}: de R$ {preco_arte:.2f} para R$ {novo:.2f}"
+
+
+# ---------- datas ----------
+def agora_brt() -> datetime:
+    """Hora de Brasília como datetime sem fuso (o container roda em UTC)."""
+    return datetime.now(ZoneInfo(FUSO)).replace(tzinfo=None)
+
+
+def data_do_post(agora: datetime | None = None) -> datetime:
+    """Próxima publicação às 12h (horário de Brasília, sem fuso no objeto): hoje se ainda der, senão amanhã."""
+    agora = agora or agora_brt()
+    alvo = agora.replace(hour=HORA_POST, minute=0, second=0, microsecond=0)
+    return alvo if alvo - agora > timedelta(hours=1) else alvo + timedelta(days=1)
+
+
+# ---------- Metricool ----------
+def info_metricool(ag: dict) -> dict:
+    """Corpo `info` do createScheduledPost: RASCUNHO (o dono aprova no app; nunca publica sozinho)."""
+    return {
+        "autoPublish": True,
+        "draft": True,
+        "descendants": [],
+        "firstCommentText": "",
+        "hasNotReadNotes": False,
+        "media": [ag["url_imagem"]],
+        "mediaAltText": [],
+        "providers": [{"network": "instagram"}],
+        "publicationDate": {"dateTime": ag["data_post"], "timezone": FUSO},
+        "shortener": False,
+        "smartLinkData": {"ids": []},
+        "text": ag["legenda"],
+        "instagramData": {"type": "POST"},
+    }
+
+
+# ---------- estado na branch de dados ----------
+def _git(*args, cwd=None):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def _existe_remota() -> bool:
+    try:
+        _git("fetch", "origin", BRANCH_DADOS)
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
+def ler_dados(caminho: str, padrao=None):
+    """Lê um arquivo JSON da branch de dados; `padrao` se ainda não existir."""
+    if not _existe_remota():
+        return padrao
+    try:
+        return json.loads(_git("show", f"origin/{BRANCH_DADOS}:{caminho}"))
+    except subprocess.CalledProcessError:
+        return padrao
+
+
+def baixar_dados(caminho: str, destino: Path) -> Path:
+    """Copia um arquivo (ex.: imagem) da branch de dados para `destino`."""
+    _existe_remota()
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(subprocess.run(["git", "show", f"origin/{BRANCH_DADOS}:{caminho}"],
+                                       check=True, capture_output=True).stdout)
+    return destino
+
+
+def salvar_dados(arquivos: dict[str, "Path | str | dict"], mensagem: str) -> None:
+    """Grava arquivos na branch de dados e dá push. Valor: Path (copia), dict (JSON) ou str (texto)."""
+    existe = _existe_remota()
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = Path(tmp) / "wt"
+        _git("worktree", "add", "--detach", str(wt), f"origin/{BRANCH_DADOS}" if existe else "HEAD")
+        try:
+            _git("checkout", "-B", BRANCH_DADOS, cwd=wt)
+            for rel, conteudo in arquivos.items():
+                alvo = wt / rel
+                alvo.parent.mkdir(parents=True, exist_ok=True)
+                if isinstance(conteudo, Path):
+                    shutil.copy(conteudo, alvo)
+                elif isinstance(conteudo, dict) or isinstance(conteudo, list):
+                    alvo.write_text(json.dumps(conteudo, indent=1, ensure_ascii=False), encoding="utf-8")
+                else:
+                    alvo.write_text(conteudo, encoding="utf-8")
+            _git("add", "-A", cwd=wt)
+            _git("-c", "user.name=autopost", "-c", "user.email=autopost@users.noreply.github.com",
+                 "commit", "-m", mensagem, cwd=wt)
+            _git("push", "-u", "origin", BRANCH_DADOS, cwd=wt)
+        finally:
+            _git("worktree", "remove", "--force", str(wt))
+
+
+def caminho_agenda(dia: date | str) -> str:
+    return f"agenda/{dia}.json"

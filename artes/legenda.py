@@ -15,14 +15,15 @@ def _preco(o: dict) -> str:
 
 
 def legenda_oferta(o: dict, gancho: str, hashtags: list[str]) -> str:
+    from artes.estilos import nome_exibicao
     assert 3 <= len(hashtags) <= 5
     return (
         f"{gancho}\n\n"
-        f"{nome_curto(o['titulo'])}\n"
+        f"{nome_exibicao(o)}\n"
         f"{_preco(o)}\n"
         f"{AVISO}.\n\n"
-        f"Salve este post para não perder 🔖\n\n"
-        f"#publi | link de afiliado: {o['link_afiliado']}\n\n"
+        f"Comente QUERO que eu te envio o link no direct 📩\n\n"
+        f"#publi | link de afiliado\n\n"
         + " ".join(hashtags)
     )
 

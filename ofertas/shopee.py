@@ -87,3 +87,17 @@ def normalizar(n: dict) -> dict:
         "link_produto": n["productLink"],
         "link_afiliado": n["offerLink"],
     }
+
+
+QUERY_POR_ID = QUERY_OFERTAS.replace("$sortType: Int)", "$sortType: Int, $itemId: Int64)").replace(
+    "sortType: $sortType,", "sortType: $sortType, itemId: $itemId,")
+
+
+def buscar_por_id(item_id: str | int) -> dict | None:
+    """Preço atual de um produto (formato normalizado), ou None se saiu do ar. Sempre vem da API."""
+    dados = _chamar(QUERY_POR_ID, {"keyword": None, "page": 1, "limit": 5, "sortType": 1,
+                                   "itemId": str(item_id).split(":")[-1]})["productOfferV2"]
+    for n in dados["nodes"]:
+        if str(n["itemId"]) == str(item_id).split(":")[-1]:
+            return normalizar(n)
+    return None

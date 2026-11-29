@@ -86,6 +86,14 @@ def enviar_cola(oferta, legenda_resumo="", imagem=None):
     return _chamar("sendMessage", {**dados, "text": texto})
 
 
+def avisar_dono(texto):
+    """Aviso simples ao dono (ex.: post cancelado, ainda sem aprovação)."""
+    chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")
+    if not chat:
+        raise RuntimeError("Defina TELEGRAM_DONO_CHAT_ID")
+    return _chamar("sendMessage", {"chat_id": chat, "text": texto})
+
+
 def publicar_canal(oferta, imagem=None):
     texto = texto_canal(oferta)
     if imagem and Path(imagem).exists():
