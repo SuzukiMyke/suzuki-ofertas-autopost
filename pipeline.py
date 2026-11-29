@@ -18,6 +18,7 @@ HORA_POST = 12            # hora (America/Sao_Paulo) da publicação
 FUSO = "America/Sao_Paulo"
 TOLERANCIA = 0.05         # variação de preço aceita antes de refazer/cancelar (decidido pelo dono)
 DESCONTO_MIN = 10         # abaixo disso deixou de ser oferta
+HORA_CARROSSEL = 18       # carrossel sai às 18h (horário de pico do perfil)
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção", "#shopee"]
 
 
@@ -125,6 +126,18 @@ def salvar_dados(arquivos: dict[str, "Path | str | dict"], mensagem: str) -> Non
             _git("push", "-u", "origin", BRANCH_DADOS, cwd=wt)
         finally:
             _git("worktree", "remove", "--force", str(wt))
+
+
+def listar_agendas(desde: date) -> list[str]:
+    """Ids dos posts na fila (agenda/<id>.json) cujo dia (primeiros 10 caracteres do id) é >= `desde`."""
+    if not _existe_remota():
+        return []
+    try:
+        saida = _git("ls-tree", "--name-only", f"origin/{BRANCH_DADOS}", "agenda/")
+    except subprocess.CalledProcessError:
+        return []
+    ids = [Path(l).stem for l in saida.split()]
+    return sorted(i for i in ids if i[:10] >= desde.isoformat())
 
 
 def caminho_agenda(dia: date | str) -> str:

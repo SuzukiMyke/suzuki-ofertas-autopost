@@ -56,3 +56,12 @@ Templates Pillow 1080×1350 (feed) e 1080×1920 (story), com a foto REAL do prod
 | ManyChat (opcional, etapa 4) | ~US$ 15 |
 | **Total teste** | **~US$ 20–35/mês (+ US$ 20 se Metricool Starter)** |
 Valores de referência de nov/2026 (fal.ai, Metricool); confirmar antes de ativar cada item. Teto no código: R$ 200/mês (aprovado pelo dono), avisando o custo antes de ativar cada item.
+
+## Estado e mudanças desde 29/11/2026
+- **Publicação:** saiu do Metricool (limite de 20 agendamentos/mês) e foi para a **API oficial da Meta**, com aprovação por botão no
+  Telegram e relógio externo (cron-job.org). Veja `README.md` e `ROTINA.md`.
+- **Legenda:** sem `#publi` e sem "link de afiliado"; o link vai na DM e no canal.
+- **Conferência de preço:** vale para post de produto único (30 min antes, tolerância 5%). Para o carrossel, o dono dispensou:
+  o foco passou a ser levar o seguidor aos **canais** (Telegram e WhatsApp), não ao link do produto.
+- **Próximos passos:** carrossel de ofertas (QUERO → DM com os canais), fila de agendamento com vários posts por dia, Reels com voz
+  (versão grátis primeiro) e, se aprovado o custo, cenário por IA nas imagens.

@@ -47,6 +47,32 @@ def publicar_foto(url_imagem: str, legenda: str, espera_max: int = 60) -> dict:
     return {"id": midia, "link": link}
 
 
+def _esperar(container: str, espera_max: int = 90):
+    for _ in range(espera_max // 3):
+        estado = _chamar("GET", container, fields="status_code").get("status_code")
+        if estado == "FINISHED":
+            return
+        if estado in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram recusou a mídia (status {estado})")
+        time.sleep(3)
+    raise RuntimeError("Instagram não terminou de processar a mídia a tempo")
+
+
+def publicar_carrossel(urls: list[str], legenda: str) -> dict:
+    """Carrossel de 2 a 10 imagens: cria um container por imagem, junta num container-pai e publica."""
+    if not 2 <= len(urls) <= 10:
+        raise ValueError("Carrossel precisa de 2 a 10 imagens")
+    filhos = []
+    for u in urls:
+        c = _chamar("POST", f"{_uid()}/media", image_url=u, is_carousel_item="true")["id"]
+        _esperar(c)
+        filhos.append(c)
+    pai = _chamar("POST", f"{_uid()}/media", media_type="CAROUSEL", children=",".join(filhos), caption=legenda)["id"]
+    _esperar(pai)
+    midia = _chamar("POST", f"{_uid()}/media_publish", creation_id=pai)["id"]
+    return {"id": midia, "link": _chamar("GET", midia, fields="permalink").get("permalink")}
+
+
 def limite_restante() -> int:
     d = _chamar("GET", f"{_uid()}/content_publishing_limit", fields="quota_usage,config")["data"][0]
     return d["config"]["quota_total"] - d["quota_usage"]
