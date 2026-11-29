@@ -61,3 +61,18 @@ def test_arte_destaque_formato_e_limite_do_gancho():
     assert arte_destaque(o, foto, "Gancho curto?").size == (1080, 1350)
     with pytest.raises(ValueError):
         arte_destaque(o, foto, "um dois tres quatro cinco seis sete oito nove dez onze")
+
+
+def test_tem_cenario_separa_fundo_liso_de_foto_com_ambiente():
+    from PIL import Image, ImageDraw
+    from artes.original import arte_original, tem_cenario
+    liso = Image.new("RGB", (800, 800), (250, 250, 250))
+    cena = Image.new("RGB", (800, 800))
+    d = ImageDraw.Draw(cena)
+    for y in range(800):
+        d.line([(0, y), (800, y)], fill=(40 + y // 8, 90, 200 - y // 6))
+    for x in range(0, 800, 100):
+        d.rectangle([x, 0, x + 50, 800], fill=(200, 160, 90))
+    assert not tem_cenario(liso) and tem_cenario(cena)
+    o = {"preco": 95.99, "desconto_pct": 68.0}
+    assert arte_original(o, cena).size == (1080, 1350) and arte_original(o, cena, "story").size == (1080, 1920)

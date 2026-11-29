@@ -8,8 +8,8 @@ Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pe
 2. `pip install -q -r requirements.txt`. Variáveis já existem no ambiente: TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, SHOPEE_APP_ID, SHOPEE_SECRET. Nunca imprimir nem gravar.
 
 ## Passo 1 — gerar e pedir aprovação (todo dia ~21h)
-0. **Olhar a arte antes de mandar ao dono:** `python3 postar_dia.py --prever --gancho "..."` e abrir a imagem impressa (Read). Se o recorte do produto estiver quebrado, com pessoa/mão cortada, manchas, borda branca forte ou foto confusa, tentar a próxima oferta com `--indice 1`, `--indice 2`... (até 5). Se nenhuma servir, avisar o dono e não gerar post.
-1. O agente escolhe um **gancho** para o topo da arte (veja regras abaixo) e roda `python3 postar_dia.py --gancho "..."`: escolhe a oferta, gera arte e legenda, guarda na branch de dados e manda ao dono no Telegram a prévia com botões ✅ Aprovar / ❌ Cancelar.
+0. **Olhar a arte antes de mandar ao dono:** `python3 postar_dia.py --prever` e abrir a imagem impressa (Read). Se a foto for pequena, tiver texto da loja em cima, ou estiver confusa, tentar a próxima oferta com `--indice 1`, `--indice 2`... (até 5). Se nenhuma servir, avisar o dono e não gerar post.
+1. Roda `python3 postar_dia.py`: escolhe a oferta, gera arte e legenda, guarda na branch de dados e manda ao dono no Telegram a prévia com botões ✅ Aprovar / ❌ Cancelar.
 2. Se falhar, avisar o dono: `python3 -c "import telegram_bot as t; t.avisar_dono('⚠️ ...')"`.
 
 ## Passo 2 — conferir preço (todo dia 11:30, 30 min antes de publicar)
@@ -29,8 +29,10 @@ Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRA
 - Custo zero: nada de IA paga aqui. Sem limite de 20 posts: o Metricool deixou de ser usado para publicar.
 - Canal do Telegram: por enquanto só o de teste `@SuzukiLab`.
 
-## Regras da arte (modelo 'destaque', artes/destaque.py)
-- Gancho: até 10 palavras (o código recusa mais que isso), em geral uma pergunta ou surpresa curta, em até 2 linhas
-  (ex.: "Omelete sem óleo?"). Só fale do que o produto realmente tem (foto e título da API); nada inventado. **Não cite valores em R$ nem percentuais no gancho**: o preço pode mudar até 5% antes de publicar.
-- Uma ideia, um ponto de foco, um pedido ("Comente QUERO"); margem lateral de 76 px; texto com contraste forte.
-- Fonte das regras: skills públicas social-graphics e social-graphic, lidas e adaptadas à mão (nada instalado).
+## Regras da arte (modelo 'original', artes/original.py)
+- **Foto com cenário** (a da loja já traz ambiente): usa a foto ORIGINAL inteira, sem recorte e sem trocar o fundo, só com a
+  etiqueta de preço (e desconto) e o logo pequeno. Feed em 4:5 (1080x1350); story/reels em 9:16 (1080x1920).
+- **Foto de fundo liso** (estúdio): precisa de cenário por IA (a validar; custo a aprovar). Enquanto isso, essas ofertas ficam de fora.
+- O modelo 'destaque' (produto recortado sobre fundo colorido, estilo panfleto) está **aposentado**: o dono achou que piorava a imagem.
+- Sem "Comente QUERO" na imagem do carrossel, só no último slide. Sem `#publi`. Preço da API com "Preço sujeito a alteração" na legenda.
+- Antes de mandar ao dono, olhar a arte (`--prever`): foto pequena, texto da loja em cima ou foto confusa → `--indice N`.

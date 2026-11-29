@@ -12,8 +12,8 @@ from pathlib import Path
 import pipeline as pl
 import telegram_bot as tg
 from artes.legenda import legenda_oferta
-from artes.destaque import arte_destaque
-from artes.render import recortar_produto
+from artes.original import arte_original
+from artes.render import baixar_foto
 from ofertas import shopee
 
 TMP = Path("saida/rotina")
@@ -43,7 +43,7 @@ def main(dia):
     if acao == "refazer":
         TMP.mkdir(parents=True, exist_ok=True)
         img_local = TMP / f"{dia}-v2.jpg"
-        arte_destaque(atual, recortar_produto(atual["foto"], Path("saida/fotos")), ag.get("gancho")).save(
+        arte_original(atual, baixar_foto(atual["foto"], Path("saida/fotos"))).save(
             img_local, quality=94)
         img_rel = f"posts/{dia}/post-v2.jpg"
         ag.update({"oferta": atual, "preco_arte": atual["preco"], "imagem": img_rel,

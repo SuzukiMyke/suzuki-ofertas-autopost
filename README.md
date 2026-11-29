@@ -34,7 +34,7 @@ Leia também: `CLAUDE.md` (regras do projeto), `PLANO.md` (plano e decisões), `
 | `telegram_bot.py` | todos | prévia com botões, cola com botão "copiar DM", avisos, post no canal |
 | `pipeline.py` | todos | regras (tolerância de preço, horário, repetição), estado na branch de dados |
 | `ofertas/` | sessão | cliente da Shopee Affiliate API e ranking (desconto, comissão, vendas, avaliação; sem repetir) |
-| `artes/destaque.py` | sessão | arte do feed 1080x1350 (gancho grande, produto grande, preço, "Comente QUERO") |
+| `artes/original.py` | sessão | arte do feed 4:5 (e story 9:16): foto original da loja + etiqueta de preço |
 | `artes/render.py`, `artes/estilos.py`, `artes/legenda.py` | sessão | recorte do produto, modelos antigos, nome curto, legendas |
 
 **Estado e imagens** ficam na branch pública `claude/autopost-dados` (`agenda/<id>.json`, `posts/…`, `historico.json`,
@@ -67,8 +67,8 @@ Status de um post: `aguardando` → `aprovado` → `publicado` (ou `rejeitado`, 
 ## Regras que valem
 
 - Aprovação humana por botão no Telegram. Tolerância de preço de 5% (acima: refaz com nova aprovação ou cancela).
-- Gancho da arte: até 10 palavras, sem valores em R$ nem percentuais. Olhar a arte antes de mandar ao dono (`--prever`):
-  recorte quebrado, pessoa na foto ou borda branca forte → próxima oferta (`--indice N`).
+- Arte = foto original da loja (com o cenário dela) + etiqueta de preço; fundo liso pede cenário por IA (a validar). Olhar a arte antes de mandar ao dono (`--prever`):
+  foto pequena, texto da loja em cima ou foto confusa → próxima oferta (`--indice N`).
 - Canal do Telegram: por enquanto só o de teste (`@SuzukiLab`) até o dono liberar o `@SuzukiOfertas`.
 - Custo: nada de IA paga sem o dono aprovar o custo antes (teto de R$ 200/mês).
 
@@ -76,9 +76,9 @@ Status de um post: `aguardando` → `aprovado` → `publicado` (ou `rejeitado`, 
 
 ```bash
 python3 -m pytest tests                              # testes (sem rede)
-python3 postar_dia.py --prever --gancho "Texto?"     # só gera a arte local para olhar
-python3 postar_dia.py --gancho "Texto?"              # gera, guarda e manda a prévia ao dono
-python3 postar_dia.py --agora --gancho "Texto?"      # TESTE: publica assim que o dono aprovar
+python3 postar_dia.py --prever                     # só gera a arte local para olhar
+python3 postar_dia.py                              # gera, guarda e manda a prévia ao dono
+python3 postar_dia.py --agora                      # TESTE: publica assim que o dono aprovar
 python3 verificar_preco.py [AAAA-MM-DD]              # confere o preço do post do dia
 python3 aprovar_e_publicar.py                        # o que o workflow roda (cuidado: pode publicar)
 python3 telegram_bot.py teste                        # cola de teste ao dono + post no canal de teste

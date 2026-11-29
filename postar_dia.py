@@ -12,8 +12,8 @@ from pathlib import Path
 import pipeline as pl
 import telegram_bot as tg
 from artes.legenda import GANCHOS, legenda_oferta
-from artes.destaque import arte_destaque
-from artes.render import baixar_foto, recortar_produto
+from artes.original import arte_original, tem_cenario
+from artes.render import baixar_foto
 from ofertas import shopee
 from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos, registrar
 
@@ -27,7 +27,12 @@ def gerar(agora=False, gancho=None, indice=0, prever=False):
     cand = [o for o in filtrar_e_ranquear(todas, historico, reprovadas=carregar_reprovadas())
             if not pl.parecido_recente(o, recentes)]
     cache = Path("saida/fotos")
-    boas = filtrar_fotos(cand[:12], lambda url: min(baixar_foto(url, cache).size))
+    boas = filtrar_fotos(cand[:20], lambda url: min(baixar_foto(url, cache).size))
+    # fundo liso (estúdio) pede cenário por IA, ainda não ativado: por ora ficam de fora
+    sem = [o for o in boas if not tem_cenario(baixar_foto(o["foto"], cache))]
+    boas = [o for o in boas if o not in sem]
+    if sem:
+        print(f"{len(sem)} oferta(s) com foto de fundo liso ficaram de fora (precisam de cenário por IA).")
     if not boas:
         sys.exit("Nenhuma oferta boa hoje: nada foi gerado.")
     if indice >= len(boas):
@@ -37,7 +42,7 @@ def gerar(agora=False, gancho=None, indice=0, prever=False):
     dia = quando.date().isoformat()
     TMP.mkdir(parents=True, exist_ok=True)
     img_local = TMP / f"{dia}.jpg"
-    arte_destaque(o, recortar_produto(o["foto"], cache), gancho).save(img_local, quality=94)
+    arte_original(o, baixar_foto(o["foto"], cache)).save(img_local, quality=94)
     if prever:  # só para o agente OLHAR a arte (recorte quebrado? foto com pessoa?) antes de mandar ao dono
         print(f"PRÉVIA {img_local} | #{indice} | {o['id']} | {o['titulo'][:70]}")
         return

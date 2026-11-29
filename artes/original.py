@@ -10,6 +10,20 @@ H_FEED, H_STORY = 1350, 1920  # feed 4:5 (1080x1350) e story/reels 9:16 (1080x19
 M = 56
 
 
+def _desvio_borda(foto: Image.Image):
+    pq = foto.copy()
+    pq.thumbnail((200, 200))
+    w, h = pq.size
+    borda = [pq.getpixel((x, y)) for x in range(w) for y in (0, h - 1)] + [pq.getpixel((x, y)) for y in range(h) for x in (0, w - 1)]
+    media = tuple(int(sum(c[i] for c in borda) / len(borda)) for i in range(3))
+    return max(sum(abs(c[i] - media[i]) for c in borda) / len(borda) for i in range(3)), media
+
+
+def tem_cenario(foto: Image.Image) -> bool:
+    """True se a foto da loja já tem cenário/ambiente. False = fundo liso (estúdio): precisa de cenário por IA."""
+    return _desvio_borda(foto)[0] >= 12
+
+
 def _fundo(foto: Image.Image, H: int) -> Image.Image:
     """Preenche 1080x1350: se a borda da foto é de uma cor só (fundo de estúdio), usa essa cor; senão, a foto borrada."""
     pq = foto.copy()
