@@ -17,7 +17,7 @@ from ofertas.ranking import carregar_reprovadas, filtrar_e_ranquear, filtrar_fot
 TMP = Path("saida/rotina")
 
 
-def gerar():
+def gerar(agora=False):
     historico = pl.ler_dados("historico.json", {})
     todas = shopee.buscar_ofertas()
     cand = filtrar_e_ranquear(todas, historico, reprovadas=carregar_reprovadas())
@@ -26,7 +26,7 @@ def gerar():
     if not boas:
         sys.exit("Nenhuma oferta boa hoje: nada foi gerado.")
     o = boas[0]
-    quando = pl.data_do_post()
+    quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post()
     dia = quando.date().isoformat()
     TMP.mkdir(parents=True, exist_ok=True)
     img_local = TMP / f"{dia}.jpg"
@@ -44,12 +44,12 @@ def gerar():
         "geracao": pl.agora_brt().isoformat(timespec="seconds"),
     }
     registrar([o], historico, caminho=TMP / "historico.json")
-    tg.pedir_aprovacao(dia, o, img_local, f"{dia} às {pl.HORA_POST}h")
+    tg.pedir_aprovacao(dia, o, img_local, f"{dia} às {quando:%H:%M}")
     pl.salvar_dados({rel: img_local, pl.caminho_agenda(dia): ag,
                      "historico.json": json.loads((TMP / "historico.json").read_text())},
                     f"Post do dia {dia}: {o['titulo'][:50]}")
-    print(f"Prévia enviada ao dono. Post de {dia} às {pl.HORA_POST}h aguardando aprovação.")
+    print(f"Prévia enviada ao dono. Post de {dia} às {quando:%H:%M} aguardando aprovação.")
 
 
 if __name__ == "__main__":
-    gerar()
+    gerar(agora="--agora" in sys.argv)  # --agora: só para teste (publica assim que o dono aprovar)
