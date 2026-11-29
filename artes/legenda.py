@@ -22,7 +22,7 @@ def legenda_oferta(o: dict, gancho: str, hashtags: list[str]) -> str:
         f"{nome_exibicao(o)}\n"
         f"{_preco(o)}\n"
         f"{AVISO}.\n\n"
-        f"Comente QUERO que eu te envio o link no direct 📩\n\n"
+        f"Comente QUERO que eu te envio o link 📩\n\n"
         + " ".join(hashtags)
     )
 
