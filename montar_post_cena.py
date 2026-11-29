@@ -22,7 +22,7 @@ def gradiente(h, de_cima, cor, a_max):
         d.line([(0, y), (W, y)], fill=cor + (int(a_max * t ** 1.6),))
     return g
 
-def montar(cena, saida, gancho="Omelete sem óleo?", preco="POR R$ 105,90", desc="-29%"):
+def montar(cena, saida, gancho="Omelete sem óleo?", preco="POR R$ 105,90", desc="-29%", cta="COMENTE QUERO"):
     im = Image.open(cena).convert("RGB")
     s = max(W / im.width, H / im.height)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
@@ -48,13 +48,22 @@ def montar(cena, saida, gancho="Omelete sem óleo?", preco="POR R$ 105,90", desc
     d.text((xs + 28, y0 + h_et / 2), desc, font=fd, fill="white", anchor="lm")
 
     # aviso
-    d.text((62, H - 100), "Preço sujeito a alteração", font=fonte("Inter-Medium.otf", 26),
-           fill=(255, 255, 255, 215))
+    d.text((62, H - 104), "Preço sujeito a alteração", font=fonte("Inter-Medium.otf", 32),
+           fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=AZUL + (255,))
 
-    # logo pequeno (círculo, base direita)
-    lg = Image.open("brand/logo-suzuki-ofertas.png").convert("RGB").resize((170, 170), Image.LANCZOS)
-    m = Image.new("L", (170, 170), 0); ImageDraw.Draw(m).ellipse([0, 0, 169, 169], fill=255)
-    im.paste(lg, (W - 60 - 170, H - 60 - 170), m)
+    # pedido de ação (base, direita)
+    if cta:
+        fc = fonte("Inter-Black.otf", 34)
+        wc = d.textlength(cta, font=fc)
+        xc, yc, hc = W - 60 - (wc + 56), H - 118, 70
+        d.rounded_rectangle([xc, yc, xc + wc + 56, yc + hc], 35, fill="white")
+        d.text((xc + 28, yc + hc / 2), cta, font=fc, fill=AZUL, anchor="lm")
+
+    # logo pequeno (círculo, topo direito, longe do produto)
+    L = 150
+    lg = Image.open("brand/logo-suzuki-ofertas.png").convert("RGB").resize((L, L), Image.LANCZOS)
+    m = Image.new("L", (L, L), 0); ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
+    im.paste(lg, (W - 60 - L, 56), m)
     im.convert("RGB").save(saida, quality=95)
 
 if __name__ == "__main__":
