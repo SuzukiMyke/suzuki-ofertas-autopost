@@ -17,6 +17,7 @@ class R:
 @pytest.fixture(autouse=True)
 def ambiente(monkeypatch):
     monkeypatch.setenv("INSTAGRAM_TOKEN", TOKEN)
+    monkeypatch.setenv("INSTAGRAM_USER_ID", "17841000000000000")
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:TG-SEGREDO")
     monkeypatch.setenv("TELEGRAM_DONO_CHAT_ID", DONO)
     monkeypatch.setattr(instagram.time, "sleep", lambda s: None)

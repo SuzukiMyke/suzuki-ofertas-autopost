@@ -1,14 +1,19 @@
-"""Publicação direta no Instagram pela API oficial da Meta (Instagram API com login do Instagram).
+"""Publicação direta no Instagram pela API oficial da Meta (login unificado, token de usuário do sistema).
 
-Segredo só por variável de ambiente: INSTAGRAM_TOKEN (nunca no código, no git nem em log).
-`me` = a conta dona do token (@suzukiofertas), então não precisa de id.
+Variáveis de ambiente (nunca no código, no git nem em log):
+  INSTAGRAM_TOKEN    token do usuário do sistema (não expira)
+  INSTAGRAM_USER_ID  id numérico da conta do Instagram (@suzukiofertas)
 """
 import os
 import time
 
 import requests
 
-BASE = "https://graph.instagram.com/v23.0"
+BASE = "https://graph.facebook.com/v23.0"
+
+
+def _uid() -> str:
+    return os.environ["INSTAGRAM_USER_ID"]
 
 
 def _chamar(metodo, caminho, **params):
@@ -27,7 +32,7 @@ def _chamar(metodo, caminho, **params):
 
 def publicar_foto(url_imagem: str, legenda: str, espera_max: int = 60) -> dict:
     """Cria o container, espera ficar pronto e publica. Devolve {'id', 'link'}."""
-    cont = _chamar("POST", "me/media", image_url=url_imagem, caption=legenda)["id"]
+    cont = _chamar("POST", f"{_uid()}/media", image_url=url_imagem, caption=legenda)["id"]
     for _ in range(espera_max // 3):
         estado = _chamar("GET", cont, fields="status_code").get("status_code")
         if estado == "FINISHED":
@@ -37,21 +42,11 @@ def publicar_foto(url_imagem: str, legenda: str, espera_max: int = 60) -> dict:
         time.sleep(3)
     else:
         raise RuntimeError("Instagram não terminou de processar a imagem a tempo")
-    midia = _chamar("POST", "me/media_publish", creation_id=cont)["id"]
+    midia = _chamar("POST", f"{_uid()}/media_publish", creation_id=cont)["id"]
     link = _chamar("GET", midia, fields="permalink").get("permalink")
     return {"id": midia, "link": link}
 
 
 def limite_restante() -> int:
-    d = _chamar("GET", "me/content_publishing_limit", fields="quota_usage,config")["data"][0]
+    d = _chamar("GET", f"{_uid()}/content_publishing_limit", fields="quota_usage,config")["data"][0]
     return d["config"]["quota_total"] - d["quota_usage"]
-
-
-def renovar_token() -> str:
-    """Estende o token por mais 60 dias (vale se ele tem 24h+ e ainda não expirou). Devolve o token novo."""
-    r = requests.get("https://graph.instagram.com/refresh_access_token", timeout=30,
-                     params={"grant_type": "ig_refresh_token", "access_token": os.environ["INSTAGRAM_TOKEN"]})
-    j = r.json()
-    if "access_token" not in j:
-        raise RuntimeError(f"Renovação falhou: {j.get('error', {}).get('message', 'erro')}")
-    return j["access_token"]

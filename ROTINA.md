@@ -21,8 +21,7 @@ Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pe
 ## Passo 3 — aprovar e publicar (GitHub Actions, a cada 5 min, não é sessão do Claude)
 `.github/workflows/publicar.yml` roda `aprovar_e_publicar.py`: registra os toques do dono e publica pela API da Meta
 só o que está **aprovado** e cuja hora (12h) já chegou. Nunca publica sem o toque em Aprovar; nunca mexe depois de publicado.
-Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, INSTAGRAM_TOKEN.
-O INSTAGRAM_TOKEN vale 60 dias: renovar antes (instagram.renovar_token()) e atualizar o segredo.
+Segredos do workflow (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID, INSTAGRAM_TOKEN (token de usuário do sistema, não expira), INSTAGRAM_USER_ID.
 
 ## Regras
 - Tolerância de preço: 5%. Acima disso refaz (ou cancela se deixou de ser oferta ou saiu do ar).
