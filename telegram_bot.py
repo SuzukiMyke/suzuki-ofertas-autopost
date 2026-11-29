@@ -23,11 +23,10 @@ def reais(v):
     return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def nome_curto(oferta, limite=60):
-    t = " ".join(oferta["titulo"].split())
-    if len(t) <= limite:
-        return t
-    return t[:limite].rsplit(" ", 1)[0].rstrip(" ,-/") + "…"
+def nome_curto(oferta):
+    """Mesmo nome curto das artes (nomes.json ou primeiras palavras inteiras); nunca cortado com '…'."""
+    from artes.estilos import nome_exibicao
+    return nome_exibicao(oferta)
 
 
 def _preco(oferta):

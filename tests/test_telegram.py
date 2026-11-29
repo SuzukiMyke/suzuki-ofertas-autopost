@@ -4,7 +4,7 @@ import pytest
 
 import telegram_bot as tb
 
-OFERTA = {"titulo": "Omeleteira Elétrica Agratto Mr Cheff Inox Dupla Prepara 2 Omeletes Sem Óleo Cuba Antiaderente 127V / 220V",
+OFERTA = {"id": "shopee:58257789013", "titulo": "Omeleteira Elétrica Agratto Mr Cheff Inox Dupla Prepara 2 Omeletes Sem Óleo Cuba Antiaderente 127V / 220V",
           "preco": 105.9, "preco_original": 149.15, "link_afiliado": "https://s.shopee.com.br/5AuPx9lHwG"}
 TOKEN, CHAT = "123456:SEGREDO-TOKEN", "987654321"
 
@@ -37,7 +37,13 @@ def test_cola_tem_link_preco_e_dm():
 def test_canal_tem_link_e_aviso_de_preco():
     t = tb.texto_canal(OFERTA)
     assert OFERTA["link_afiliado"] in t and tb.AVISO in t and "R$ 105,90" in t
-    assert len(tb.nome_curto(OFERTA)) <= 61
+    assert "…" not in t and tb.nome_curto(OFERTA) == "Omeleteira Elétrica Agratto"
+
+
+def test_nome_sem_cadastro_nao_corta_palavra():
+    o = dict(OFERTA, id="shopee:0")
+    n = tb.nome_curto(o)
+    assert "…" not in n and o["titulo"].startswith(n)
 
 
 def test_canal_sem_foto_usa_sendmessage(rede):
