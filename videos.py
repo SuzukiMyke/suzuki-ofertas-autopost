@@ -24,7 +24,8 @@ import telegram_bot as tg
 RAIZ = Path(__file__).parent
 DIAS_GUARDAR = 14
 MAX_QUADROS = 12
-MAX_MIN_COM_VIDEO = 40       # acima disso, só legenda pronta (sem baixar o vídeo)
+MAX_MIN_COM_VIDEO = 40       # acima disso não baixa o vídeo (nem tira quadros): só legenda pronta ou o áudio
+MAX_MIN_SO_AUDIO = 120       # vídeo longo sem legenda: baixa só o áudio até este limite e transcreve
 ESPACO_MINIMO_GB = 5
 MAX_FRASES_DESC = 1500
 FILA: "queue.Queue[str]" = queue.Queue()
@@ -267,7 +268,14 @@ def processar(url: str) -> str:
                     trecho, fonte = transcrever_fala(video, pasta), "transcrição local (faster-whisper)"
                 video.unlink(missing_ok=True)  # o vídeo nunca fica guardado
         elif not trecho:
-            raise RuntimeError(f"vídeo longo (mais de {MAX_MIN_COM_VIDEO} min) e sem legenda pronta")
+            if not duracao or duracao > MAX_MIN_SO_AUDIO * 60:
+                raise RuntimeError(f"vídeo longo (mais de {MAX_MIN_SO_AUDIO} min) e sem legenda pronta")
+            _yt(["-f", "ba/b", "--max-filesize", "300M", "-o", str(pasta / "video.%(ext)s"), url], timeout=3600)
+            arquivos = list(pasta.glob("video.*"))
+            if not arquivos:
+                raise RuntimeError("não consegui baixar o áudio do vídeo longo")
+            trecho, fonte = transcrever_fala(arquivos[0], pasta), "transcrição local do áudio (faster-whisper)"
+            arquivos[0].unlink(missing_ok=True)
         nome = _id_pasta(info)
         arquivos = {f"videos/{nome}/relatorio.md": montar_relatorio(info, url, trecho, fonte or "nenhuma", quadros)}
         arquivos.update({f"videos/{nome}/{q.name}": q for _, q in quadros})
