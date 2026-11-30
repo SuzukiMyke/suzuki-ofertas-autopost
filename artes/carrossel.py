@@ -2,7 +2,8 @@
 último slide chamando para os canais. O 'Comente QUERO' aparece só no último slide."""
 from PIL import Image, ImageDraw, ImageFilter
 
-from artes.original import arte_original
+from artes.estudio import arte_estudio
+from artes.original import arte_original, tem_cenario
 from artes.render import LOGO
 from montar_post_cena import AMARELO, AZUL, VERMELHO, W, fonte
 
@@ -60,7 +61,29 @@ def slide_capa(o: dict, foto: Image.Image, titulo: str, n: int) -> Image.Image:
 
 
 def slide_produto(o: dict, foto: Image.Image, i: int, n: int) -> Image.Image:
-    return arte_original(o, foto, "feed", rotulo=f"{i} / {n}")
+    """Foto com cenário: a original da loja + preço. Foto de fundo branco (estúdio): cartão da marca."""
+    if tem_cenario(foto):
+        return arte_original(o, foto, "feed", rotulo=f"{i} / {n}")
+    return arte_estudio(o, foto, f"{i} / {n}")
+
+
+def slide_capa_simples(titulo: str, n: int) -> Image.Image:
+    """Capa sem foto de produto (quando nenhuma foto do dia tem cenário): título grande, logo e convite para arrastar."""
+    img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
+    _gradiente(img, 0, H, (3, 78, 231), 120)
+    d = ImageDraw.Draw(img)
+    _logo(img, (W - 220) // 2, 170, 220)
+    f = fonte("Inter-Black.otf", 96)
+    linhas = _quebrar(d, titulo, f, W - 2 * M)[:4]
+    for i, l in enumerate(linhas):
+        d.text((W / 2, 560 + i * 112), l, font=f, fill="white", anchor="mm")
+    fa = fonte("Inter-Black.otf", 44)
+    t = "ARRASTE PARA O LADO  >"
+    wt = d.textlength(t, font=fa)
+    yb = 560 + len(linhas) * 112 + 60
+    d.rounded_rectangle([W / 2 - wt / 2 - 40, yb, W / 2 + wt / 2 + 40, yb + 96], 48, fill=VERMELHO)
+    d.text((W / 2, yb + 48), t, font=fa, fill="white", anchor="mm")
+    return img.convert("RGB")
 
 
 def slide_final() -> Image.Image:
