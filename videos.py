@@ -27,6 +27,40 @@ MAX_MIN_COM_VIDEO = 40       # acima disso, só legenda pronta (sem baixar o ví
 ESPACO_MINIMO_GB = 5
 MAX_FRASES_DESC = 1500
 FILA: "queue.Queue[str]" = queue.Queue()
+_TRAVA_FILA = threading.Lock()
+
+
+def _arquivo_fila() -> Path:
+    return Path(os.environ.get("FILA_VIDEOS", str(Path.home() / ".suzuki-fila-videos.json")))
+
+
+def _ler_fila_salva() -> list[str]:
+    try:
+        return [u for u in json.loads(_arquivo_fila().read_text(encoding="utf-8")) if isinstance(u, str)]
+    except (OSError, ValueError):
+        return []
+
+
+def _gravar_fila_salva(links: list[str]) -> None:
+    arq = _arquivo_fila()
+    tmp = arq.with_suffix(".tmp")
+    tmp.write_text(json.dumps(links, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(arq)  # troca atômica: nunca fica um arquivo pela metade
+
+
+def _guardar(url: str) -> bool:
+    """Põe o link na lista salva (sobrevive a reinício). False se já estava lá."""
+    with _TRAVA_FILA:
+        salvos = _ler_fila_salva()
+        if url in salvos:
+            return False
+        _gravar_fila_salva(salvos + [url])
+        return True
+
+
+def _concluir(url: str) -> None:
+    with _TRAVA_FILA:
+        _gravar_fila_salva([u for u in _ler_fila_salva() if u != url])
 
 
 # ---------- repositório privado de conhecimento ----------
@@ -85,6 +119,9 @@ def extrair_links(textos: list[str]) -> list[str]:
 def enfileirar(textos: list[str]) -> None:
     """Chamado com as mensagens do dono: cada link entra na fila e o dono é avisado."""
     for u in extrair_links(textos):
+        if not _guardar(u):
+            _avisar("🎬 Esse link já está na fila.")
+            continue
         FILA.put(u)
         _avisar(f"🎬 Recebi o link e coloquei na fila ({FILA.qsize()} na fila).")
 
@@ -245,6 +282,7 @@ def trabalhar() -> None:
         except Exception as e:
             _avisar(f"⚠️ Não consegui processar o vídeo: {tg_limpo(e)}")
         finally:
+            _concluir(url)  # processou ou deu erro: sai da lista salva (o dono é avisado do erro e pode reenviar)
             FILA.task_done()
 
 
@@ -253,6 +291,11 @@ def tg_limpo(e: Exception) -> str:
 
 
 def iniciar() -> threading.Thread:
+    pendentes = _ler_fila_salva()  # links que estavam na fila quando o servidor parou
+    for u in pendentes:
+        FILA.put(u)
+    if pendentes:
+        _avisar(f"🎬 Servidor reiniciou: retomei {len(pendentes)} vídeo(s) que estavam na fila.")
     t = threading.Thread(target=trabalhar, daemon=True, name="videos")
     t.start()
     return t

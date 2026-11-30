@@ -79,7 +79,8 @@ def test_pasta_de_trabalho_some_mesmo_quando_da_erro(monkeypatch):
     assert set(Path(tempfile.gettempdir()).glob("video-*")) == antes
 
 
-def test_mensagens_do_dono_viram_fila_e_aviso(monkeypatch):
+def test_mensagens_do_dono_viram_fila_e_aviso(monkeypatch, tmp_path):
+    monkeypatch.setenv("FILA_VIDEOS", str(tmp_path / "fila.json"))
     avisos = []
     monkeypatch.setattr(videos.tg, "avisar_dono", lambda t: avisos.append(t))
     while not videos.FILA.empty():
@@ -118,3 +119,22 @@ def test_sem_repositorio_privado_configurado_nao_processa_nada(monkeypatch):
     monkeypatch.delenv("CONHECIMENTO_DIR", raising=False)
     with pytest.raises(RuntimeError, match="não configurado"):
         videos.processar("https://youtu.be/x")
+
+
+def test_fila_sobrevive_a_reinicio_e_nao_repete_link(monkeypatch, tmp_path):
+    monkeypatch.setenv("FILA_VIDEOS", str(tmp_path / "fila.json"))
+    avisos = []
+    monkeypatch.setattr(videos.tg, "avisar_dono", lambda t: avisos.append(t))
+    while not videos.FILA.empty():
+        videos.FILA.get_nowait()
+    videos.enfileirar(["https://youtu.be/a", "https://youtu.be/b"])
+    videos.enfileirar(["mandei de novo https://youtu.be/a"])  # em outra mensagem: não entra duas vezes
+    assert videos.FILA.qsize() == 2 and any("já está na fila" in a for a in avisos)
+    # "reinício": a fila em memória some, o arquivo fica
+    while not videos.FILA.empty():
+        videos.FILA.get_nowait()
+    monkeypatch.setattr(videos.threading, "Thread", lambda **k: type("T", (), {"start": lambda self: None})())
+    videos.iniciar()
+    assert [videos.FILA.get_nowait(), videos.FILA.get_nowait()] == ["https://youtu.be/a", "https://youtu.be/b"]
+    videos._concluir("https://youtu.be/a")
+    assert videos._ler_fila_salva() == ["https://youtu.be/b"]
