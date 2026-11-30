@@ -39,10 +39,10 @@ Usar como apoio de conteúdo. Nossas regras acima valem mais que as da skill; on
 `conhecimento/instagram-agent/`. `ig-viral` só lê o que o dono cola ou o que é público: conteúdo de terceiros serve de inspiração de
 estrutura e gancho, nunca para copiar ou reeditar.
 
-## Pull requests e merge (decidido pelo dono em 30/11/2026)
+## Pull requests e merge (decidido pelo dono em 30/11/2026, ampliado no mesmo dia)
 - Abrir pull request sempre que o trabalho estiver pronto e testado (`python3 -m pytest tests` passando), sem pedir licença; avisar o dono depois.
-- O merge pode ser feito pela IA quando: testes passando, a mudança é da própria IA e **não toca** publicação no Instagram, aprovação no Telegram, gastos pagos
-  (`instagram.py`, `aprovar_e_publicar.py`, `servidor.py`, aprovação/contador em `telegram_bot.py` e `pipeline.py`, `.github/workflows/`) nem segredos.
-  Notas em `conhecimento/`, leitores de ofertas ainda não ligados ao carrossel, testes e docs entram.
-- Se tocar nessas partes: abrir o pull request e esperar o "ok" do dono. O servidor faz `git pull` sozinho às 21h07, então erro ali vai direto ao ar.
+- A IA faz o merge sozinha quando: testes passando, a mudança é dela e, se mexer no que o carrossel mostra, a prévia real foi conferida no servidor.
+  Nada vai ao Instagram sem o toque em Aprovar, então o toque do dono é a rede de segurança.
+- Só esperar o "ok" do dono se a mudança alterar o **passo de aprovação** (botões/Aprovar/Cancelar, quem pode aprovar, horário de publicação) ou **gastos pagos**
+  (contador/teto), ou mexer em segredos e `.github/workflows/`. O servidor faz `git pull` sozinho às 21h07: o que entra na `main` vale já para o carrossel do dia.
 - Nunca publicar sem o toque em Aprovar, nunca gastar sem avisar o custo, nunca aceitar contrato/programa em nome do dono.
