@@ -111,9 +111,13 @@ def pedir_aprovacao(dia, oferta, imagem, quando):
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
-def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo):
-    """Prévia do carrossel (todas as lâminas numa imagem só) com Aprovar/Cancelar e botão que copia a DM dos canais."""
-    legenda = f"🎠 Carrossel do Instagram — {quando}\n{titulo}\n\nAprovar para publicar?"
+def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo, legenda_instagram=""):
+    """Prévia do carrossel (todas as lâminas numa imagem só) com Aprovar/Cancelar e botão que copia a DM dos canais.
+    Mostra também a legenda que vai ao Instagram (com o aviso de preço), para o dono ver o texto antes de aprovar."""
+    texto_legenda = f"\n\n📝 Legenda:\n{legenda_instagram}" if legenda_instagram else ""
+    legenda = f"🎠 Carrossel do Instagram — {quando}\n{titulo}{texto_legenda}\n\nAprovar para publicar?"
+    if len(legenda) > 1000:  # limite do Telegram para legenda de foto
+        legenda = legenda[:960].rstrip() + "…\n\nAprovar para publicar?"
     botoes = {"inline_keyboard": [
         [{"text": "✅ Aprovar", "callback_data": f"ap:{id_post}"}, {"text": "❌ Cancelar", "callback_data": f"rj:{id_post}"}],
         [{"text": "📋 Copiar DM dos canais", "copy_text": {"text": DM_CANAIS}}]]}

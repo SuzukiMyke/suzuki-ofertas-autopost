@@ -1,6 +1,6 @@
 """Gera o carrossel de ofertas (capa + produtos + último slide chamando para os canais), guarda e pede aprovação.
 
-Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever]
+Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 12h]
 O 'Comente QUERO' fica só no último slide; a DM do QUERO leva para os canais (Telegram e WhatsApp).
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
@@ -69,7 +69,12 @@ def escolher(n: int, historico: dict, recentes: list[dict]) -> list[dict]:
     return escolhidas
 
 
-def gerar(n=8, agora=False, forcar=False, prever=False):
+def id_do_post(dia: str, turno: str = "") -> str:
+    """Um carrossel por dia ('2026-11-30-carrossel'); com --turno, vários no mesmo dia ('2026-11-30-carrossel-12h')."""
+    return f"{dia}-carrossel" + (f"-{turno}" if turno else "")
+
+
+def gerar(n=8, agora=False, forcar=False, prever=False, turno=""):
     historico = pl.ler_dados("historico.json", {})
     recentes = pl.ler_dados("titulos_recentes.json", [])
     ofertas = escolher(n, historico, recentes)
@@ -78,7 +83,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False):
     n = len(ofertas)
     quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL)
     dia = quando.date().isoformat()
-    id_post = f"{dia}-carrossel"
+    id_post = id_do_post(dia, turno)
     existente = pl.ler_dados(pl.caminho_agenda(id_post)) if not prever else None
     if existente and existente.get("status") not in ("rejeitado", "cancelado", "falhou") and not forcar:
         sys.exit(f"Já existe carrossel para {dia} (status {existente['status']}): nada a fazer.")
@@ -115,7 +120,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False):
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
-    tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo)
+    tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo, ag["legenda"])
     arquivos.update({pl.caminho_agenda(id_post): ag, "historico.json": json.loads((TMP / "historico.json").read_text()),
                      "titulos_recentes.json": recentes[-60:] + [{"dia": dia, "titulo": o["titulo"]} for o in ofertas]})
     pl.salvar_dados(arquivos, f"Carrossel {id_post}: {n} produtos")
@@ -124,4 +129,5 @@ def gerar(n=8, agora=False, forcar=False, prever=False):
 
 if __name__ == "__main__":
     n = int(sys.argv[sys.argv.index("--produtos") + 1]) if "--produtos" in sys.argv else 8
-    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv)
+    turno = sys.argv[sys.argv.index("--turno") + 1] if "--turno" in sys.argv else ""
+    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno)
