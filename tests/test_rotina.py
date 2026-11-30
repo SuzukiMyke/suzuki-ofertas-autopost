@@ -104,3 +104,9 @@ def test_foto_quase_toda_branca_com_icones_na_borda_conta_como_fundo_liso():
         d.rectangle([x, 700, x + 70, 790], fill=(200, 40, 40))
     d.rectangle([250, 100, 550, 600], fill=(30, 30, 30))  # o produto
     assert not tem_cenario(f)
+
+
+def test_id_do_carrossel_permite_varios_no_mesmo_dia():
+    import postar_carrossel as pc
+    assert pc.id_do_post("2026-11-30") == "2026-11-30-carrossel"
+    assert pc.id_do_post("2026-11-30", "12h") == "2026-11-30-carrossel-12h"
