@@ -3,6 +3,7 @@ sobre o azul da marca, com nome, preço e desconto. Não recorta nem troca o pro
 from PIL import Image, ImageDraw, ImageFilter
 
 from artes.estilos import nome_exibicao
+from artes.original import _desvio_borda
 from artes.render import LOGO, reais
 from montar_post_cena import AMARELO, AZUL, VERMELHO, W, fonte
 
@@ -36,13 +37,16 @@ def _quebrar(d, texto, f, largura, max_linhas=2):
 
 def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None) -> Image.Image:
     img = _fundo().convert("RGBA")
-    # cartão branco com sombra
+    # cartão com a cor do fundo da própria foto (assim o cinza/branco da loja não vira um retângulo dentro do cartão)
+    desvio, cor_fundo = _desvio_borda(foto.convert("RGB"))
+    cor_cartao = cor_fundo if desvio < 12 else (255, 255, 255)
+    # cartão com sombra
     cx0, cy0, cx1, cy1 = M, 150, W - M, 930
     sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sombra).rounded_rectangle([cx0, cy0 + 14, cx1, cy1 + 14], 52, fill=(0, 0, 0, 110))
     img = Image.alpha_composite(img, sombra.filter(ImageFilter.GaussianBlur(18)))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([cx0, cy0, cx1, cy1], 52, fill="white")
+    d.rounded_rectangle([cx0, cy0, cx1, cy1], 52, fill=cor_cartao)
     # foto inteira, sem cortar, centralizada no cartão
     f = foto.convert("RGB")
     pad = 40
