@@ -1,19 +1,13 @@
-# Rotina diária (100% no GitHub Actions; o dono só aprova no Telegram)
+# Rotina diária (no servidor 24h do dono; ele só aprova no Telegram)
 
 Fuso: America/Sao_Paulo. Post do Instagram às **12h**, publicado pela API da Meta (@suzukiofertas) depois do OK do dono.
 Estado e imagens ficam na branch pública `claude/autopost-dados` (nunca dado pessoal ali).
-Nada roda em sessão do Claude: sessões agendadas não conseguem gravar na branch de dados (erro 403 do proxy git).
 
-## Os três workflows (`.github/workflows/`), todos disparados pelo cron-job.org
-| Workflow | Quando | O que faz |
-|---|---|---|
-| `gerar.yml` | todo dia ~21h07 | `postar_dia.py`: escolhe a oferta, gera a arte (foto original + preço) e a legenda, guarda e manda a **prévia** ao dono (✅ Aprovar / ❌ Cancelar) |
-| `conferir.yml` | todo dia 11h30 | `verificar_preco.py`: confere o preço (tolerância 5%), manda a "cola" ao dono e posta no canal; refaz (nova aprovação) ou cancela se mudou demais |
-| `publicar.yml` | a cada 5 min | `aprovar_e_publicar.py`: registra os toques e publica o que está **aprovado** e na hora |
-
-Disparo: `POST https://api.github.com/repos/SuzukiMyke/suzuki-ofertas-autopost/actions/workflows/<arquivo>/dispatches`
-com corpo `{"ref":"main"}`. Segredos (Settings > Secrets > Actions): TELEGRAM_BOT_TOKEN, TELEGRAM_DONO_CHAT_ID,
-INSTAGRAM_TOKEN, INSTAGRAM_USER_ID, SHOPEE_APP_ID, SHOPEE_SECRET.
+## Quem faz o quê
+O **servidor 24h do dono** (`servidor.py`, serviço `suzuki-autopost`) faz tudo: ouve os botões do Telegram na hora, publica no minuto
+marcado o que estiver **aprovado**, e todo dia às 21h07 gera o carrossel (`postar_carrossel.py`) e manda a prévia ao dono.
+Sessões agendadas do Claude **não** servem para isso (não gravam na branch de dados: erro 403). GitHub Actions e cron-job.org ficam
+desligados, de reserva (só um lugar pode ouvir o Telegram).
 
 ## Regras da arte (modelo 'original', artes/original.py)
 - **Foto com cenário** (a da loja já traz ambiente): usa a foto ORIGINAL inteira, sem recorte e sem trocar o fundo, só com a
