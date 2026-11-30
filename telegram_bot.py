@@ -122,20 +122,29 @@ def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo):
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
-def ler_cliques(espera=0):
-    """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)].
-    Confirma as mensagens lidas (offset) para não repetir."""
+def ler_novidades(espera=0):
+    """Lê o Telegram uma vez (espera longa se `espera`>0) e devolve (cliques, mensagens), só do dono.
+    cliques: [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)]; mensagens: [texto].
+    Confirma o que foi lido (offset) para não repetir."""
     dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
-    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"]), "timeout": espera})
-    cliques = []
+    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query", "message"]), "timeout": espera})
+    cliques, mensagens = [], []
     for u in ups:
         c = u.get("callback_query")
         if c and str(c["from"]["id"]) == dono and ":" in c.get("data", ""):
             acao, dia = c["data"].split(":", 1)
             cliques.append((acao, dia, c["id"], c["message"]["message_id"], c["message"].get("reply_markup")))
+        m = u.get("message")
+        if m and str(m.get("chat", {}).get("id")) == dono and m.get("text"):
+            mensagens.append(m["text"])
     if ups:
         _chamar("getUpdates", {"offset": ups[-1]["update_id"] + 1, "limit": 1})
-    return cliques
+    return cliques, mensagens
+
+
+def ler_cliques(espera=0):
+    """Só os cliques (mantido para o workflow antigo e os testes)."""
+    return ler_novidades(espera)[0]
 
 
 def fechar_botoes(message_id, rotulo, teclado=None):

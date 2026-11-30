@@ -6,6 +6,7 @@ sessão agendada começa do zero e a imagem precisa de URL pública para a API d
 """
 import json
 import shutil
+import threading
 import subprocess
 import tempfile
 from datetime import date, datetime, timedelta
@@ -103,8 +104,16 @@ def baixar_dados(caminho: str, destino: Path) -> Path:
     return destino
 
 
-def salvar_dados(arquivos: dict[str, "Path | str | dict"], mensagem: str) -> None:
-    """Grava arquivos na branch de dados e dá push. Valor: Path (copia), dict (JSON) ou str (texto)."""
+_TRAVA_GIT = threading.Lock()  # o servidor grava de duas threads (botões e vídeos)
+
+
+def salvar_dados(arquivos: dict[str, "Path | str | dict | None"], mensagem: str) -> None:
+    """Grava arquivos na branch de dados e dá push. Valor: Path (copia), dict (JSON), str (texto) ou None (apaga)."""
+    with _TRAVA_GIT:
+        _salvar_dados(arquivos, mensagem)
+
+
+def _salvar_dados(arquivos, mensagem):
     existe = _existe_remota()
     with tempfile.TemporaryDirectory() as tmp:
         wt = Path(tmp) / "wt"
@@ -113,6 +122,9 @@ def salvar_dados(arquivos: dict[str, "Path | str | dict"], mensagem: str) -> Non
             _git("checkout", "-B", BRANCH_DADOS, cwd=wt)
             for rel, conteudo in arquivos.items():
                 alvo = wt / rel
+                if conteudo is None:  # apagar arquivo ou pasta
+                    shutil.rmtree(alvo, ignore_errors=True) if alvo.is_dir() else alvo.unlink(missing_ok=True)
+                    continue
                 alvo.parent.mkdir(parents=True, exist_ok=True)
                 if isinstance(conteudo, Path):
                     shutil.copy(conteudo, alvo)
@@ -138,6 +150,17 @@ def listar_agendas(desde: date) -> list[str]:
         return []
     ids = [Path(l).stem for l in saida.split()]
     return sorted(i for i in ids if i[:10] >= desde.isoformat())
+
+
+def listar_pastas(prefixo: str) -> list[str]:
+    """Nomes das subpastas de `prefixo/` na branch de dados (ex.: 'videos')."""
+    if not _existe_remota():
+        return []
+    try:
+        saida = _git("ls-tree", "-d", "--name-only", f"origin/{BRANCH_DADOS}", f"{prefixo}/")
+    except subprocess.CalledProcessError:
+        return []
+    return sorted(Path(l).name for l in saida.split())
 
 
 def caminho_agenda(dia: date | str) -> str:
