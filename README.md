@@ -26,11 +26,21 @@ toque  registra na hora e troca os botões por "✅ Aprovado — publica às HH:
   até existir cenário por IA (a decidir; custo a aprovar).
 - Carrossel não tem conferência de preço (decisão do dono). Post de produto único tem (`verificar_preco.py`, tolerância de 5%).
 
+## Aprender com vídeos (link no bot)
+
+O dono manda o **link** de um vídeo (YouTube etc.) ao bot `@SzkResposta_bot`. O servidor (`videos.py`) baixa o vídeo em baixa resolução, tira até
+12 quadros, pega a legenda pronta ou transcreve a fala (`transcrever.py`, faster-whisper "small" no processador), e grava
+`videos/<data>-<id>/relatorio.md` (+ quadros reduzidos) no **repositório PRIVADO de conhecimento** (clone em `CONHECIMENTO_DIR`; sem ele nada é processado: nunca cai no repositório público). O **vídeo baixado e a pasta de trabalho são apagados** no fim,
+mesmo com erro; relatórios com mais de 14 dias saem às 4h10. O bot avisa "✅ Vídeo processado". Depois a IA lê o relatório e escreve a nota
+em `conhecimento/` (ou uma skill).
+Programas no servidor: `ffmpeg` (apt) e, no venv, `yt-dlp` e `faster-whisper`.
+
 ## Peças do sistema
 
 | O quê | Para quê |
 |---|---|
-| `servidor.py` | roda 24h no servidor: ouve o Telegram, publica no horário, gera o carrossel às 21h07 |
+| `servidor.py` | roda 24h no servidor: ouve o Telegram, publica no horário, gera o carrossel às 21h07, processa links de vídeo |
+| `videos.py`, `transcrever.py` | link de vídeo -> relatório pequeno (legenda/transcrição + quadros); apaga o vídeo e os relatórios velhos |
 | `postar_carrossel.py`, `artes/carrossel.py` | escolhe ofertas, monta as lâminas (4:5, 1080x1350) e a legenda, pede aprovação |
 | `artes/original.py` | foto original + etiqueta de preço; `tem_cenario()` separa foto com cenário de fundo liso |
 | `postar_dia.py`, `verificar_preco.py` | post de uma foto só e conferência de preço (uso manual / workflows de teste) |

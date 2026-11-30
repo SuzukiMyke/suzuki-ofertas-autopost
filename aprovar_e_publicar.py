@@ -13,8 +13,11 @@ def _hora(ag):
     return f"{datetime.fromisoformat(ag['data_post']):%H:%M}"
 
 
-def registrar_cliques(espera=0):
-    for acao, id_post, id_clique, msg, teclado in tg.ler_cliques(espera):
+def registrar_cliques(espera=0, ao_receber_mensagens=None):
+    cliques, mensagens = tg.ler_novidades(espera)
+    if mensagens and ao_receber_mensagens:
+        ao_receber_mensagens(mensagens)
+    for acao, id_post, id_clique, msg, teclado in cliques:
         ag = pl.ler_dados(pl.caminho_agenda(id_post))
         if not ag:
             tg.responder_clique(id_clique, "Post não encontrado.")
