@@ -1,99 +1,90 @@
 # suzuki-ofertas-autopost
 
-Posts automáticos para o Instagram **@suzukiofertas** (ofertas com links de afiliado). A IA escolhe a oferta,
-gera a arte e a legenda e pede aprovação no Telegram; o dono só toca em **✅ Aprovar** no celular.
-Leia também: `CLAUDE.md` (regras do projeto), `PLANO.md` (plano e decisões), `ROTINA.md` (roteiro das sessões automáticas).
+Posts automáticos para o Instagram **@suzukiofertas** (ofertas com links de afiliado). A IA escolhe as ofertas, gera as artes
+e a legenda e pede aprovação no Telegram; o dono só toca em **✅ Aprovar** no celular.
+Leia também: `CLAUDE.md` (regras do projeto), `PLANO.md` (plano e decisões), `ROTINA.md` (roteiro da rotina).
 
-> Este repositório é **público**. Nunca coloque aqui token, chave, `chat_id` do dono ou qualquer dado pessoal.
+> Este repositório é **público**. Nunca coloque aqui token, chave, `chat_id` do dono, IP do servidor ou qualquer dado pessoal.
 
 ## Como funciona (o dia a dia)
 
-```
-21h07  GitHub Actions (gerar.yml)     → escolhe a oferta, gera a arte (foto original + preço) e a legenda
-                                        → manda a PRÉVIA ao dono no Telegram (✅ Aprovar / ❌ Cancelar)
-11h30  GitHub Actions (conferir.yml)  → confere o preço (tolerância 5%) e manda a "cola" ao dono
-12h    GitHub Actions (publicar.yml)  → registra o toque do dono; se APROVADO e a hora chegou,
-                                        publica no Instagram pela API da Meta e avisa no Telegram
-```
+Tudo roda num **servidor Ubuntu do dono, ligado 24h** (`servidor.py`, serviço `suzuki-autopost` do systemd):
 
-Os três são disparados pelo **cron-job.org** (POST na API do GitHub); o relógio do próprio GitHub é lento e serve só de reserva.
+```
+21h07  gera o CARROSSEL do dia (capa + produtos + último slide "Quer não perder ofertas assim? COMENTE QUERO")
+       → manda a PRÉVIA ao dono no Telegram (✅ Aprovar / ❌ Cancelar / 📋 Copiar DM dos canais)
+toque  registra na hora e troca os botões por "✅ Aprovado — publica às HH:MM" (ou "❌ Cancelado")
+18h    publica no Instagram pela API da Meta (só o que está APROVADO e na hora) e avisa no Telegram
+       → os produtos (com link de afiliado) vão para o canal do Telegram
+```
 
 - **Nada vai ao Instagram sem o toque em Aprovar.** Depois de publicado, nada mexe no post.
-- Preço sempre vem da API da Shopee, com "Preço sujeito a alteração". A legenda não leva link nem `#publi`
-  (decisão do dono, 29/11/2026): o link do produto vai na DM ("Comente QUERO") e no canal.
-- A foto é a **original da loja** (com o cenário dela), só com a etiqueta de preço. Fotos de fundo liso esperam o cenário por IA.
+- Preço sempre vem da API da Shopee, com "Preço sujeito a alteração". Legenda sem link, sem `#publi` e sem explicar a DM
+  (decisão do dono): "Quer não perder ofertas assim? Comente QUERO". Quem comentar recebe por DM o link dos canais
+  (Telegram e WhatsApp), que o dono copia com o botão da prévia.
+- A foto é a **original da loja** (com o cenário dela) só com a etiqueta de preço. Foto de fundo liso/branco (estúdio) fica de fora
+  até existir cenário por IA (a decidir; custo a aprovar).
+- Carrossel não tem conferência de preço (decisão do dono). Post de produto único tem (`verificar_preco.py`, tolerância de 5%).
 
 ## Peças do sistema
 
-| O quê | Onde roda | Para quê |
-|---|---|---|
-| `postar_dia.py` | GitHub Actions (`gerar.yml`) | escolhe a oferta, gera arte/legenda, guarda e pede aprovação |
-| `verificar_preco.py` | GitHub Actions (`conferir.yml`) | confere o preço 30 min antes; refaz ou cancela se mudou mais de 5% |
-| `aprovar_e_publicar.py` | GitHub Actions | lê os toques (Aprovar/Cancelar) e publica o que está aprovado e na hora |
-| `.github/workflows/publicar.yml` | GitHub Actions | roda o worker; disparado pelo cron-job.org (e, de reserva, pelo relógio do GitHub) |
-| `instagram.py` | worker | publica foto (e carrossel) pela API da Meta (login unificado, token de usuário do sistema) |
-| `telegram_bot.py` | todos | prévia com botões, cola com botão "copiar DM", avisos, post no canal |
-| `pipeline.py` | todos | regras (tolerância de preço, horário, repetição), estado na branch de dados |
-| `ofertas/` | sessão | cliente da Shopee Affiliate API e ranking (desconto, comissão, vendas, avaliação; sem repetir) |
-| `artes/original.py` | sessão | arte do feed 4:5 (e story 9:16): foto original da loja + etiqueta de preço |
-| `artes/render.py`, `artes/estilos.py`, `artes/legenda.py` | sessão | recorte do produto, modelos antigos, nome curto, legendas |
+| O quê | Para quê |
+|---|---|
+| `servidor.py` | roda 24h no servidor: ouve o Telegram, publica no horário, gera o carrossel às 21h07 |
+| `postar_carrossel.py`, `artes/carrossel.py` | escolhe ofertas, monta as lâminas (4:5, 1080x1350) e a legenda, pede aprovação |
+| `artes/original.py` | foto original + etiqueta de preço; `tem_cenario()` separa foto com cenário de fundo liso |
+| `postar_dia.py`, `verificar_preco.py` | post de uma foto só e conferência de preço (uso manual / workflows de teste) |
+| `aprovar_e_publicar.py` | registra os toques e publica o que está aprovado (usado pelo servidor) |
+| `instagram.py` | publica foto e carrossel pela API da Meta (login unificado, token de usuário do sistema) |
+| `telegram_bot.py` | prévia com botões, botões que somem, cola, avisos, post no canal |
+| `pipeline.py` | regras (horários, tolerância, repetição) e estado na branch de dados |
+| `ofertas/` | cliente da Shopee Affiliate API e ranking (desconto, comissão, vendas, avaliação; sem repetir; sem marca de terceiros) |
+| `servidor/suzuki-autopost.service` | modelo do serviço do systemd |
+| `.github/workflows/` | `publicar.yml` (**desligado**, reserva), `gerar*.yml` e `conferir.yml` (só disparo manual de teste) |
 
 **Estado e imagens** ficam na branch pública `claude/autopost-dados` (`agenda/<id>.json`, `posts/…`, `historico.json`,
-`titulos_recentes.json`): cada sessão agendada começa do zero e a Meta precisa de URL pública da imagem.
-Status de um post: `aguardando` → `aprovado` → `publicado` (ou `rejeitado`, `cancelado`, `falhou`).
+`titulos_recentes.json`). Status: `aguardando` → `aprovado` → `publicado` (ou `rejeitado`, `cancelado`, `falhou`).
 
-## Segredos e variáveis (nenhum está no código)
+## Segredos (nenhum está no código)
 
-| Nome | Onde fica | Usado por |
-|---|---|---|
-| `TELEGRAM_BOT_TOKEN` | ambiente do Claude **e** Secrets do GitHub | bot `@SzkResposta_bot` |
-| `TELEGRAM_DONO_CHAT_ID` | ambiente do Claude **e** Secrets do GitHub | conversa privada do dono (dado pessoal) |
-| `INSTAGRAM_TOKEN` | Secrets do GitHub | publicação (token de usuário do sistema; não expira) |
-| `INSTAGRAM_USER_ID` | Secrets do GitHub | id da conta do Instagram |
-| `SHOPEE_APP_ID`, `SHOPEE_SECRET` | Secrets do GitHub | API de afiliado da Shopee |
-| `TELEGRAM_CANAL` (opcional) | ambiente | canal de destino; padrão `@SuzukiLab` (**canal de teste**) |
-| token `cron-publicar` (GitHub) | só dentro do cron-job.org | permite só **disparar** o workflow deste repositório |
+| Nome | Onde fica |
+|---|---|
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_DONO_CHAT_ID` | servidor (`~/.suzuki.env`, permissão 600) e Secrets do GitHub |
+| `INSTAGRAM_TOKEN`, `INSTAGRAM_USER_ID` | servidor e Secrets do GitHub (token de usuário do sistema; não expira) |
+| `SHOPEE_APP_ID`, `SHOPEE_SECRET` | servidor e Secrets do GitHub |
+| `TELEGRAM_CANAL` (opcional) | ambiente; padrão `@SuzukiLab` (**canal de teste**, mantido por decisão do dono) |
+
+O servidor acessa o GitHub por uma **deploy key** (escrita só neste repositório). Os logs do servidor nunca mostram segredos.
 
 ## Serviços externos
 
-- **Meta (app "Suzuki Ofertas Posts")**: caso de uso Instagram com login unificado; portfólio "Suzuki Ofertas";
-  `@suzukiofertas` é conta profissional e testadora do app. Modo de desenvolvimento (sem revisão da Meta).
-- **GitHub Actions**: `publicar.yml`. **cron-job.org**: job "Publicar Suzuki Ofertas" (POST `…/workflows/publicar.yml/dispatches`,
-  corpo `{"ref":"main"}`, a cada 5 min). O relógio do próprio GitHub é lento e fica só como reserva.
-- **Telegram**: bot `@SzkResposta_bot` (admin do canal de teste `@SuzukiLab`). Canal real: `t.me/SuzukiOfertas`.
-  WhatsApp: canal do Suzuki Ofertas (link na DM dos canais, em `telegram_bot.py`).
-- **Metricool**: **não publica mais** (o plano tem limite de 20 agendamentos/mês). Serve só para métricas.
-- Nenhum servidor nosso fica ligado: as sessões do Claude e as máquinas do GitHub nascem e morrem a cada execução.
-
-## Regras que valem
-
-- Aprovação humana por botão no Telegram. Tolerância de preço de 5% (acima: refaz com nova aprovação ou cancela).
-- Arte = foto original da loja (com o cenário dela) + etiqueta de preço; fundo liso pede cenário por IA (a validar). Olhar a arte antes de mandar ao dono (`--prever`):
-  foto pequena, texto da loja em cima ou foto confusa → próxima oferta (`--indice N`).
-- Canal do Telegram: por enquanto só o de teste (`@SuzukiLab`) até o dono liberar o `@SuzukiOfertas`.
-- Custo: nada de IA paga sem o dono aprovar o custo antes (teto de R$ 200/mês).
+- **Meta (app "Suzuki Ofertas Posts")**: caso de uso Instagram, login unificado; portfólio "Suzuki Ofertas"; `@suzukiofertas` é conta
+  profissional e testadora do app; modo de desenvolvimento. Limite da API: bem acima do necessário (~100 publicações/24h).
+- **Telegram**: bot `@SzkResposta_bot`; canal de teste `@SuzukiLab` (o real, `t.me/SuzukiOfertas`, só quando o dono mandar).
+- **Metricool**: não publica mais (plano com limite de 20 agendamentos/mês). Serve só para métricas.
+- **GitHub Actions / cron-job.org**: desligados (o servidor 24h substituiu). `publicar.yml` desativado e o job do cron-job.org pausado.
+  Para voltar à reserva: reativar os dois e **parar o serviço do servidor** (só um pode ouvir o Telegram).
 
 ## Como operar
 
 ```bash
-python3 -m pytest tests                              # testes (sem rede)
-python3 postar_dia.py --prever                     # só gera a arte local para olhar
-python3 postar_dia.py                              # gera, guarda e manda a prévia ao dono
-python3 postar_dia.py --agora                      # TESTE: publica assim que o dono aprovar
-python3 verificar_preco.py [AAAA-MM-DD]              # confere o preço do post do dia
-python3 aprovar_e_publicar.py                        # o que o workflow roda (cuidado: pode publicar)
-python3 telegram_bot.py teste                        # cola de teste ao dono + post no canal de teste
+# no servidor (ssh suzuki@IP-do-servidor)
+systemctl is-active suzuki-autopost            # tem que dizer "active"
+journalctl -u suzuki-autopost -n 30 --no-pager # últimos registros (sem segredos)
+cd ~/suzuki-ofertas-autopost && git pull -q && sudo systemctl restart suzuki-autopost   # atualizar o código
+.venv/bin/python postar_carrossel.py --prever  # só gera as lâminas para olhar (não envia nada)
+
+# em qualquer máquina
+python3 -m pytest tests                        # testes (sem rede)
 ```
 
-- **Pausar tudo:** desligue o job no cron-job.org (e, se quiser, desative o workflow em Actions).
-- **Token do Instagram:** se parar de funcionar, gere outro em developers.facebook.com → app → Casos de uso →
-  "Gerar tokens de acesso" e troque o segredo `INSTAGRAM_TOKEN`.
-- **Sessões agendadas do Claude não funcionam para isso:** não conseguem gravar na branch de dados (403). Por isso tudo roda no GitHub Actions.
-- **Ver erros:** aba Actions do GitHub (execuções do "Aprovar e publicar"); o worker também avisa o dono no Telegram.
+- **Pausar tudo:** `sudo systemctl stop suzuki-autopost`.
+- **Token do Instagram:** se parar de funcionar, gere outro em developers.facebook.com → app → Casos de uso → "Gerar tokens de acesso"
+  e troque `INSTAGRAM_TOKEN` no `~/.suzuki.env` do servidor (e no Secret do GitHub, de reserva); depois reinicie o serviço.
+- **Código novo:** vai por pull request para a `main`; o servidor se atualiza sozinho às 21h07 ou com o `git pull` acima.
 
-## Estado atual (29/11/2026)
+## Estado atual (30/11/2026)
 
-Pronto e testado de ponta a ponta: oferta → arte → aprovação no Telegram → publicação real no Instagram.
-Em andamento: fila com vários posts por dia, **carrossel de ofertas** (último slide chama para os canais) e
-Reels com voz. Ideias avaliadas: cenário por IA nas imagens (custo a aprovar), vídeos da loja (a API da Shopee
-não traz vídeo).
+Pronto e funcionando: carrossel de ofertas gerado no servidor → aprovação por botão no Telegram → publicação no horário pela API da Meta.
+Em espera por decisão do dono: cenário por IA para fotos de fundo liso (custo), canal real do Telegram, Reels com voz
+(antes, avaliar o plugin de aprender com vídeos).
