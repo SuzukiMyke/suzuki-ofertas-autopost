@@ -61,7 +61,7 @@ def test_so_cliques_do_dono_valem(monkeypatch):
                                                     "message": {"message_id": i}}}
     ups = [upd(1, 999, "ap:2026-11-30"), upd(2, int(DONO), "ap:2026-11-30"), upd(3, int(DONO), "rj:2026-12-01")]
     monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: ups if "allowed_updates" in dados else [])
-    assert tb.ler_cliques() == [("ap", "2026-11-30", "c2", 2), ("rj", "2026-12-01", "c3", 3)]
+    assert tb.ler_cliques() == [("ap", "2026-11-30", "c2", 2, None), ("rj", "2026-12-01", "c3", 3, None)]
 
 
 def test_resposta_a_toque_antigo_nao_derruba(monkeypatch):
@@ -69,3 +69,26 @@ def test_resposta_a_toque_antigo_nao_derruba(monkeypatch):
         raise RuntimeError("Telegram answerCallbackQuery falhou: query is too old")
     monkeypatch.setattr(tb, "_chamar", recusa)
     tb.responder_clique("c1", "ok")  # não pode levantar erro
+
+
+def test_fechar_botoes_troca_aprovar_cancelar_pela_decisao_e_mantem_copiar(monkeypatch):
+    import json
+    enviados = []
+    monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: enviados.append((metodo, dados)) or {})
+    teclado = {"inline_keyboard": [
+        [{"text": "✅ Aprovar", "callback_data": "ap:2026-11-30"}, {"text": "❌ Cancelar", "callback_data": "rj:2026-11-30"}],
+        [{"text": "📋 Copiar DM dos canais", "copy_text": {"text": "oi"}}]]}
+    tb.fechar_botoes(55, "✅ Aprovado — publica às 12:00", teclado)
+    metodo, dados = enviados[0]
+    novo = json.loads(dados["reply_markup"])["inline_keyboard"]
+    assert metodo == "editMessageReplyMarkup" and dados["message_id"] == 55
+    assert novo[0] == [{"text": "✅ Aprovado — publica às 12:00", "callback_data": "nop"}]
+    assert novo[1][0]["copy_text"]["text"] == "oi" and len(novo) == 2     # botão de copiar continua
+    assert not any(str(b.get("callback_data", "")).startswith(("ap:", "rj:")) for r in novo for b in r)
+
+
+def test_fechar_botoes_nao_derruba_se_o_telegram_recusar(monkeypatch):
+    def recusa(metodo, dados, arq=None):
+        raise RuntimeError("Telegram editMessageReplyMarkup falhou: message is not modified")
+    monkeypatch.setattr(tb, "_chamar", recusa)
+    tb.fechar_botoes(1, "x", None)

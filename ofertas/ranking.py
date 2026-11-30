@@ -22,7 +22,7 @@ MARCAS_TERCEIROS = {
 # Sinais de que o anúncio imita produto de marca famosa.
 TERMOS_IMITACAO = {
     "pop up", "popup", "similar", "inspirado", "inspired", "replica", "copia", "paralelo",
-    "primeira linha",
+    "primeira linha", "lightning", "magsafe",
 }
 SIMILARIDADE_MIN = 0.6  # proporção de palavras em comum para considerar o mesmo produto
 

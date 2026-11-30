@@ -58,10 +58,10 @@ def agora_brt() -> datetime:
     return datetime.now(ZoneInfo(FUSO)).replace(tzinfo=None)
 
 
-def data_do_post(agora: datetime | None = None) -> datetime:
+def data_do_post(agora: datetime | None = None, hora: int | None = None) -> datetime:
     """Próxima publicação às 12h (horário de Brasília, sem fuso no objeto): hoje se ainda der, senão amanhã."""
     agora = agora or agora_brt()
-    alvo = agora.replace(hour=HORA_POST, minute=0, second=0, microsecond=0)
+    alvo = agora.replace(hour=HORA_POST if hora is None else hora, minute=0, second=0, microsecond=0)
     return alvo if alvo - agora > timedelta(hours=1) else alvo + timedelta(days=1)
 
 

@@ -76,3 +76,20 @@ def test_tem_cenario_separa_fundo_liso_de_foto_com_ambiente():
     assert not tem_cenario(liso) and tem_cenario(cena)
     o = {"preco": 95.99, "desconto_pct": 68.0}
     assert arte_original(o, cena).size == (1080, 1350) and arte_original(o, cena, "story").size == (1080, 1920)
+
+
+def test_carrossel_lâminas_legenda_e_resumo():
+    from PIL import Image, ImageDraw
+    import postar_carrossel as pc
+    from artes.carrossel import resumo, slide_capa, slide_final, slide_produto
+    cena = Image.new("RGB", (800, 800))
+    d = ImageDraw.Draw(cena)
+    for x in range(0, 800, 80):
+        d.rectangle([x, 0, x + 40, 800], fill=(40 + x // 4, 100, 180))
+    o = {"id": "x", "titulo": "Garrafa Térmica Inox 1 Litro", "preco": 31.99, "preco_original": 69.54, "desconto_pct": 54.0,
+         "link_afiliado": "https://s.shopee.com.br/abc"}
+    lam = [slide_capa(o, cena, "3 achadinhos", 3), slide_produto(o, cena, 2, 3), slide_final()]
+    assert all(im.size == (1080, 1350) for im in lam)
+    assert resumo(lam, colunas=3).width > 3 * 300
+    leg = pc.legenda_carrossel([o, o, o], "3 achadinhos com preço bom hoje")
+    assert "Comente QUERO" in leg and "#publi" not in leg and o["link_afiliado"] not in leg and "Preço sujeito a alteração" in leg

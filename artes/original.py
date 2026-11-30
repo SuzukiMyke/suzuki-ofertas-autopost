@@ -40,7 +40,7 @@ def _fundo(foto: Image.Image, H: int) -> Image.Image:
     return big.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(40))
 
 
-def arte_original(o: dict, foto: Image.Image, formato: str = "feed") -> Image.Image:
+def arte_original(o: dict, foto: Image.Image, formato: str = "feed", rotulo: str | None = None) -> Image.Image:
     """formato: 'feed' (1080x1350, 4:5) ou 'story' (1080x1920, 9:16; texto fora das faixas de cima e de baixo)."""
     H = H_STORY if formato == "story" else H_FEED
     img = _fundo(foto, H)
@@ -76,4 +76,10 @@ def arte_original(o: dict, foto: Image.Image, formato: str = "feed") -> Image.Im
     m = Image.new("L", (L, L), 0)
     ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
     img.paste(lg, (W - M - L, y0 + (hh - L) // 2), m)
+    if rotulo:  # contador do carrossel, discreto, no canto de cima
+        d = ImageDraw.Draw(img)
+        fr = fonte("Inter-Black.otf", 34)
+        wr = d.textlength(rotulo, font=fr)
+        d.rounded_rectangle([W - M - wr - 44, 36, W - M, 100], 32, fill=(1, 45, 107, 215))
+        d.text((W - M - wr / 2 - 22, 68), rotulo, font=fr, fill="white", anchor="mm")
     return img.convert("RGB")
