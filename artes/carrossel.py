@@ -63,28 +63,22 @@ def slide_produto(o: dict, foto: Image.Image, i: int, n: int) -> Image.Image:
     return arte_original(o, foto, "feed", rotulo=f"{i} / {n}")
 
 
-def slide_final(link_telegram: str = "t.me/SuzukiOfertas") -> Image.Image:
+def slide_final() -> Image.Image:
+    """Último slide: só o convite e o 'COMENTE QUERO' (o dono não quer explicar a DM nem listar os canais na imagem)."""
     img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
     _gradiente(img, 0, H, (3, 78, 231), 120)
     d = ImageDraw.Draw(img)
-    _logo(img, (W - 190) // 2, 90, 190)
-    f = fonte("Inter-Black.otf", 94)
+    _logo(img, (W - 220) // 2, 250, 220)
+    f = fonte("Inter-Black.otf", 100)
     for i, l in enumerate(("Quer não perder", "ofertas assim?")):
-        d.text((W / 2, 400 + i * 108), l, font=f, fill="white", anchor="mm")
-    d.rectangle([W / 2 - 90, 590, W / 2 + 90, 598], fill=AMARELO)
-    fc = fonte("Inter-Black.otf", 74)
+        d.text((W / 2, 640 + i * 116), l, font=f, fill="white", anchor="mm")
+    d.rectangle([W / 2 - 100, 870, W / 2 + 100, 878], fill=AMARELO)
+    fc = fonte("Inter-Black.otf", 80)
     t = "COMENTE QUERO"
     wt = d.textlength(t, font=fc)
-    d.rounded_rectangle([W / 2 - wt / 2 - 50, 650, W / 2 + wt / 2 + 50, 770], 60, fill=VERMELHO)
-    d.text((W / 2, 710), t, font=fc, fill="white", anchor="mm")
-    fs = fonte("Inter-Medium.otf", 40)
-    d.text((W / 2, 850), "e eu te envio no direct o link", font=fs, fill=(210, 224, 250), anchor="mm")
-    d.text((W / 2, 902), "dos nossos canais de ofertas", font=fs, fill=(210, 224, 250), anchor="mm")
-    fp = fonte("Inter-Black.otf", 44)
-    for y, nome, cor in ((990, "TELEGRAM", (34, 158, 217)), (1110, "WHATSAPP", (37, 172, 90))):
-        d.rounded_rectangle([W / 2 - 250, y, W / 2 + 250, y + 90], 45, fill=cor)
-        d.text((W / 2, y + 45), nome, font=fp, fill="white", anchor="mm")
-    d.text((W / 2, H - 56), "@suzukiofertas", font=fonte("Inter-Medium.otf", 30), fill=(190, 208, 245), anchor="mm")
+    d.rounded_rectangle([W / 2 - wt / 2 - 56, 940, W / 2 + wt / 2 + 56, 1070], 65, fill=VERMELHO)
+    d.text((W / 2, 1005), t, font=fc, fill="white", anchor="mm")
+    d.text((W / 2, H - 60), "@suzukiofertas", font=fonte("Inter-Medium.otf", 32), fill=(190, 208, 245), anchor="mm")
     return img.convert("RGB")
 
 

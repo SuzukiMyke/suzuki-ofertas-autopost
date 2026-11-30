@@ -26,7 +26,7 @@ TITULOS = ["{n} achadinhos com preço bom hoje", "{n} ofertas que valem o clique
 def legenda_carrossel(ofertas: list[dict], titulo: str) -> str:
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" for i, o in enumerate(ofertas, 1))
     return (f"{titulo} 🔥\n\n{itens}\n\n{AVISO}.\n\n"
-            "Comente QUERO que eu te envio o link dos nossos canais de ofertas 📩\n\n" + " ".join(HASHTAGS))
+            "Quer não perder ofertas assim? Comente QUERO 📩\n\n" + " ".join(HASHTAGS))
 
 
 def escolher(n: int, historico: dict, recentes: list[dict]) -> list[dict]:
