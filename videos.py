@@ -178,6 +178,16 @@ def instantes_quadros(duracao: float, maximo: int = MAX_QUADROS) -> list[float]:
     return [round(duracao * (i + 0.5) / n, 2) for i in range(n)]
 
 
+def medir_duracao(video: Path) -> float:
+    """Duração real do arquivo (para quando o site não informa); 0 se não conseguir."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                           capture_output=True, text=True, timeout=60)
+        return float(r.stdout.strip() or 0)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0.0
+
+
 def extrair_quadros(video: Path, duracao: float, destino: Path) -> list[tuple[float, Path]]:
     destino.mkdir(parents=True, exist_ok=True)
     quadros = []
@@ -257,12 +267,14 @@ def processar(url: str) -> str:
         if vtts:
             trecho, fonte = ler_vtt(vtts[0].read_text(encoding="utf-8", errors="replace")), f"legenda pronta ({vtts[0].suffixes[-2].lstrip('.')})"
         quadros: list[tuple[float, Path]] = []
-        if duracao and duracao <= MAX_MIN_COM_VIDEO * 60:
+        if duracao <= MAX_MIN_COM_VIDEO * 60:  # duração 0 = o site não informou: baixa (limite de 400 MB) e mede
             r = _yt(["-f", "bv*[height<=480]+ba/b[height<=480]/b", "--max-filesize", "400M",
                      "-o", str(pasta / "video.%(ext)s"), url], timeout=3600)
             arquivos = [p for p in pasta.glob("video.*")]
             if arquivos:
                 video = arquivos[0]
+                duracao = duracao or medir_duracao(video)
+                info.setdefault("duration", duracao)
                 quadros = extrair_quadros(video, duracao, pasta / "quadros")
                 if not trecho:
                     trecho, fonte = transcrever_fala(video, pasta), "transcrição local (faster-whisper)"
