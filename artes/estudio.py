@@ -84,6 +84,8 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None) -> Image
         x0 = M + wp + 70 - wt - 20
         d.rounded_rectangle([x0, y0 - 38, x0 + wt + 36, y0 + 20], 18, fill=VERMELHO)
         d.text((x0 + 18 + wt / 2, y0 - 9), tx, font=ft, fill="white", anchor="mm")
+    if o.get("obs_preco"):
+        d.text((M + 6, y0 - 46), o["obs_preco"], font=fonte("Inter-Black.otf", 36), fill="white")
     L = 130
     lg = Image.open(LOGO).convert("RGB").resize((L, L), Image.LANCZOS)
     m = Image.new("L", (L, L), 0)

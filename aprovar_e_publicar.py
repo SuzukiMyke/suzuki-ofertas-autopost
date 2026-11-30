@@ -61,6 +61,8 @@ def publicar_aprovados():
         tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}")
         if ag.get("tipo") == "carrossel":  # os produtos (com link de afiliado) vão para o canal do Telegram
             for o, url in zip(ag["ofertas"], ag["urls_produtos"]):
+                if o.get("fonte") == "canal":  # já foi postado no canal pelo dono (com o link dele)
+                    continue
                 try:
                     tg.publicar_canal(o, url)
                 except Exception as e:

@@ -10,23 +10,44 @@ from pathlib import Path
 
 import pipeline as pl
 import telegram_bot as tg
-from artes.carrossel import resumo, slide_capa, slide_final, slide_produto
+from artes.carrossel import resumo, slide_capa, slide_capa_simples, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
-from ofertas import shopee
+from ofertas import awin, canal, shopee
 from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
 
 TMP = Path("saida/carrossel")
-HASHTAGS = ["#achadinhos", "#ofertas", "#promoção", "#shopee"]
+HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
+MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
 TITULOS = ["{n} achadinhos com preço bom hoje", "{n} ofertas que valem o clique", "{n} achados para garantir hoje"]
 
 
 def legenda_carrossel(ofertas: list[dict], titulo: str) -> str:
+    hashtags = HASHTAGS + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" for i, o in enumerate(ofertas, 1))
     return (f"{titulo} 🔥\n\n{itens}\n\n{AVISO}.\n\n"
-            "Quer não perder ofertas assim? Comente QUERO 📩\n\n" + " ".join(HASHTAGS))
+            "Quer não perder ofertas assim? Comente QUERO 📩\n\n" + " ".join(hashtags))
+
+
+def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
+    """Ofertas do canal do dono (prioridade) e da Awin. Qualquer falha de uma fonte é só avisada: o carrossel sai com as outras."""
+    saida: list[dict] = []
+    for nome, buscar in (("canal", canal.buscar_ofertas), ("awin", awin.buscar_ofertas)):
+        try:
+            achadas = awin.escolher_ofertas(buscar(), historico, por_loja=3)
+        except Exception as e:  # rede, formato, chave ausente...
+            print(f"[{nome}] fonte ignorada: {type(e).__name__}: {str(e)[:120]}")
+            continue
+        achadas = [o for o in achadas if not pl.parecido_recente(o, recentes)]
+        try:
+            achadas = filtrar_fotos(achadas, lambda url: min(baixar_foto(url, cache).size))
+        except Exception as e:
+            print(f"[{nome}] fotos ignoradas: {type(e).__name__}")
+            continue
+        saida += achadas
+    return saida
 
 
 def escolher(n: int, historico: dict, recentes: list[dict]) -> list[dict]:
@@ -34,13 +55,17 @@ def escolher(n: int, historico: dict, recentes: list[dict]) -> list[dict]:
     cand = [o for o in filtrar_e_ranquear(shopee.buscar_ofertas(), historico, reprovadas=carregar_reprovadas())
             if not pl.parecido_recente(o, recentes)]
     boas = filtrar_fotos(cand[:40], lambda url: min(baixar_foto(url, cache).size))
-    boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # fundo liso espera o cenário por IA
+    boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
-    for o in boas:  # sem dois produtos do mesmo tipo no mesmo carrossel
-        if not any(_mesmo_produto(o, e) for e in escolhidas):
+
+    def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
+        return not any(_mesmo_produto(o, e) for e in escolhidas)
+    for o in _outras_fontes(historico, recentes, cache):
+        if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):
             escolhidas.append(o)
-        if len(escolhidas) == n:
-            break
+    for o in boas:
+        if len(escolhidas) < n and cabe(o):
+            escolhidas.append(o)
     return escolhidas
 
 
@@ -61,8 +86,16 @@ def gerar(n=8, agora=False, forcar=False, prever=False):
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
     titulo = TITULOS[quando.toordinal() % len(TITULOS)].format(n=n)
-    lam = [slide_capa(ofertas[0], fotos[0], titulo, n)]
-    lam += [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1) if i > 1]
+    k = next((i for i, f in enumerate(fotos) if tem_cenario(f)), None)   # a capa usa uma foto com cenário
+    if k is not None and k > 0:
+        ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
+    if k is None:   # nenhuma foto do dia tem cenário: capa só com o título; os produtos vêm nas lâminas seguintes
+        lam = [slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
+        desloca = 1
+    else:
+        lam = [slide_capa(ofertas[0], fotos[0], titulo, n)]
+        lam += [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1) if i > 1]
+        desloca = 0
     lam.append(slide_final())
     TMP.mkdir(parents=True, exist_ok=True)
     arquivos, urls = {}, []
@@ -79,7 +112,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False):
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
           "legenda": legenda_carrossel(ofertas, titulo), "ofertas": ofertas,
-          "urls_imagens": urls, "urls_produtos": urls[:n],  # lâmina 1 = capa (produto 1); 2..n = produtos
+          "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
     tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo)

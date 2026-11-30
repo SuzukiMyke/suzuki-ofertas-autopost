@@ -78,6 +78,8 @@ def arte_original(o: dict, foto: Image.Image, formato: str = "feed", rotulo: str
         d.rounded_rectangle([x0, y0 - 34, x0 + wt + 34, y0 + 22], 16, fill=VERMELHO)
         d.text((x0 + 17 + wt / 2, y0 - 6), tx, font=ft, fill="white", anchor="mm")
 
+    if o.get("obs_preco"):  # ex.: "no Pix", quando o preço do anúncio vale só nessa forma de pagamento
+        d.text((M + 6, y0 - 50), o["obs_preco"], font=fonte("Inter-Black.otf", 38), fill="white", stroke_width=4, stroke_fill=(1, 30, 80))
     # logo pequeno no canto
     L = 120
     lg = Image.open(LOGO).convert("RGB").resize((L, L), Image.LANCZOS)
