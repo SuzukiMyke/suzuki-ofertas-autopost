@@ -23,6 +23,7 @@ def registrar_cliques(espera=0):
             tg.responder_clique(id_clique, f"Esse post já está '{ag['status']}'.")
             tg.fechar_botoes(msg, "✅ Já publicado" if ag["status"] == "publicado" else "❌ Cancelado", teclado)
         else:
+            tg.fechar_botoes(msg, "⏳ Registrando…", teclado)  # resposta imediata; o rótulo final vem depois de gravar
             ag["status"] = "aprovado" if acao == "ap" else "rejeitado"
             pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Dono {ag['status']} o post {id_post}")
             if acao == "ap":
