@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -23,7 +24,8 @@ import telegram_bot as tg
 RAIZ = Path(__file__).parent
 DIAS_GUARDAR = 14
 MAX_QUADROS = 12
-MAX_MIN_COM_VIDEO = 40       # acima disso, só legenda pronta (sem baixar o vídeo)
+MAX_MIN_COM_VIDEO = 40       # acima disso não baixa o vídeo (nem tira quadros): só legenda pronta ou o áudio
+MAX_MIN_SO_AUDIO = 120       # vídeo longo sem legenda: baixa só o áudio até este limite e transcreve
 ESPACO_MINIMO_GB = 5
 MAX_FRASES_DESC = 1500
 FILA: "queue.Queue[str]" = queue.Queue()
@@ -176,6 +178,16 @@ def instantes_quadros(duracao: float, maximo: int = MAX_QUADROS) -> list[float]:
     return [round(duracao * (i + 0.5) / n, 2) for i in range(n)]
 
 
+def medir_duracao(video: Path) -> float:
+    """Duração real do arquivo (para quando o site não informa); 0 se não conseguir."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                           capture_output=True, text=True, timeout=60)
+        return float(r.stdout.strip() or 0)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0.0
+
+
 def extrair_quadros(video: Path, duracao: float, destino: Path) -> list[tuple[float, Path]]:
     destino.mkdir(parents=True, exist_ok=True)
     quadros = []
@@ -240,8 +252,12 @@ def processar(url: str) -> str:
     pasta = Path(tempfile.mkdtemp(prefix="video-"))
     try:
         r = _yt(["--skip-download", "--dump-single-json", url], timeout=300)
+        if r.returncode != 0:  # falha passageira é comum (Instagram): tenta mais uma vez
+            time.sleep(5)
+            r = _yt(["--skip-download", "--dump-single-json", url], timeout=300)
         if r.returncode != 0:
-            raise RuntimeError("não consegui abrir o link (privado, bloqueado ou sem acesso)")
+            motivo = (r.stderr.strip().splitlines() or ["sem detalhe"])[-1][:200]
+            raise RuntimeError(f"não consegui abrir o link: {motivo}")
         info = json.loads(r.stdout)
         duracao = float(info.get("duration") or 0)
         _yt(["--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs", "pt.*,en.*", "--sub-format", "vtt",
@@ -251,18 +267,27 @@ def processar(url: str) -> str:
         if vtts:
             trecho, fonte = ler_vtt(vtts[0].read_text(encoding="utf-8", errors="replace")), f"legenda pronta ({vtts[0].suffixes[-2].lstrip('.')})"
         quadros: list[tuple[float, Path]] = []
-        if duracao and duracao <= MAX_MIN_COM_VIDEO * 60:
+        if duracao <= MAX_MIN_COM_VIDEO * 60:  # duração 0 = o site não informou: baixa (limite de 400 MB) e mede
             r = _yt(["-f", "bv*[height<=480]+ba/b[height<=480]/b", "--max-filesize", "400M",
                      "-o", str(pasta / "video.%(ext)s"), url], timeout=3600)
             arquivos = [p for p in pasta.glob("video.*")]
             if arquivos:
                 video = arquivos[0]
+                duracao = duracao or medir_duracao(video)
+                info.setdefault("duration", duracao)
                 quadros = extrair_quadros(video, duracao, pasta / "quadros")
                 if not trecho:
                     trecho, fonte = transcrever_fala(video, pasta), "transcrição local (faster-whisper)"
                 video.unlink(missing_ok=True)  # o vídeo nunca fica guardado
         elif not trecho:
-            raise RuntimeError(f"vídeo longo (mais de {MAX_MIN_COM_VIDEO} min) e sem legenda pronta")
+            if not duracao or duracao > MAX_MIN_SO_AUDIO * 60:
+                raise RuntimeError(f"vídeo longo (mais de {MAX_MIN_SO_AUDIO} min) e sem legenda pronta")
+            _yt(["-f", "ba/b", "--max-filesize", "300M", "-o", str(pasta / "video.%(ext)s"), url], timeout=3600)
+            arquivos = list(pasta.glob("video.*"))
+            if not arquivos:
+                raise RuntimeError("não consegui baixar o áudio do vídeo longo")
+            trecho, fonte = transcrever_fala(arquivos[0], pasta), "transcrição local do áudio (faster-whisper)"
+            arquivos[0].unlink(missing_ok=True)
         nome = _id_pasta(info)
         arquivos = {f"videos/{nome}/relatorio.md": montar_relatorio(info, url, trecho, fonte or "nenhuma", quadros)}
         arquivos.update({f"videos/{nome}/{q.name}": q for _, q in quadros})
