@@ -1,6 +1,6 @@
 # Reel "passo a passo numerado" com palavra-chave nos comentários
 
-Fonte: 1 reel do Instagram (39 s, tutorial de edição de vídeo com IA), visto em 30/11/2026. Marcação: **UMA FONTE** (só este vídeo), exceto onde indicado **CONFIRMADO**. Os padrões que se repetem em outros vídeos estão em `padroes-dos-primeiros-7-videos.md`.
+Fonte: 1 reel do Instagram (39 s, tutorial de edição de vídeo com IA), visto em 30/11/2026. Marcação: **UMA FONTE** (só este vídeo), exceto onde indicado **CONFIRMADO**. Os padrões que se repetem em outros vídeos estão em `padroes-dos-primeiros-13-videos.md`.
 Só estrutura e método; o conteúdo do tutorial em si não interessa ao perfil.
 
 ## O que o vídeo faz (observado nos quadros e na fala)
