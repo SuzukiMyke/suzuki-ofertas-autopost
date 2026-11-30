@@ -1,0 +1,15 @@
+[Unit]
+Description=Suzuki Ofertas - servidor de aprovação e publicação
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=suzuki
+WorkingDirectory=/home/suzuki/suzuki-ofertas-autopost
+EnvironmentFile=/home/suzuki/.suzuki.env
+ExecStart=/home/suzuki/suzuki-ofertas-autopost/.venv/bin/python servidor.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

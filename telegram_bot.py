@@ -63,7 +63,10 @@ def texto_canal(oferta):
 
 def _chamar(metodo, dados, arquivos=None):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
-    r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}", data=dados, files=arquivos, timeout=60)
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}", data=dados, files=arquivos, timeout=60)
+    except requests.RequestException as e:  # a mensagem da biblioteca traz a URL com o token: nunca repassar
+        raise RuntimeError(f"Telegram {metodo}: falha de rede ({type(e).__name__})") from None
     try:
         j = r.json()
     except ValueError:
@@ -119,11 +122,11 @@ def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo):
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
-def ler_cliques():
+def ler_cliques(espera=0):
     """Cliques nos botões, só os do dono. Devolve [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)].
     Confirma as mensagens lidas (offset) para não repetir."""
     dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
-    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"])})
+    ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query"]), "timeout": espera})
     cliques = []
     for u in ups:
         c = u.get("callback_query")
