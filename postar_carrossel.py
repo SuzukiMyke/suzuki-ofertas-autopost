@@ -1,6 +1,6 @@
 """Gera o carrossel de ofertas (capa + produtos + último slide chamando para os canais), guarda e pede aprovação.
 
-Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 12h]
+Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 10h] [--hora 10]
 O 'Comente QUERO' fica só no último slide; a DM do QUERO leva para os canais (Telegram e WhatsApp).
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
@@ -74,14 +74,14 @@ def id_do_post(dia: str, turno: str = "") -> str:
     return f"{dia}-carrossel" + (f"-{turno}" if turno else "")
 
 
-def gerar(n=8, agora=False, forcar=False, prever=False, turno=""):
+def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
     historico = pl.ler_dados("historico.json", {})
     recentes = pl.ler_dados("titulos_recentes.json", [])
     ofertas = escolher(n, historico, recentes)
     if len(ofertas) < 4:
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo 4): nenhum carrossel gerado.")
     n = len(ofertas)
-    quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL)
+    quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     dia = quando.date().isoformat()
     id_post = id_do_post(dia, turno)
     existente = pl.ler_dados(pl.caminho_agenda(id_post)) if not prever else None
@@ -130,4 +130,5 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno=""):
 if __name__ == "__main__":
     n = int(sys.argv[sys.argv.index("--produtos") + 1]) if "--produtos" in sys.argv else 8
     turno = sys.argv[sys.argv.index("--turno") + 1] if "--turno" in sys.argv else ""
-    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno)
+    hora = int(sys.argv[sys.argv.index("--hora") + 1]) if "--hora" in sys.argv else None
+    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno, hora=hora)
