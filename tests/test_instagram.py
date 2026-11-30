@@ -92,3 +92,23 @@ def test_fechar_botoes_nao_derruba_se_o_telegram_recusar(monkeypatch):
         raise RuntimeError("Telegram editMessageReplyMarkup falhou: message is not modified")
     monkeypatch.setattr(tb, "_chamar", recusa)
     tb.fechar_botoes(1, "x", None)
+
+
+def test_erro_de_rede_do_telegram_nao_mostra_o_token(monkeypatch):
+    import requests
+    def cai(url, **kw):
+        raise requests.ConnectionError(f"Max retries exceeded with url: {url}")
+    monkeypatch.setattr(tb.requests, "post", cai)
+    with pytest.raises(RuntimeError) as e:
+        tb._chamar("getUpdates", {})
+    assert "TG-SEGREDO" not in str(e.value) and e.value.__cause__ is None
+
+
+def test_servidor_limpa_segredos_do_log_e_gera_so_uma_vez_por_dia(monkeypatch):
+    from datetime import date, datetime
+    import servidor
+    assert servidor.limpar(f"falhou com {TOKEN} e {DONO}") == "falhou com *** e ***"
+    assert not servidor.deve_gerar(datetime(2026, 12, 1, 21, 6), None)
+    assert servidor.deve_gerar(datetime(2026, 12, 1, 21, 7), None)
+    assert servidor.deve_gerar(datetime(2026, 12, 1, 23, 50), date(2026, 11, 30))
+    assert not servidor.deve_gerar(datetime(2026, 12, 1, 21, 30), date(2026, 12, 1))
