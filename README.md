@@ -30,9 +30,9 @@ toque  registra na hora e troca os botões por "✅ Aprovado — publica às HH:
 
 O dono manda o **link** de um vídeo (YouTube etc.) ao bot `@SzkResposta_bot`. O servidor (`videos.py`) baixa o vídeo em baixa resolução, tira até
 12 quadros, pega a legenda pronta ou transcreve a fala (`transcrever.py`, faster-whisper "small" no processador), e grava
-`videos/<data>-<id>/relatorio.md` (+ quadros reduzidos) na branch de dados. O **vídeo baixado e a pasta de trabalho são apagados** no fim,
+`videos/<data>-<id>/relatorio.md` (+ quadros reduzidos) no **repositório PRIVADO de conhecimento** (clone em `CONHECIMENTO_DIR`; sem ele nada é processado: nunca cai no repositório público). O **vídeo baixado e a pasta de trabalho são apagados** no fim,
 mesmo com erro; relatórios com mais de 14 dias saem às 4h10. O bot avisa "✅ Vídeo processado". Depois a IA lê o relatório e escreve a nota
-em `conhecimento/` (ou uma skill). Atenção: o repositório é público; para vídeos de terceiros o ideal é um repositório privado de conhecimento.
+em `conhecimento/` (ou uma skill).
 Programas no servidor: `ffmpeg` (apt) e, no venv, `yt-dlp` e `faster-whisper`.
 
 ## Peças do sistema

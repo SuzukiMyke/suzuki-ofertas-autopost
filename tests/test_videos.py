@@ -64,8 +64,15 @@ def test_extrai_quadros_de_um_video_de_verdade(tmp_path):
     assert len(r) == len(videos.instantes_quadros(8)) and all(p.exists() and p.stat().st_size > 0 for _, p in r)
 
 
+def tmp_path_repo(monkeypatch):
+    d = Path(tempfile.mkdtemp())
+    subprocess.run(["git", "init", "-q", str(d)], check=True)
+    return d
+
+
 def test_pasta_de_trabalho_some_mesmo_quando_da_erro(monkeypatch):
     antes = set(Path(tempfile.gettempdir()).glob("video-*"))
+    monkeypatch.setenv("CONHECIMENTO_DIR", str(tmp_path_repo(monkeypatch)))
     monkeypatch.setattr(videos, "_yt", lambda args, timeout=0: subprocess.CompletedProcess(args, 1, "", "erro"))
     with pytest.raises(RuntimeError, match="não consegui abrir"):
         videos.processar("https://exemplo.com/video")
@@ -79,3 +86,35 @@ def test_mensagens_do_dono_viram_fila_e_aviso(monkeypatch):
         videos.FILA.get_nowait()
     videos.enfileirar(["oi", "veja https://youtu.be/abc"])
     assert videos.FILA.get_nowait() == "https://youtu.be/abc" and len(avisos) == 1 and "fila" in avisos[0]
+
+
+def _repo_com_remoto(tmp_path, monkeypatch):
+    bare = tmp_path / "remoto.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(bare)], check=True)
+    clone = tmp_path / "conhecimento"
+    subprocess.run(["git", "clone", "-q", str(bare), str(clone)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(clone), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "ini"], check=True)
+    subprocess.run(["git", "-C", str(clone), "push", "-q", "origin", "HEAD:main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(clone), "branch", "-q", "--set-upstream-to=origin/main"], check=True, capture_output=True)
+    monkeypatch.setenv("CONHECIMENTO_DIR", str(clone))
+    return bare, clone
+
+
+def test_relatorio_vai_para_o_repositorio_privado_e_a_limpeza_apaga(tmp_path, monkeypatch):
+    bare, clone = _repo_com_remoto(tmp_path, monkeypatch)
+    q = tmp_path / "quadro.jpg"
+    q.write_bytes(b"jpg")
+    videos.gravar_privado({"videos/2026-01-01-velho/relatorio.md": "# velho", "videos/2026-01-01-velho/quadro.jpg": q}, "novo")
+    videos.gravar_privado({"videos/2026-11-29-novo/relatorio.md": "# novo"}, "novo2")
+    no_remoto = subprocess.run(["git", "-C", str(bare), "ls-tree", "-r", "--name-only", "main"], capture_output=True, text=True).stdout
+    assert "videos/2026-01-01-velho/quadro.jpg" in no_remoto and "videos/2026-11-29-novo/relatorio.md" in no_remoto
+    assert videos.listar_relatorios() == ["2026-01-01-velho", "2026-11-29-novo"]
+    assert videos.limpar_antigos() == 1
+    no_remoto = subprocess.run(["git", "-C", str(bare), "ls-tree", "-r", "--name-only", "main"], capture_output=True, text=True).stdout
+    assert "velho" not in no_remoto and "2026-11-29-novo" in no_remoto
+
+
+def test_sem_repositorio_privado_configurado_nao_processa_nada(monkeypatch):
+    monkeypatch.delenv("CONHECIMENTO_DIR", raising=False)
+    with pytest.raises(RuntimeError, match="não configurado"):
+        videos.processar("https://youtu.be/x")

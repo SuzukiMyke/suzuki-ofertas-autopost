@@ -1,12 +1,13 @@
 """Vídeos de tutorial: o dono manda o LINK ao bot do Telegram; o servidor assiste e guarda um relatório pequeno.
 
 Fluxo: link -> fila -> yt-dlp (título, legenda e vídeo em baixa resolução) -> quadros (ffmpeg) -> transcrição
-(legenda pronta, ou faster-whisper local se não houver) -> relatório em `videos/<data>-<id>/` na branch de dados
--> aviso no Telegram. O vídeo baixado e a pasta de trabalho são APAGADOS no fim (mesmo se der erro).
-Limpeza: relatórios com mais de 14 dias saem da branch de dados.
+(legenda pronta, ou faster-whisper local se não houver) -> relatório em `videos/<data>-<id>/` no REPOSITÓRIO PRIVADO de
+conhecimento (clone local em CONHECIMENTO_DIR; nunca no repositório público) -> aviso no Telegram. O vídeo baixado e a pasta de trabalho são APAGADOS no fim (mesmo se der erro).
+Limpeza: relatórios com mais de 14 dias saem do repositório de conhecimento.
 Roda no servidor do dono (internet livre). Nada de segredo neste arquivo nem nos logs.
 """
 import json
+import os
 import queue
 import re
 import shutil
@@ -17,7 +18,6 @@ import threading
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import pipeline as pl
 import telegram_bot as tg
 
 RAIZ = Path(__file__).parent
@@ -27,6 +27,48 @@ MAX_MIN_COM_VIDEO = 40       # acima disso, só legenda pronta (sem baixar o ví
 ESPACO_MINIMO_GB = 5
 MAX_FRASES_DESC = 1500
 FILA: "queue.Queue[str]" = queue.Queue()
+
+
+# ---------- repositório privado de conhecimento ----------
+_TRAVA_REPO = threading.Lock()
+
+
+def _repo() -> Path:
+    d = os.environ.get("CONHECIMENTO_DIR", "")
+    if not d or not (Path(d) / ".git").exists():
+        raise RuntimeError("repositório privado de conhecimento não configurado (CONHECIMENTO_DIR)")
+    return Path(d)
+
+
+def _git(repo: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {args[0]} falhou: {r.stderr.strip()[-160:]}")
+    return r.stdout
+
+
+def gravar_privado(arquivos: dict, mensagem: str) -> None:
+    """Grava no repositório privado e dá push. Valor: Path (copia), str (texto) ou None (apaga arquivo/pasta)."""
+    repo = _repo()
+    with _TRAVA_REPO:
+        _git(repo, "pull", "--rebase", "-q")
+        for rel, cont in arquivos.items():
+            alvo = repo / rel
+            if cont is None:
+                shutil.rmtree(alvo, ignore_errors=True) if alvo.is_dir() else alvo.unlink(missing_ok=True)
+                continue
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(cont, alvo) if isinstance(cont, Path) else alvo.write_text(cont, encoding="utf-8")
+        _git(repo, "add", "-A")
+        if not _git(repo, "status", "--porcelain").strip():
+            return
+        _git(repo, "-c", "user.name=autopost", "-c", "user.email=autopost@users.noreply.github.com", "commit", "-q", "-m", mensagem)
+        _git(repo, "push", "-q")
+
+
+def listar_relatorios() -> list[str]:
+    pasta = _repo() / "videos"
+    return sorted(p.name for p in pasta.iterdir() if p.is_dir()) if pasta.exists() else []
 
 
 # ---------- links ----------
@@ -154,6 +196,7 @@ def _yt(args: list[str], timeout=1800) -> subprocess.CompletedProcess:
 
 def processar(url: str) -> str:
     """Processa um link e devolve o nome da pasta do relatório. Apaga tudo o que baixou."""
+    _repo()  # sem o repositório privado configurado, nem começa (nada de cair no repositório público)
     livre = shutil.disk_usage(tempfile.gettempdir()).free / 1e9
     if livre < ESPACO_MINIMO_GB:
         raise RuntimeError(f"pouco espaço em disco ({livre:.1f} GB livres)")
@@ -186,7 +229,7 @@ def processar(url: str) -> str:
         nome = _id_pasta(info)
         arquivos = {f"videos/{nome}/relatorio.md": montar_relatorio(info, url, trecho, fonte or "nenhuma", quadros)}
         arquivos.update({f"videos/{nome}/{q.name}": q for _, q in quadros})
-        pl.salvar_dados(arquivos, f"Vídeo processado: {str(info.get('title'))[:60]}")
+        gravar_privado(arquivos, f"Vídeo processado: {str(info.get('title'))[:60]}")
         return nome
     finally:
         shutil.rmtree(pasta, ignore_errors=True)
@@ -229,7 +272,7 @@ def pastas_vencidas(nomes: list[str], hoje: date | None = None, dias: int = DIAS
 
 
 def limpar_antigos() -> int:
-    velhas = pastas_vencidas(pl.listar_pastas("videos"))
+    velhas = pastas_vencidas(listar_relatorios())
     if velhas:
-        pl.salvar_dados({f"videos/{n}": None for n in velhas}, f"Limpeza: {len(velhas)} relatório(s) de vídeo antigos")
+        gravar_privado({f"videos/{n}": None for n in velhas}, f"Limpeza: {len(velhas)} relatório(s) de vídeo antigos")
     return len(velhas)
