@@ -93,3 +93,14 @@ def test_carrossel_lâminas_legenda_e_resumo():
     assert resumo(lam, colunas=3).width > 3 * 300
     leg = pc.legenda_carrossel([o, o, o], "3 achadinhos com preço bom hoje")
     assert "Comente QUERO" in leg and "#publi" not in leg and o["link_afiliado"] not in leg and "Preço sujeito a alteração" in leg
+
+
+def test_foto_quase_toda_branca_com_icones_na_borda_conta_como_fundo_liso():
+    from PIL import Image, ImageDraw
+    from artes.original import tem_cenario
+    f = Image.new("RGB", (800, 800), (255, 255, 255))
+    d = ImageDraw.Draw(f)
+    for x in range(0, 800, 120):   # ícones coloridos na borda de baixo (como a bomba de ar com moto e bicicleta)
+        d.rectangle([x, 700, x + 70, 790], fill=(200, 40, 40))
+    d.rectangle([250, 100, 550, 600], fill=(30, 30, 30))  # o produto
+    assert not tem_cenario(f)

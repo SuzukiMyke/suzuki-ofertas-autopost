@@ -19,9 +19,17 @@ def _desvio_borda(foto: Image.Image):
     return max(sum(abs(c[i] - media[i]) for c in borda) / len(borda) for i in range(3)), media
 
 
+BRANCO_MAX = 0.33  # acima disso a foto é de estúdio (fundo branco), mesmo com ícones ou texto na borda
+
+
+def _fracao_branca(foto: Image.Image) -> float:
+    px = foto.convert("RGB").resize((200, 200)).getdata()
+    return sum(1 for r, g, b in px if min(r, g, b) > 232) / 40000
+
+
 def tem_cenario(foto: Image.Image) -> bool:
-    """True se a foto da loja já tem cenário/ambiente. False = fundo liso (estúdio): precisa de cenário por IA."""
-    return _desvio_borda(foto)[0] >= 12
+    """True se a foto da loja já tem cenário/ambiente. False = fundo liso/branco (estúdio): precisa de cenário por IA."""
+    return _desvio_borda(foto)[0] >= 12 and _fracao_branca(foto) < BRANCO_MAX
 
 
 def _fundo(foto: Image.Image, H: int) -> Image.Image:
