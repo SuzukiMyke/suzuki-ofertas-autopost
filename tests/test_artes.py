@@ -46,3 +46,12 @@ def test_tres_estilos_1080x1350():
     foto = Image.new("RGBA", (400, 500), (120, 120, 120, 255))
     for fn in (arte_a, arte_b, arte_c):
         assert fn(o, foto).size == (W, H)
+
+
+def test_arte_estudio_tem_formato_do_feed_e_nao_quebra_com_nome_longo():
+    from PIL import Image
+    from artes.estudio import arte_estudio
+    o = {"titulo": "Camiseta Estampada Summer Romance Mulher adidas muito longa mesmo", "marca": "adidas", "loja": "adidas BR",
+         "preco": 49.99, "desconto_pct": 67}
+    im = arte_estudio(o, Image.new("RGB", (600, 900), "white"), "1 / 4")
+    assert im.size == (1080, 1350)
