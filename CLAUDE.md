@@ -21,3 +21,13 @@ Leia `PLANO.md` antes de qualquer trabalho.
 - Marca `suzukiofertas`, brandId **8137623**, fuso **America/Sao_Paulo**. Ferramentas MCP `mcp__Metricool_Social_Media_Management__*`.
 - `createScheduledPostForReview` exige plano com equipe; se falhar, usar `createScheduledPost` como rascunho.
 - Imagens precisam de URL pública (ex.: raw.githubusercontent.com de um repo público, ou Cloudflare R2).
+
+## Aprender com vídeos (decidido pelo dono em 30/11/2026)
+O dono passa links ou vídeos de tutoriais para eu aprender conteúdo digital (Instagram, Reels, vendas de afiliado). Como fazer:
+1. Usar a skill `watch` (`.claude/skills/watch/`): `python3 .claude/skills/watch/scripts/watch.py <link ou arquivo> --engine local`.
+   Vídeo que o dono sobe (arquivo) fica no motor **local**; o motor gemini manda o vídeo ao Google (plano grátis pode usar o conteúdo):
+   só para tutorial público e com o dono sabendo.
+2. Escrever uma nota em `conhecimento/` (só o que o vídeo mostra e fala; marcar CONFIRMADO / UMA FONTE / CONFLITO; sem inventar).
+3. Se virar prática repetida, criar uma skill com o skill-creator e guardar em `.claude/skills/`.
+4. Nunca copiar ou reeditar o vídeo de outro criador: o aprendizado é de estrutura, gancho e método, e o conteúdo é nosso e original.
+5. YouTube, Instagram e afins só abrem se o endereço estiver liberado na rede do ambiente (o dono aprova cada um).
