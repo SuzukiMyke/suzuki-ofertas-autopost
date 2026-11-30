@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -240,8 +241,12 @@ def processar(url: str) -> str:
     pasta = Path(tempfile.mkdtemp(prefix="video-"))
     try:
         r = _yt(["--skip-download", "--dump-single-json", url], timeout=300)
+        if r.returncode != 0:  # falha passageira é comum (Instagram): tenta mais uma vez
+            time.sleep(5)
+            r = _yt(["--skip-download", "--dump-single-json", url], timeout=300)
         if r.returncode != 0:
-            raise RuntimeError("não consegui abrir o link (privado, bloqueado ou sem acesso)")
+            motivo = (r.stderr.strip().splitlines() or ["sem detalhe"])[-1][:200]
+            raise RuntimeError(f"não consegui abrir o link: {motivo}")
         info = json.loads(r.stdout)
         duracao = float(info.get("duration") or 0)
         _yt(["--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs", "pt.*,en.*", "--sub-format", "vtt",
