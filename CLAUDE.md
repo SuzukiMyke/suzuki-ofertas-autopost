@@ -31,3 +31,10 @@ O dono passa links ou vídeos de tutoriais para eu aprender conteúdo digital (I
 3. Se virar prática repetida, criar uma skill com o skill-creator e guardar em `.claude/skills/`.
 4. Nunca copiar ou reeditar o vídeo de outro criador: o aprendizado é de estrutura, gancho e método, e o conteúdo é nosso e original.
 5. YouTube, Instagram e afins só abrem se o endereço estiver liberado na rede do ambiente (o dono aprova cada um).
+
+## Skills de Instagram (`ig-*`, decidido pelo dono em 30/11/2026)
+Treze skills copiadas de um repositório público (origem e auditoria em `conhecimento/instagram-agent/ORIGEM.md`): gancho/roteiro de Reel,
+legenda, carrossel, story, DM, comentários, auditoria, plano semanal e pesquisa de conteúdo que está dando certo (`ig-viral`).
+Usar como apoio de conteúdo. Nossas regras acima valem mais que as da skill; onde a skill cita `~/.claude/instagram/`, usar
+`conhecimento/instagram-agent/`. `ig-viral` só lê o que o dono cola ou o que é público: conteúdo de terceiros serve de inspiração de
+estrutura e gancho, nunca para copiar ou reeditar.
