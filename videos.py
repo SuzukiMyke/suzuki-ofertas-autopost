@@ -146,7 +146,7 @@ def pede_resumo(textos: list[str]) -> bool:
 
 def enfileirar(textos: list[str]) -> None:
     """Chamado com as mensagens do dono: cada link entra na fila e o dono é avisado.
-    Se ele disser que terminou de mandar ('mandei'), o resumo de todos os vídeos sai junto, quando a fila acabar."""
+    Se ele disser que terminou de mandar ('mandei'), o aviso de fim do lote sai quando a fila acabar."""
     for u in extrair_links(textos):
         if not _guardar(u):
             _avisar("🎬 Esse link já está na fila.")
@@ -396,7 +396,10 @@ def _titulo(relatorio: str) -> str:
 
 
 def _resumir_lote(nomes: list[str]) -> None:
-    """Junta os relatórios do lote, pede UM resumo ao Claude do servidor e manda ao dono (e guarda no repositório privado)."""
+    """Fim do lote. Por padrão (decisão do dono, 01/12/2026) o bot só AVISA que terminou: quem lê os relatórios e conta o que achou
+    é a Claude, no chat. Com RESUMO_NO_TELEGRAM=1, junta os relatórios, pede UM resumo ao Claude do servidor e manda ao dono."""
+    if os.environ.get("RESUMO_NO_TELEGRAM") != "1":
+        return _avisar(f"✅ Terminei os {len(nomes)} vídeo(s). Agora me chame no chat da Claude e diga que mandei: lá eu leio e te conto o que achei.")
     try:
         repo = _repo()
         blocos, titulos = [], []
