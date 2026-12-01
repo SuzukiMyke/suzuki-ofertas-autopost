@@ -126,6 +126,13 @@ def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo, legenda_in
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
+def enviar_video(caminho, legenda=""):
+    """Manda um vídeo ao dono (prévia de Reel). Não publica nada."""
+    with open(caminho, "rb") as f:
+        return _chamar("sendVideo", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "caption": legenda[:1000], "supports_streaming": "true"},
+                       {"video": f})
+
+
 def ler_novidades(espera=0):
     """Lê o Telegram uma vez (espera longa se `espera`>0) e devolve (cliques, mensagens), só do dono.
     cliques: [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)]; mensagens: [texto].
