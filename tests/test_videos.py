@@ -177,6 +177,7 @@ def _lote_isolado(monkeypatch, tmp_path):
 
 def test_resumo_do_lote_espera_a_fila_acabar_e_sai_uma_vez(monkeypatch, tmp_path):
     avisos = _lote_isolado(monkeypatch, tmp_path)
+    monkeypatch.setenv("RESUMO_NO_TELEGRAM", "1")
     repo = tmp_path / "repo"
     for n in ("2026-12-01-a", "2026-12-01-b"):
         (repo / "videos" / n).mkdir(parents=True)
@@ -209,8 +210,17 @@ def test_mandei_sem_video_novo_avisa_e_nao_chama_a_ia(monkeypatch, tmp_path):
     assert any("Não tenho vídeo novo" in a for a in avisos)
 
 
+def test_padrao_so_avisa_o_fim_do_lote_sem_chamar_a_ia(monkeypatch, tmp_path):
+    avisos = _lote_isolado(monkeypatch, tmp_path)
+    monkeypatch.delenv("RESUMO_NO_TELEGRAM", raising=False)
+    monkeypatch.setattr(videos, "resumo_ia", lambda *a, **k: (_ for _ in ()).throw(AssertionError("não devia chamar a IA")))
+    videos._resumir_lote(["a", "b"])
+    assert len(avisos) == 1 and "Terminei os 2 vídeo" in avisos[0] and "chat da Claude" in avisos[0]
+
+
 def test_resumo_do_lote_com_falha_da_ia_ainda_lista_os_videos(monkeypatch, tmp_path):
     avisos = _lote_isolado(monkeypatch, tmp_path)
+    monkeypatch.setenv("RESUMO_NO_TELEGRAM", "1")
     repo = tmp_path / "repo"; (repo / "videos" / "v1").mkdir(parents=True)
     (repo / "videos" / "v1" / "relatorio.md").write_text("# Título do vídeo\n", encoding="utf-8")
     monkeypatch.setattr(videos, "_repo", lambda: repo)
