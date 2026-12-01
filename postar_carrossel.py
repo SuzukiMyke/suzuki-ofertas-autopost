@@ -16,7 +16,7 @@ from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
 from ofertas import awin, canal, shopee, usos
-from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
+from ofertas.ranking import (mesmo_tipo, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
 
 TMP = Path("saida/carrossel")
@@ -124,7 +124,7 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     escolhidas: list[dict] = []
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
-        return not any(_mesmo_produto(o, e) for e in escolhidas)
+        return not any(mesmo_tipo(o, e) for e in escolhidas)
     outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
     for o in outras:
         if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):

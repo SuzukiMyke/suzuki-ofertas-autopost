@@ -86,6 +86,30 @@ def _mesmo_produto(a: dict, b: dict) -> bool:
     return len(pa & pb) / min(len(pa), len(pb)) >= SIMILARIDADE_MIN
 
 
+PALAVRAS_GENERICAS = {  # palavras que aparecem em produtos de tipos diferentes: não indicam "mesmo tipo"
+    "kit", "para", "com", "sem", "uso", "suporte", "organizador", "organizadora", "porta", "caixa", "saco", "parede",
+    "adesivo", "adesiva", "multiuso", "premium", "original", "novo", "nova", "cozinha", "banheiro", "casa", "preto",
+    "preta", "branco", "branca", "inox", "plastico", "portatil", "pratico", "pratica", "praticos", "praticas",
+    "grande", "pequeno", "pequena", "unidades", "pecas", "conjunto", "universal", "reforcado", "decoracao",
+}
+
+
+def _tipo(titulo: str) -> set[str]:
+    """Palavras que dizem o QUE é o produto (sem plural, sem números nem palavras genéricas)."""
+    saida = set()
+    for w in _palavras(titulo):
+        w = w[:-1] if w.endswith("s") and len(w) > 4 else w
+        if len(w) >= 4 and not w.isdigit() and w not in PALAVRAS_GENERICAS:
+            saida.add(w)
+    return saida
+
+
+def mesmo_tipo(a: dict, b: dict) -> bool:
+    """True se os dois são o mesmo tipo de item (ex.: 'Porta Ovos 4 Andares' e 'Suporte Organizador De Ovos'),
+    mesmo com nomes diferentes. Serve para não repetir tipo dentro do mesmo carrossel."""
+    return _mesmo_produto(a, b) or bool(_tipo(a["titulo"]) & _tipo(b["titulo"]))
+
+
 def agrupar_repetidos(ofertas: list[dict]) -> list[dict]:
     """Anúncios parecidos do mesmo produto: fica o de maior comissão (empate: o mais barato)."""
     escolhidos: list[dict] = []

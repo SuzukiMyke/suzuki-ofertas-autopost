@@ -44,3 +44,12 @@ def test_para_que_serve_usa_so_json_valido_e_nao_quebra(monkeypatch):
     assert usos.para_que_serve(ofs) == {}
     monkeypatch.setattr(usos.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(OSError("sem claude")))
     assert usos.para_que_serve(ofs) == {}
+
+
+def test_mesmo_tipo_pega_nomes_diferentes_do_mesmo_item():
+    from ofertas.ranking import mesmo_tipo
+    def o(t): return {"titulo": t}
+    assert mesmo_tipo(o("Porta Ovos 4 Andares"), o("Suporte Organizador De Ovos"))
+    assert mesmo_tipo(o("Gancho Adesivo para Parede"), o("Gancho Adesivo Parede"))
+    assert mesmo_tipo(o("Suporte De Parede Controle Remoto"), o("Suportes Práticos De Controles"))
+    assert not mesmo_tipo(o("Desentupidor Cano Cozinha Pia"), o("Luvas Eletrostáticas Pelos Pets"))
