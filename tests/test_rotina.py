@@ -120,3 +120,18 @@ def test_titulos_do_teste_e_legenda_com_salvar_e_aviso():
     leg = pc.legenda_carrossel(ofertas, "Qual desses 2 achados você levaria?")
     assert "Preço sujeito a alteração" in leg and "Salve este post" in leg and "Comente QUERO" in leg
     assert "Achadinhos e ofertas de hoje: Shopee, adidas." in leg and "#shopee" not in leg
+
+
+def test_palavra_do_dia_em_rodizio_e_aparece_na_legenda_e_no_slide():
+    from datetime import date
+    import postar_carrossel as pc
+    from artes.carrossel import slide_final
+    assert set(pc.PALAVRAS) >= {"QUERO", "OFERTA"} and all(p.isalpha() and p.isupper() and p.isascii() for p in pc.PALAVRAS)
+    dias = [pc.palavra_do_post(date(2026, 12, d)) for d in range(1, 11)]
+    assert set(dias) == set(pc.PALAVRAS)                                             # em 10 dias passam todas
+    assert all(a != b for a, b in zip(dias, dias[1:]))                                # nunca repete em dias seguidos
+    d = date(2026, 12, 1)
+    assert pc.palavra_do_post(d, "10h") != pc.palavra_do_post(d)                      # 10h e 18h do mesmo dia diferem
+    leg = pc.legenda_carrossel([{"id": "a", "titulo": "Fone", "loja": "Shopee", "fonte": "shopee"}], "Título", "OFERTA")
+    assert "Comente OFERTA" in leg and "Comente QUERO" not in leg
+    assert slide_final("OFERTA").size == (1080, 1350)

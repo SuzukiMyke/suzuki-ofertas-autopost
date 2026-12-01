@@ -86,7 +86,7 @@ def slide_capa_simples(titulo: str, n: int) -> Image.Image:
     return img.convert("RGB")
 
 
-def slide_final() -> Image.Image:
+def slide_final(palavra: str = "QUERO") -> Image.Image:
     """Último slide: só o convite e o 'COMENTE QUERO' (o dono não quer explicar a DM nem listar os canais na imagem)."""
     img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
     _gradiente(img, 0, H, (3, 78, 231), 120)
@@ -97,7 +97,7 @@ def slide_final() -> Image.Image:
         d.text((W / 2, 640 + i * 116), l, font=f, fill="white", anchor="mm")
     d.rectangle([W / 2 - 100, 870, W / 2 + 100, 878], fill=AMARELO)
     fc = fonte("Inter-Black.otf", 80)
-    t = "COMENTE QUERO"
+    t = f"COMENTE {palavra}"
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 940, W / 2 + wt / 2 + 56, 1070], 65, fill=VERMELHO)
     d.text((W / 2, 1005), t, font=fc, fill="white", anchor="mm")
