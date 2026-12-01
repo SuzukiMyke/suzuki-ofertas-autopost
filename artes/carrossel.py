@@ -62,7 +62,7 @@ def slide_capa(o: dict, foto: Image.Image, titulo: str, n: int) -> Image.Image:
 
 def slide_produto(o: dict, foto: Image.Image, i: int, n: int) -> Image.Image:
     """Foto com cenário: a original da loja + preço. Foto de fundo branco (estúdio): cartão da marca."""
-    if tem_cenario(foto):
+    if tem_cenario(foto) and min(foto.size) >= 700:   # foto pequena não é esticada até 1080: vai no cartão, sem borrar
         return arte_original(o, foto, "feed", rotulo=f"{i} / {n}")
     return arte_estudio(o, foto, f"{i} / {n}")
 
