@@ -138,3 +138,82 @@ def test_fila_sobrevive_a_reinicio_e_nao_repete_link(monkeypatch, tmp_path):
     assert [videos.FILA.get_nowait(), videos.FILA.get_nowait()] == ["https://youtu.be/a", "https://youtu.be/b"]
     videos._concluir("https://youtu.be/a")
     assert videos._ler_fila_salva() == ["https://youtu.be/b"]
+
+
+def test_resumo_ia_usa_so_texto_sem_ferramentas_e_nao_quebra(monkeypatch):
+    chamadas = []
+    class R: returncode, stdout = 0, " 1) Trata de X\n2) Ideia Y \n"
+    def falso(cmd, **kw):
+        chamadas.append((cmd, kw)); return R()
+    monkeypatch.setattr(videos.subprocess, "run", falso)
+    assert videos.resumo_ia("relatório de teste") == "1) Trata de X\n2) Ideia Y"
+    cmd, kw = chamadas[0]
+    assert "--tools" in cmd and cmd[cmd.index("--tools") + 1] == "" and "-p" in cmd   # sem ferramentas
+    assert kw["input"] == "relatório de teste"
+    # falha do programa -> None, sem exceção
+    monkeypatch.setattr(videos.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(OSError("sem claude")))
+    assert videos.resumo_ia("x") is None
+    R.returncode = 1
+    monkeypatch.setattr(videos.subprocess, "run", lambda *a, **k: R())
+    assert videos.resumo_ia("x") is None
+
+
+def test_gatilho_so_vale_para_o_texto_nao_para_o_link():
+    assert videos.pede_resumo(["mandei"]) and videos.pede_resumo(["Pronto, terminei!"]) and videos.pede_resumo(["me dá o resumo"])
+    assert not videos.pede_resumo(["https://youtu.be/pronto-mandei"])      # palavra dentro do link não conta
+    assert not videos.pede_resumo(["bom dia"])
+
+
+def _lote_isolado(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOTE_VIDEOS", str(tmp_path / "lote.json"))
+    monkeypatch.setenv("FILA_VIDEOS", str(tmp_path / "fila.json"))
+    import queue
+    monkeypatch.setattr(videos, "FILA", queue.Queue())     # fila nova: outros testes deixam contagem pendente na global
+    videos._PEDIDO["feito"] = False
+    avisos = []
+    monkeypatch.setattr(videos, "_avisar", avisos.append)
+    return avisos
+
+
+def test_resumo_do_lote_espera_a_fila_acabar_e_sai_uma_vez(monkeypatch, tmp_path):
+    avisos = _lote_isolado(monkeypatch, tmp_path)
+    repo = tmp_path / "repo"
+    for n in ("2026-12-01-a", "2026-12-01-b"):
+        (repo / "videos" / n).mkdir(parents=True)
+        (repo / "videos" / n / "relatorio.md").write_text(f"# Vídeo {n}\n\ntexto", encoding="utf-8")
+    monkeypatch.setattr(videos, "_repo", lambda: repo)
+    gravados, disparos = [], []
+    monkeypatch.setattr(videos, "gravar_privado", lambda arq, msg: gravados.append(arq))
+    monkeypatch.setattr(videos, "resumo_ia", lambda txt, prompt=None, **k: disparos.append(txt) or "1. A\n2. B")
+    class T:  # roda a thread na hora, para o teste ser direto
+        def __init__(self, target, args=(), **k): self.t, self.a = target, args
+        def start(self): self.t(*self.a)
+    monkeypatch.setattr(videos.threading, "Thread", T)
+
+    videos._gravar_lote(["2026-12-01-a", "2026-12-01-b"])
+    videos.FILA.put("https://x/1")          # um vídeo ainda na fila
+    videos.enfileirar(["mandei"])           # pediu o resumo: tem que esperar
+    assert disparos == [] and any("Quando terminar" in a for a in avisos)
+    videos.FILA.get(); videos.FILA.task_done()   # fila acabou
+    videos._talvez_resumir()
+    assert len(disparos) == 1 and "VÍDEO 1" in disparos[0] and "VÍDEO 2" in disparos[0]
+    assert any("Resumo de 2 vídeo" in a for a in avisos) and videos._ler_lote() == []
+    videos._talvez_resumir()                # não repete
+    assert len(disparos) == 1 and gravados
+
+
+def test_mandei_sem_video_novo_avisa_e_nao_chama_a_ia(monkeypatch, tmp_path):
+    avisos = _lote_isolado(monkeypatch, tmp_path)
+    monkeypatch.setattr(videos, "resumo_ia", lambda *a, **k: (_ for _ in ()).throw(AssertionError('não devia chamar a IA')))
+    videos.enfileirar(["mandei"])
+    assert any("Não tenho vídeo novo" in a for a in avisos)
+
+
+def test_resumo_do_lote_com_falha_da_ia_ainda_lista_os_videos(monkeypatch, tmp_path):
+    avisos = _lote_isolado(monkeypatch, tmp_path)
+    repo = tmp_path / "repo"; (repo / "videos" / "v1").mkdir(parents=True)
+    (repo / "videos" / "v1" / "relatorio.md").write_text("# Título do vídeo\n", encoding="utf-8")
+    monkeypatch.setattr(videos, "_repo", lambda: repo)
+    monkeypatch.setattr(videos, "resumo_ia", lambda *a, **k: None)
+    videos._resumir_lote(["v1"])
+    assert any("não consegui gerar o resumo" in a and "Título do vídeo" in a for a in avisos)
