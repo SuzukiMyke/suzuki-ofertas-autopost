@@ -53,3 +53,15 @@ def test_artes_novas_do_carrossel():
     branco = Image.new("RGB", (800, 800), "white")
     assert slide_produto(o, branco, 1, 8).size == (1080, 1350)
     assert slide_capa_simples("8 achados para garantir hoje", 8).size == (1080, 1350)
+
+
+def test_foto_pequena_do_canal_passa_mas_nao_e_esticada():
+    from PIL import Image
+    from artes.carrossel import slide_produto
+    from artes.estudio import arte_estudio
+    import postar_carrossel as pc
+    assert pc.LADO_MIN_OUTRAS == 500
+    o = {"titulo": "Caixa de Som Bluetooth", "loja": "Mercado Livre", "preco": 199.0, "desconto_pct": 60}
+    pequena = Image.new("RGB", (677, 900), (200, 60, 60))   # 677 px de largura, como as do Telegram
+    assert slide_produto(o, pequena, 1, 8).size == (1080, 1350)
+    assert arte_estudio(o, Image.new("RGB", (300, 300), "white")).size == (1080, 1350)

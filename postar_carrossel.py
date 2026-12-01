@@ -20,6 +20,7 @@ from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranq
 
 TMP = Path("saida/carrossel")
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
+LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 800 px); abaixo disso fica borrado
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
 TITULOS = ["{n} achadinhos com preço bom hoje", "{n} ofertas que valem o clique", "{n} achados para garantir hoje"]
 
@@ -42,7 +43,7 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
             continue
         achadas = [o for o in achadas if not pl.parecido_recente(o, recentes)]
         try:
-            achadas = filtrar_fotos(achadas, lambda url: min(baixar_foto(url, cache).size))
+            achadas = filtrar_fotos(achadas, lambda url: min(baixar_foto(url, cache).size), minimo=LADO_MIN_OUTRAS)
         except Exception as e:
             print(f"[{nome}] fotos ignoradas: {type(e).__name__}")
             continue
@@ -91,7 +92,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
     titulo = TITULOS[quando.toordinal() % len(TITULOS)].format(n=n)
-    k = next((i for i, f in enumerate(fotos) if tem_cenario(f)), None)   # a capa usa uma foto com cenário
+    k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
     if k is not None and k > 0:
         ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
     if k is None:   # nenhuma foto do dia tem cenário: capa só com o título; os produtos vêm nas lâminas seguintes

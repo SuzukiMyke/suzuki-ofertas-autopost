@@ -50,7 +50,7 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None) -> Image
     # foto inteira, sem cortar, centralizada no cartão
     f = foto.convert("RGB")
     pad = 40
-    s = min((cx1 - cx0 - 2 * pad) / f.width, (cy1 - cy0 - 2 * pad) / f.height)
+    s = min((cx1 - cx0 - 2 * pad) / f.width, (cy1 - cy0 - 2 * pad) / f.height, 1.6)  # no máximo 1,6x: foto pequena fica menor, não borrada
     f = f.resize((round(f.width * s), round(f.height * s)), Image.LANCZOS)
     img.paste(f, ((W - f.width) // 2, cy0 + (cy1 - cy0 - f.height) // 2))
     d = ImageDraw.Draw(img)
