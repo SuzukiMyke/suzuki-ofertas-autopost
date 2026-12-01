@@ -1,7 +1,7 @@
 """Gera o carrossel de ofertas (capa + produtos + último slide chamando para os canais), guarda e pede aprovação.
 
 Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 10h] [--hora 10]
-O 'Comente QUERO' fica só no último slide; a DM do QUERO leva para os canais (Telegram e WhatsApp).
+O 'Comente <PALAVRA>' fica só no último slide (a palavra muda a cada carrossel, em rodízio); a DM leva para os canais (Telegram e WhatsApp).
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
 import json
@@ -19,6 +19,8 @@ from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranq
                              registrar)
 
 TMP = Path("saida/carrossel")
+# Palavra que a pessoa comenta para receber a DM (o dono responde na mão). Sem acento, uma palavra, fácil de digitar.
+PALAVRAS = ["QUERO", "OFERTA", "LINK", "ACHADO", "PROMO"]
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
 LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 800 px); abaixo disso fica borrado
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
@@ -29,14 +31,19 @@ TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje"), ("pergunta", "Qu
            ("afirmacao", "{n} achados para garantir hoje"), ("pergunta", "Qual desses {n} você compraria?")]
 
 
-def legenda_carrossel(ofertas: list[dict], titulo: str) -> str:
+def palavra_do_post(quando, turno: str = "") -> str:
+    """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte."""
+    return PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
+
+
+def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO") -> str:
     hashtags = HASHTAGS + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" for i, o in enumerate(ofertas, 1))
     lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
     busca = f"Achadinhos e ofertas de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     return (f"{titulo} 🔥\n\n{busca}{itens}\n\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
-            "Quer não perder ofertas assim? Comente QUERO 📩\n\n" + " ".join(hashtags))
+            f"Quer não perder ofertas assim? Comente {palavra} 📩\n\n" + " ".join(hashtags))
 
 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
@@ -100,6 +107,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
     estilo_titulo, modelo = TITULOS[quando.toordinal() % len(TITULOS)]
     titulo = modelo.format(n=n)
+    palavra = palavra_do_post(quando, turno)
     k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
     if k is not None and k > 0:
         ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
@@ -110,7 +118,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
         lam = [slide_capa(ofertas[0], fotos[0], titulo, n)]
         lam += [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1) if i > 1]
         desloca = 0
-    lam.append(slide_final())
+    lam.append(slide_final(palavra))
     TMP.mkdir(parents=True, exist_ok=True)
     arquivos, urls = {}, []
     for k, im in enumerate(lam, 1):
@@ -125,7 +133,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
         print(f"PRÉVIA {resumo_img} | {n} produtos | " + "; ".join(o["id"] for o in ofertas))
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
-          "legenda": legenda_carrossel(ofertas, titulo), "estilo_titulo": estilo_titulo, "ofertas": ofertas,
+          "legenda": legenda_carrossel(ofertas, titulo, palavra), "estilo_titulo": estilo_titulo, "palavra": palavra, "ofertas": ofertas,
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
