@@ -1,6 +1,6 @@
 """Gera o carrossel de ofertas (capa + produtos + último slide chamando para os canais), guarda e pede aprovação.
 
-Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 10h] [--hora 10]
+Uso: python3 postar_carrossel.py [--produtos N] [--agora] [--forcar] [--prever] [--turno 10h] [--hora 10] [--tema ate30|combo200]
 O 'Comente <PALAVRA>' fica só no último slide (a palavra muda a cada carrossel, em rodízio); a DM leva para os canais (Telegram e WhatsApp).
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
@@ -14,7 +14,7 @@ from artes.carrossel import resumo, slide_capa, slide_capa_simples, slide_final,
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
-from ofertas import awin, canal, shopee
+from ofertas import awin, canal, shopee, usos
 from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
 
@@ -31,17 +31,41 @@ TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje"), ("pergunta", "Qu
            ("afirmacao", "{n} achados para garantir hoje"), ("pergunta", "Qual desses {n} você compraria?")]
 
 
+# Temas por dia da semana (ideia de um vídeo, 01/12/2026; teste decidido com o dono). Só no carrossel principal (sem --turno).
+# Quarta: tudo até R$ 30. Sexta: combo que cabe em R$ 200. Sem oferta suficiente (mínimo 4), o carrossel sai normal.
+TEMAS = {"ate30": {"max_preco": 30, "titulo": "{n} achados até R$ 30"},
+         "combo200": {"max_preco": 90, "orcamento": 200, "titulo": "{n} achados que cabem em R$ 200"}}
+TEMA_POR_DIA = {2: "ate30", 4: "combo200"}   # weekday(): segunda=0 ... quarta=2, sexta=4
+
+
+def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | None:
+    if forcado:
+        return forcado if forcado in TEMAS else None
+    return None if turno else TEMA_POR_DIA.get(quando.weekday())
+
+
+def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
+    """Da lista já ranqueada, pega os primeiros que cabem no teto somado (até n produtos)."""
+    saida, total = [], 0.0
+    for o in ofertas:
+        if len(saida) < n and total + o["preco"] <= teto:
+            saida.append(o)
+            total += o["preco"]
+    return saida
+
+
 def palavra_do_post(quando, turno: str = "") -> str:
     """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte."""
     return PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
 
 
-def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO") -> str:
+def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", total: float | None = None) -> str:
     hashtags = HASHTAGS + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
-    itens = "\n".join(f"{i}. {nome_exibicao(o)}" for i, o in enumerate(ofertas, 1))
+    itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") for i, o in enumerate(ofertas, 1))
     lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
     busca = f"Achadinhos e ofertas de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
-    return (f"{titulo} 🔥\n\n{busca}{itens}\n\n{AVISO}.\n\n"
+    soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
+    return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
             f"Quer não perder ofertas assim? Comente {palavra} 📩\n\n" + " ".join(hashtags))
 
@@ -65,22 +89,27 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     return saida
 
 
-def escolher(n: int, historico: dict, recentes: list[dict]) -> list[dict]:
+def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = None) -> list[dict]:
     cache = Path("saida/fotos")
+    t = TEMAS.get(tema or "")
+    teto = t["max_preco"] if t else None
     cand = [o for o in filtrar_e_ranquear(shopee.buscar_ofertas(), historico, reprovadas=carregar_reprovadas())
-            if not pl.parecido_recente(o, recentes)]
+            if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
     boas = filtrar_fotos(cand[:40], lambda url: min(baixar_foto(url, cache).size))
     boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
         return not any(_mesmo_produto(o, e) for e in escolhidas)
-    for o in _outras_fontes(historico, recentes, cache):
+    outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
+    for o in outras:
         if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):
             escolhidas.append(o)
     for o in boas:
         if len(escolhidas) < n and cabe(o):
             escolhidas.append(o)
+    if t and t.get("orcamento"):
+        escolhidas = dentro_do_orcamento(escolhidas, t["orcamento"], n)
     return escolhidas
 
 
@@ -89,10 +118,17 @@ def id_do_post(dia: str, turno: str = "") -> str:
     return f"{dia}-carrossel" + (f"-{turno}" if turno else "")
 
 
-def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
+def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tema_forcado=None):
     historico = pl.ler_dados("historico.json", {})
     recentes = pl.ler_dados("titulos_recentes.json", [])
-    ofertas = escolher(n, historico, recentes)
+    quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
+    tema = tema_do_dia(quando_prev, turno, tema_forcado)
+    ofertas = escolher(n, historico, recentes, tema) if tema else []
+    if tema and len(ofertas) < 4:
+        print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
+        tema = None
+    if not tema:
+        ofertas = escolher(n, historico, recentes)
     if len(ofertas) < 4:
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo 4): nenhum carrossel gerado.")
     n = len(ofertas)
@@ -106,7 +142,13 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
     estilo_titulo, modelo = TITULOS[quando.toordinal() % len(TITULOS)]
+    if tema:
+        estilo_titulo, modelo = f"tema-{tema}", TEMAS[tema]["titulo"]
     titulo = modelo.format(n=n)
+    mapa_usos = usos.para_que_serve(ofertas)   # 'para que serve' (só a partir do título da loja; filtrado; falha = sem frase)
+    for o in ofertas:
+        if o["id"] in mapa_usos:
+            o["uso"] = mapa_usos[o["id"]]
     palavra = palavra_do_post(quando, turno)
     k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
     if k is not None and k > 0:
@@ -130,10 +172,12 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
     resumo_img = TMP / f"{id_post}-resumo.jpg"
     resumo(lam).save(resumo_img, quality=88)
     if prever:
-        print(f"PRÉVIA {resumo_img} | {n} produtos | " + "; ".join(o["id"] for o in ofertas))
+        print(f"PRÉVIA {resumo_img} | {n} produtos | tema: {tema or 'nenhum'} | " + "; ".join(o["id"] for o in ofertas))
+        print("LEGENDA:\n" + legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None))
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
-          "legenda": legenda_carrossel(ofertas, titulo, palavra), "estilo_titulo": estilo_titulo, "palavra": palavra, "ofertas": ofertas,
+          "legenda": legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None),
+          "estilo_titulo": estilo_titulo, "tema": tema, "palavra": palavra, "ofertas": ofertas,
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
@@ -148,4 +192,5 @@ if __name__ == "__main__":
     n = int(sys.argv[sys.argv.index("--produtos") + 1]) if "--produtos" in sys.argv else 8
     turno = sys.argv[sys.argv.index("--turno") + 1] if "--turno" in sys.argv else ""
     hora = int(sys.argv[sys.argv.index("--hora") + 1]) if "--hora" in sys.argv else None
-    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno, hora=hora)
+    tema = sys.argv[sys.argv.index("--tema") + 1] if "--tema" in sys.argv else None
+    gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno, hora=hora, tema_forcado=tema)
