@@ -11,7 +11,7 @@ Leia também: `CLAUDE.md` (regras do projeto), `PLANO.md` (plano e decisões), `
 Tudo roda num **servidor Ubuntu do dono, ligado 24h** (`servidor.py`, serviço `suzuki-autopost` do systemd):
 
 ```
-21h07  gera o CARROSSEL do dia (capa + produtos + último slide "Quer não perder ofertas assim? COMENTE QUERO")
+21h07  gera o CARROSSEL do dia (capa + produtos + último slide "Quer ficar por dentro das ofertas? COMENTE QUERO")
        → manda a PRÉVIA ao dono no Telegram (✅ Aprovar / ❌ Cancelar / 📋 Copiar DM dos canais)
 toque  registra na hora e troca os botões por "✅ Aprovado — publica às HH:MM" (ou "❌ Cancelado")
 18h    publica no Instagram pela API da Meta (só o que está APROVADO e na hora) e avisa no Telegram
@@ -20,7 +20,7 @@ toque  registra na hora e troca os botões por "✅ Aprovado — publica às HH:
 
 - **Nada vai ao Instagram sem o toque em Aprovar.** Depois de publicado, nada mexe no post.
 - Preço sempre vem da API da Shopee, com "Preço sujeito a alteração". Legenda sem link, sem `#publi` e sem explicar a DM
-  (decisão do dono): "Quer não perder ofertas assim? Comente QUERO". Quem comentar recebe por DM o link dos canais
+  (decisão do dono): "Quer ficar por dentro das ofertas? Comente QUERO". Quem comentar recebe por DM o link dos canais
   (Telegram e WhatsApp), que o dono copia com o botão da prévia.
 - A foto é a **original da loja** (com o cenário dela) só com a etiqueta de preço. Foto de fundo liso/branco (estúdio) fica de fora
   até existir cenário por IA (a decidir; custo a aprovar).

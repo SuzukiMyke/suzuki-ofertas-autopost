@@ -67,7 +67,7 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
-            f"Quer não perder ofertas assim? Comente {palavra} 📩\n\n" + " ".join(hashtags))
+            f"Quer ficar por dentro das ofertas? Comente {palavra} 📩\n\n" + " ".join(hashtags))
 
 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
