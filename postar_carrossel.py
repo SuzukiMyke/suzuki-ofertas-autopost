@@ -6,6 +6,7 @@ Os produtos, com link de afiliado, vão para o canal do Telegram quando o carros
 """
 import json
 import sys
+import time
 from pathlib import Path
 
 import pipeline as pl
@@ -89,12 +90,35 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     return saida
 
 
+BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "casa e decoração",
+               "beleza", "pet", "ferramentas", "garrafa térmica"]   # variedade para montar os temas baratos
+
+
+def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, min_desconto: float) -> list[dict]:
+    ofertas = shopee.buscar_ofertas()
+    if tema_ativo:   # tema barato: a lista dos mais vendidos quase não tem produto barato, então busca por categoria
+        vistos = {o["id"] for o in ofertas}
+        for kw in BUSCAS_TEMA:
+            extra = []
+            for tentativa in range(3):   # a Shopee falha de vez em quando ('System Error'); tenta de novo
+                try:
+                    extra = shopee.buscar_ofertas(keyword=kw, paginas=1, limite=40)
+                    break
+                except Exception as e:
+                    print(f"[tema] busca '{kw}' falhou ({type(e).__name__}), tentativa {tentativa + 1}")
+                    time.sleep(2)
+            ofertas += [o for o in extra if o["id"] not in vistos and not vistos.add(o["id"])]
+    return [o for o in filtrar_e_ranquear(ofertas, historico, reprovadas=carregar_reprovadas(), min_desconto=min_desconto)
+            if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
+
+
 def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = None) -> list[dict]:
     cache = Path("saida/fotos")
     t = TEMAS.get(tema or "")
     teto = t["max_preco"] if t else None
-    cand = [o for o in filtrar_e_ranquear(shopee.buscar_ofertas(), historico, reprovadas=carregar_reprovadas())
-            if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
+    cand = _candidatas(bool(t), historico, recentes, teto, 10)
+    if t and len(cand) < 8:   # pouca coisa com desconto de 10%: afrouxa o desconto para achar mais itens
+        cand = _candidatas(True, historico, recentes, teto, 0)
     boas = filtrar_fotos(cand[:40], lambda url: min(baixar_foto(url, cache).size))
     boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
