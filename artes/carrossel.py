@@ -101,6 +101,7 @@ def slide_final() -> Image.Image:
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 940, W / 2 + wt / 2 + 56, 1070], 65, fill=VERMELHO)
     d.text((W / 2, 1005), t, font=fc, fill="white", anchor="mm")
+    d.text((W / 2, 1150), "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 40), fill=AMARELO, anchor="mm")
     d.text((W / 2, H - 60), "@suzukiofertas", font=fonte("Inter-Medium.otf", 32), fill=(190, 208, 245), anchor="mm")
     return img.convert("RGB")
 

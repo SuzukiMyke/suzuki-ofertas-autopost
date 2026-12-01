@@ -110,3 +110,13 @@ def test_id_do_carrossel_permite_varios_no_mesmo_dia():
     import postar_carrossel as pc
     assert pc.id_do_post("2026-11-30") == "2026-11-30-carrossel"
     assert pc.id_do_post("2026-11-30", "12h") == "2026-11-30-carrossel-12h"
+
+
+def test_titulos_do_teste_e_legenda_com_salvar_e_aviso():
+    import postar_carrossel as pc
+    assert {e for e, _ in pc.TITULOS} == {"pergunta", "afirmacao"} and all("{n}" in m for _, m in pc.TITULOS)
+    ofertas = [{"id": "a", "titulo": "Fone Bluetooth Sem Fio", "loja": "Shopee", "fonte": "shopee"},
+               {"id": "b", "titulo": "Tênis Corrida Azul", "loja": "adidas BR", "fonte": "awin"}]
+    leg = pc.legenda_carrossel(ofertas, "Qual desses 2 achados você levaria?")
+    assert "Preço sujeito a alteração" in leg and "Salve este post" in leg and "Comente QUERO" in leg
+    assert "Achadinhos e ofertas de hoje: Shopee, adidas." in leg and "#shopee" not in leg

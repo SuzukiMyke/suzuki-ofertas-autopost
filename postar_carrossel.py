@@ -22,13 +22,20 @@ TMP = Path("saida/carrossel")
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
 LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 800 px); abaixo disso fica borrado
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
-TITULOS = ["{n} achadinhos com preço bom hoje", "{n} ofertas que valem o clique", "{n} achados para garantir hoje"]
+# Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
+# O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
+TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje"), ("pergunta", "Qual desses {n} achados você levaria?"),
+           ("afirmacao", "{n} ofertas que valem o clique"), ("pergunta", "Você já viu esses {n} preços hoje?"),
+           ("afirmacao", "{n} achados para garantir hoje"), ("pergunta", "Qual desses {n} você compraria?")]
 
 
 def legenda_carrossel(ofertas: list[dict], titulo: str) -> str:
     hashtags = HASHTAGS + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" for i, o in enumerate(ofertas, 1))
-    return (f"{titulo} 🔥\n\n{itens}\n\n{AVISO}.\n\n"
+    lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
+    busca = f"Achadinhos e ofertas de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
+    return (f"{titulo} 🔥\n\n{busca}{itens}\n\n{AVISO}.\n\n"
+            "Salve este post para comprar depois 🔖\n"
             "Quer não perder ofertas assim? Comente QUERO 📩\n\n" + " ".join(hashtags))
 
 
@@ -91,7 +98,8 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
 
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
-    titulo = TITULOS[quando.toordinal() % len(TITULOS)].format(n=n)
+    estilo_titulo, modelo = TITULOS[quando.toordinal() % len(TITULOS)]
+    titulo = modelo.format(n=n)
     k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
     if k is not None and k > 0:
         ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
@@ -117,7 +125,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None):
         print(f"PRÉVIA {resumo_img} | {n} produtos | " + "; ".join(o["id"] for o in ofertas))
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
-          "legenda": legenda_carrossel(ofertas, titulo), "ofertas": ofertas,
+          "legenda": legenda_carrossel(ofertas, titulo), "estilo_titulo": estilo_titulo, "ofertas": ofertas,
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
