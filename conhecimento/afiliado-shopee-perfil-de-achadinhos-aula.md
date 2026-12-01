@@ -32,3 +32,16 @@ e **não foram verificados**. O vídeo tem mais de 2 anos: afirmações sobre o 
 1. Numerar os produtos do carrossel (já temos "1 / 8" nas artes; falta usar o número na legenda e nos Stories).
 2. Stories dos produtos que mais deram comentário/DM nos últimos 30 dias (depende de ter esses dados; hoje a DM é manual).
 3. Conferir o cookie de 7 dias e a comissão por categoria no painel oficial da Shopee.
+
+## Conferido em 01/12/2026: cookie de 7 dias e comissão (busca nas páginas da Central de Ajuda da Shopee; texto completo não aberto)
+- **CONFIRMADO (2 ou mais fontes, incluindo a Central de Ajuda da Shopee):** a comissão vale para compra concluída em até **7 dias após o clique**;
+  vale o **último link clicado** (outro clique pode tirar a venda de você); só se paga **venda confirmada**; cancelamento e devolução estornam;
+  o cálculo é sobre o valor líquido (sem impostos, cupons e frete) e pode ter teto.
+- **Comissão extra** (paga pelo vendedor) só vale em **venda direta**; sobre venda **indireta** (outro produto que a pessoa compra no prazo) a página
+  cita um valor de 30%. **Não ficou claro** o que esses 30% significam; precisa ler a página oficial (`Entenda o Comissionamento da Shopee`).
+- **CONFLITO:** um texto de terceiros diz que o cookie vai de 1 a 7 dias conforme o aparelho. Sem confirmação oficial.
+- **Comissão por categoria:** não achei tabela oficial. A taxa real de cada produto já vem na API (`commissionRate`), que o ranking usa. Nada a mudar.
+- **O que isso muda para nós:** o vídeo acertou o cookie de 7 dias, mas "qualquer compra" é exagero: vale o último clique e a venda indireta pode pagar
+  menos. Por isso **não vamos trocar a escolha de produto** por causa dele; seguimos pelo desconto e pela comissão do próprio produto.
+- Páginas consultadas (títulos): "Entenda o Comissionamento da Shopee", "Programa de Afiliados Shopee - Termos e Condições", "Como funcionam as atribuições:
+  vendas diretas ou indiretas", "Conheça o Programa de Comissão Extra" (todas em help.shopee.com.br).
