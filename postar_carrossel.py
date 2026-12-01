@@ -6,6 +6,7 @@ Os produtos, com link de afiliado, vão para o canal do Telegram quando o carros
 """
 import json
 import sys
+import time
 from pathlib import Path
 
 import pipeline as pl
@@ -15,7 +16,7 @@ from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
 from ofertas import awin, canal, shopee, usos
-from ofertas.ranking import (_mesmo_produto, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
+from ofertas.ranking import (mesmo_tipo, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
 
 TMP = Path("saida/carrossel")
@@ -67,7 +68,7 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
-            f"Quer não perder ofertas assim? Comente {palavra} 📩\n\n" + " ".join(hashtags))
+            f"Quer ficar por dentro das ofertas? Comente {palavra} 📩\n\n" + " ".join(hashtags))
 
 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
@@ -89,18 +90,41 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     return saida
 
 
+BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "casa e decoração",
+               "beleza", "pet", "ferramentas", "garrafa térmica"]   # variedade para montar os temas baratos
+
+
+def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, min_desconto: float) -> list[dict]:
+    ofertas = shopee.buscar_ofertas()
+    if tema_ativo:   # tema barato: a lista dos mais vendidos quase não tem produto barato, então busca por categoria
+        vistos = {o["id"] for o in ofertas}
+        for kw in BUSCAS_TEMA:
+            extra = []
+            for tentativa in range(3):   # a Shopee falha de vez em quando ('System Error'); tenta de novo
+                try:
+                    extra = shopee.buscar_ofertas(keyword=kw, paginas=1, limite=40)
+                    break
+                except Exception as e:
+                    print(f"[tema] busca '{kw}' falhou ({type(e).__name__}), tentativa {tentativa + 1}")
+                    time.sleep(2)
+            ofertas += [o for o in extra if o["id"] not in vistos and not vistos.add(o["id"])]
+    return [o for o in filtrar_e_ranquear(ofertas, historico, reprovadas=carregar_reprovadas(), min_desconto=min_desconto)
+            if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
+
+
 def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = None) -> list[dict]:
     cache = Path("saida/fotos")
     t = TEMAS.get(tema or "")
     teto = t["max_preco"] if t else None
-    cand = [o for o in filtrar_e_ranquear(shopee.buscar_ofertas(), historico, reprovadas=carregar_reprovadas())
-            if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
+    cand = _candidatas(bool(t), historico, recentes, teto, 10)
+    if t and len(cand) < 8:   # pouca coisa com desconto de 10%: afrouxa o desconto para achar mais itens
+        cand = _candidatas(True, historico, recentes, teto, 0)
     boas = filtrar_fotos(cand[:40], lambda url: min(baixar_foto(url, cache).size))
     boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
-        return not any(_mesmo_produto(o, e) for e in escolhidas)
+        return not any(mesmo_tipo(o, e) for e in escolhidas)
     outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
     for o in outras:
         if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):
