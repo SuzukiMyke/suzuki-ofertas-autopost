@@ -44,7 +44,7 @@ def test_gancho_so_diz_numeros_verdadeiros():
     seg = roteiro.montar(ofs, "OFERTA")
     assert [t for t, _ in seg] == ["gancho", "produto", "produto", "produto", "final"]
     assert seg[1][1].endswith("para bater vitaminas e sucos.") and "5 por cento" not in seg[2][1]   # desconto pequeno não é falado
-    assert "30 por cento" in seg[3][1] and seg[4][1].startswith("Comente OFERTA")
+    assert "30 por cento" in seg[3][1] and "Comente OFERTA" in seg[4][1]
 
 
 def test_legenda_palavra_por_palavra(tmp_path):

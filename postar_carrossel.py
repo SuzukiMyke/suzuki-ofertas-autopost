@@ -28,11 +28,11 @@ LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 8
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
 # Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
 # O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
-TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje", "{n} ofertas com preço bom hoje"),
+TITULOS = [("afirmacao", "Bora de achadinho? {n} preços bons hoje", "Bora de oferta? {n} preços bons hoje"),
            ("pergunta", "Qual desses {n} achados você levaria?", "Qual dessas {n} ofertas você levaria?"),
            ("afirmacao", "{n} ofertas que valem o clique", "{n} ofertas que valem o clique"),
            ("pergunta", "Você já viu esses {n} preços hoje?", "Você já viu esses {n} preços hoje?"),
-           ("afirmacao", "{n} achados para garantir hoje", "{n} ofertas para garantir hoje"),
+           ("afirmacao", "Bora de achadinho? {n} preços bons hoje 🔥", "Bora de oferta? {n} preços bons hoje 🔥"),
            ("pergunta", "Qual desses {n} você compraria?", "Qual dessas {n} ofertas você compraria?")]
 # "Achado" é coisa BARATA (até R$ 100 por produto); acima disso o texto diz "oferta" (decisão do dono, 02/12/2026; skill contexto-redes).
 # Cada modelo tem a forma "achado" (barato) e a forma "oferta" (mais caro), com a concordância certa.
