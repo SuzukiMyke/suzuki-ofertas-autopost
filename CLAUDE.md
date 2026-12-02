@@ -39,6 +39,8 @@ Usar como apoio de conteúdo. Nossas regras acima valem mais que as da skill; on
 `conhecimento/instagram-agent/`. `ig-viral` só lê o que o dono cola ou o que é público: conteúdo de terceiros serve de inspiração de
 estrutura e gancho, nunca para copiar ou reeditar.
 
+**Skill-mestra `contexto-redes`** (`.claude/skills/contexto-redes/`, 02/12/2026, urgente pelo dono): ler ANTES de escrever, revisar ou pedir a outra IA qualquer texto de rede social (legenda, gancho, título, fala de voz, Story, DM, prompt de texto ou imagem). Traz o vocabulário ("achado" = coisa barata; acima de R$ 100 é "oferta"), a voz, as faixas de preço, o bloco de contexto para colar em prompts e o registro de erros que o dono reprovou (acrescentar um a cada reprovação). O arquivo `conhecimento/instagram-agent/voice.md`, que as skills `ig-*` leem, é o resumo dela.
+
 **Skill do projeto `reel-listao`** (`.claude/skills/reel-listao/`, 02/12/2026): usar SEMPRE ao escolher produtos, escrever gancho, fala ou legenda de Reel de achados/mini-listão. Regra do dono: o tema nasce do que conseguimos, com todos os produtos no mesmo patamar de preço (o mais caro até 5x o mais barato); nunca produtos baratos + um caro para "fechar o valor". `reels/roteiro.py` sobe os patamares (até R$ 30, 50, 100... 10.000) e recusa o gancho de conjunto desparelhado. **"Achados" é só coisa barata (até R$ 100 cada); acima disso o texto diz "ofertas".** Quando o dono reprovar um Reel, acrescentar o caso e a regra nova na skill.
 
 ## Pull requests e merge (decidido pelo dono em 30/11/2026, ampliado no mesmo dia)
