@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pipeline as pl
 import telegram_bot as tg
-from artes.carrossel import resumo, slide_capa, slide_capa_simples, slide_final, slide_produto
+from artes.carrossel import resumo, slide_capa_simples, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
@@ -206,16 +206,9 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
         if o["id"] in mapa_usos:
             o["uso"] = mapa_usos[o["id"]]
     palavra = palavra_do_post(quando, turno, barato)
-    k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
-    if k is not None and k > 0:
-        ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
-    if k is None:   # nenhuma foto do dia tem cenário: capa só com o título; os produtos vêm nas lâminas seguintes
-        lam = [slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
-        desloca = 1
-    else:
-        lam = [slide_capa(ofertas[0], fotos[0], titulo, n)]
-        lam += [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1) if i > 1]
-        desloca = 0
+    # Capa chamativa SEM produto nem preço (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta; os produtos vêm nas lâminas seguintes.
+    lam = [slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
+    desloca = 1
     lam.append(slide_final(palavra))
     TMP.mkdir(parents=True, exist_ok=True)
     arquivos, urls = {}, []

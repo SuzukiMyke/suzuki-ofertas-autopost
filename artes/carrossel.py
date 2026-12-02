@@ -67,22 +67,46 @@ def slide_produto(o: dict, foto: Image.Image, i: int, n: int) -> Image.Image:
     return arte_estudio(o, foto, f"{i} / {n}")
 
 
+def _estrela(d, cx, cy, r_ext, r_int, pontas, cor):
+    import math
+    pts = []
+    for i in range(pontas * 2):
+        ang = math.pi * i / pontas - math.pi / 2
+        r = r_ext if i % 2 == 0 else r_int
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    d.polygon(pts, fill=cor)
+
+
 def slide_capa_simples(titulo: str, n: int) -> Image.Image:
-    """Capa sem foto de produto (quando nenhuma foto do dia tem cenário): título grande, logo e convite para arrastar."""
+    """CAPA CHAMATIVA (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta. Sem foto de produto nem preço: selo amarelo
+    com o número de achados, título grande e convite vermelho para arrastar."""
     img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
-    _gradiente(img, 0, H, (3, 78, 231), 120)
+    _gradiente(img, 0, H, (3, 78, 231), 150)
+    faixas = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # faixas diagonais discretas ao fundo (movimento sem atrapalhar o texto)
+    df = ImageDraw.Draw(faixas)
+    for k in range(-2, 6):
+        x = k * 300
+        df.polygon([(x, H), (x + 70, H), (x + 520, 0), (x + 450, 0)], fill=(254, 198, 24, 34))
+    img.alpha_composite(faixas)
     d = ImageDraw.Draw(img)
-    _logo(img, (W - 220) // 2, 170, 220)
-    f = fonte("Inter-Black.otf", 96)
-    linhas = _quebrar(d, titulo, f, W - 2 * M)[:4]
+    _logo(img, M, 70, 130)
+    d.text((M + 160, 135), "@suzukiofertas", font=fonte("Inter-Black.otf", 40), fill=(190, 208, 245), anchor="lm")
+    cx, cy = W - 250, 330   # selo com o número
+    _estrela(d, cx, cy, 190, 150, 14, AMARELO)
+    d.text((cx, cy - 30), str(n), font=fonte("Inter-Black.otf", 180), fill=AZUL, anchor="mm")
+    d.text((cx, cy + 82), "ACHADOS" if "achad" in titulo.lower() else "OFERTAS", font=fonte("Inter-Black.otf", 34), fill=VERMELHO, anchor="mm")
+    f = fonte("Inter-Black.otf", 112)
+    linhas = _quebrar(d, titulo, f, W - 2 * M)[:3]
+    y0 = 680
     for i, l in enumerate(linhas):
-        d.text((W / 2, 560 + i * 112), l, font=f, fill="white", anchor="mm")
-    fa = fonte("Inter-Black.otf", 44)
+        d.text((M, y0 + i * 130), l, font=f, fill="white", anchor="lm", stroke_width=3, stroke_fill=(1, 30, 80))
+    d.rectangle([M, y0 + len(linhas) * 130 - 20, M + 220, y0 + len(linhas) * 130 - 10], fill=AMARELO)
+    fa = fonte("Inter-Black.otf", 46)
     t = "ARRASTE PARA O LADO  >"
     wt = d.textlength(t, font=fa)
-    yb = 560 + len(linhas) * 112 + 60
-    d.rounded_rectangle([W / 2 - wt / 2 - 40, yb, W / 2 + wt / 2 + 40, yb + 96], 48, fill=VERMELHO)
-    d.text((W / 2, yb + 48), t, font=fa, fill="white", anchor="mm")
+    yb = H - 210
+    d.rounded_rectangle([M, yb, M + wt + 80, yb + 104], 52, fill=VERMELHO)
+    d.text((M + 40 + wt / 2, yb + 52), t, font=fa, fill="white", anchor="mm")
     return img.convert("RGB")
 
 
