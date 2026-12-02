@@ -35,7 +35,7 @@ def _quebrar(d, texto, f, largura, max_linhas=2):
     return linhas
 
 
-def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: int = 1350) -> Image.Image:
+def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: int = 1350, compacto: bool = False) -> Image.Image:
     """altura 1350 = feed 4:5; 1920 = Reels/Stories 9:16 (texto fora das faixas que a tela do Instagram cobre: ~250 px em cima e ~340 embaixo)."""
     H = altura
     vertical = H > 1350
@@ -44,7 +44,7 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: 
     desvio, cor_fundo = _desvio_borda(foto.convert("RGB"))
     cor_cartao = cor_fundo if desvio < 12 else (255, 255, 255)
     # cartão com sombra
-    cx0, cy0, cx1, cy1 = (M, 340, W - M, 1200) if vertical else (M, 150, W - M, 930)
+    cx0, cy0, cx1, cy1 = (M, 340, W - M, 1010 if compacto else 1200) if vertical else (M, 150, W - M, 930)   # compacto: deixa a faixa de baixo para a legenda do Reel
     sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sombra).rounded_rectangle([cx0, cy0 + 14, cx1, cy1 + 14], 52, fill=(0, 0, 0, 110))
     img = Image.alpha_composite(img, sombra.filter(ImageFilter.GaussianBlur(18)))
@@ -74,12 +74,12 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: 
     # nome do produto
     fn = fonte("Inter-Black.otf", 54)
     for i, l in enumerate(_quebrar(d, nome_exibicao(o), fn, W - 2 * M)):
-        d.text((M, (1240 if vertical else 978) + i * 64), l, font=fn, fill="white")
+        d.text((M, ((1050 if compacto else 1240) if vertical else 978) + i * 64), l, font=fn, fill="white")
     # preço e desconto
     fp = fonte("Inter-Black.otf", 96)
     preco = reais(o["preco"])
     wp = d.textlength(preco, font=fp)
-    y0, hh = (1410, 140) if vertical else (1140, 140)
+    y0, hh = ((1160 if compacto else 1410), 140) if vertical else (1140, 140)
     d.rounded_rectangle([M, y0, M + wp + 70, y0 + hh], 36, fill=AMARELO)
     d.text((M + 35, y0 + hh / 2 + 2), preco, font=fp, fill=AZUL, anchor="lm")
     if o.get("desconto_pct", 0) >= 5:
