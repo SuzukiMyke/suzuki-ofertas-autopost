@@ -38,3 +38,10 @@ legenda, carrossel, story, DM, comentários, auditoria, plano semanal e pesquisa
 Usar como apoio de conteúdo. Nossas regras acima valem mais que as da skill; onde a skill cita `~/.claude/instagram/`, usar
 `conhecimento/instagram-agent/`. `ig-viral` só lê o que o dono cola ou o que é público: conteúdo de terceiros serve de inspiração de
 estrutura e gancho, nunca para copiar ou reeditar.
+
+## Onde cada tarefa roda e quem decide (decidido pelo dono em 02/12/2026)
+- **Servidor 24h do dono = produção** (`servidor.py`): gera às 21h07, pede aprovação no Telegram e publica pela API da Meta. Mudança de código só vale lá depois de ir para a `main` e de o servidor atualizar (ver `README.md`, "Como operar").
+- **Sessão na nuvem = padrão** para tudo que é repositório: código, testes, artes em HTML/CSS (Chromium e Playwright já vêm instalados), pesquisa, documentação.
+- **Sessão local = só quando a tarefa precisa do computador do dono**: navegador com login dele, app do Gemini, programa que exige Claude instalado no PC. A sessão de planejamento abre a sessão certa (o dono apenas toca em "Iniciar" no cartão, quando a plataforma pedir). Não mover para o local o que roda bem na nuvem ou no servidor.
+- **O dono decide só duas coisas:** (1) aprovar ou não o conteúdo, pelo Telegram; (2) gastos novos e acessos/senhas (sempre pelo formulário seguro ou variável de ambiente, nunca no chat). **Todo o resto é decisão do Claude** (estrutura, ferramentas, formato, ordem do trabalho): decidir, registrar aqui e seguir, sem perguntar.
+- Não criar conta nova nem serviço novo se o GitHub e o servidor atuais resolvem (ex.: nada de Google Drive: imagens e estado já ficam na branch `claude/autopost-dados`).
