@@ -13,18 +13,22 @@ description: >-
 Regras do projeto valem sempre (`CLAUDE.md`): produto e preço **reais, da API**; nunca inventar característica; sem `#publi` e sem link na legenda;
 um pedido só ("Comente PALAVRA"); nada de gasto sem avisar; **nada é publicado sem o toque em Aprovar no Telegram**.
 
-## 1. Escolher os produtos (o erro que mais custa)
-- **Mesma faixa de preço.** Cada produto custa **até R$ 100** e o mais caro **não passa de 5x o mais barato** (`reels/roteiro.py`: `problemas_listao`, `escolher_listao`).
-- **Mesmo tema** sempre que der (cozinha, organização, carro...). Dois produtos do mesmo tipo não entram juntos.
-- Se não houver 3 que combinem: **não gere o Reel**. Nunca complete o trio com um produto caro ou de outro mundo.
-- Caso real (02/12/2026): 2 produtos baratos + 1 celular de R$ 4.000 geraram "3 achados por menos de R$ 4.200". Verdade na letra, mentira no sentido. O dono reprovou.
+## 1. Escolher os produtos: o tema nasce do que conseguimos, sempre no MESMO PATAMAR de preço
+- Regra do dono (02/12/2026): **nunca** 3 ou 4 produtos baratos + 1 caro "para fechar o valor". Se não há produtos baratos suficientes, **cria-se um tema mais alto com o que existe**, e todos ficam no mesmo patamar.
+- Patamares: até R$ 30, 50, 100, 200, 300, 500, 1.000, 2.000, 3.000, 5.000, 10.000. `reels/roteiro.py` → `escolher_listao` sobe do mais barato para o mais caro e usa o primeiro patamar que tem N produtos entre teto/5 e teto.
+- `problemas_listao` recusa qualquer conjunto em que o mais caro passe de 5x o mais barato.
+- **Mesmo tema** (cozinha, organização, carro...) sempre que der; dois produtos do mesmo tipo não entram juntos.
+- Se nenhum patamar tem N produtos: **não gere o Reel**.
+- Caso real: 2 produtos baratos + 1 celular de R$ 4.000 geraram "3 achados por menos de R$ 4.200". Verdade na letra, enganoso no sentido. O dono reprovou.
 
 ## 2. Gancho honesto (os 5 primeiros segundos)
-Teste: *a pessoa toca em qualquer um dos produtos: o preço bate com o que eu disse?* Se não, reescreva.
-- Aprovados: "{n} achados por menos de R$ X" (X = próximo múltiplo de 10 acima do mais caro, só se a faixa passou na checagem); "{n} achados de cozinha até R$ X".
-- Pode ter curiosidade, desde que **verdadeira**: "o que dá pra levar com R$ 100". O molde "eu testei / eu fiz" só se testamos de verdade.
-- **Proibido:** teto muito acima da maioria dos produtos; "baratinho" para o que não é; superlativos ("melhor", "incrível", "perfeito"); número inventado ("9 em cada 10");
-  urgência falsa ("só hoje", "acaba agora") sem dado; promessa de resultado ou de saúde; "grátis".
+Teste: *a pessoa toca em qualquer um dos produtos: o que eu disse bate?* Se não, reescreva.
+- **Produtos baratos** (até R$ 100 cada): "{n} achados por menos de R$ X" (X = próximo número redondo acima do mais caro).
+- **Produtos mais caros** do mesmo patamar: "{n} achados que cabem em R$ Y" (Y = próximo número redondo acima da SOMA; ex.: soma R$ 3.000 -> "cabem em R$ 3.100").
+- Pode ter curiosidade, desde que **verdadeira**. O molde "eu testei / eu fiz" só se testamos de verdade.
+- **Proibido:** teto de outro patamar; "baratinho" para o que não é; superlativos ("melhor", "incrível", "perfeito"); número inventado ("9 em cada 10");
+  urgência falsa ("só hoje") sem dado; promessa de resultado ou de saúde; "grátis".
+- Com preço acima de R$ 1.000 na fala, **ouvir a voz** antes de mostrar ao dono (ex.: "3.100" pode sair estranho).
 
 ## 3. Fala por produto
 - Nome curto (`nomes.json` / `nome_exibicao`) + "para que serve" em **até 7 palavras**, só com o que o título da loja diz (`ofertas/usos.py`). Sem número, sem elogio.
@@ -37,7 +41,7 @@ Teste: *a pessoa toca em qualquer um dos produtos: o preço bate com o que eu di
 - Passe o texto por `ig-human` (sem travessão, sem jargão de IA) e por `ig-caption` se precisar mexer na legenda.
 
 ## 5. Checklist antes de mostrar ao dono (marque cada item)
-1. `problemas_listao` devolveu lista vazia?
+1. `problemas_listao` devolveu lista vazia (mesmo patamar)?
 2. O gancho passa no teste do item 2?
 3. Todas as frases "para que serve" saem só do título, sem número nem elogio?
 4. Os preços na tela são os da API de agora?
