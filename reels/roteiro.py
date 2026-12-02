@@ -57,7 +57,7 @@ def substantivo(precos: list[float]) -> str:
     return "achados" if max(precos) <= TETO_ATE else "ofertas"
 
 
-def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
+def gancho(ofertas: list[dict], tipo: str | None = None, humor: bool = False) -> str:
     """tipo 'ate' = "N achados por menos de R$ X" (X acima do mais caro; para produtos baratos);
     tipo 'soma' = "N ofertas que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto.
     A palavra segue o preço: 'achados' (barato) ou 'ofertas' (mais caro)."""
@@ -68,26 +68,32 @@ def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
     tipo = tipo or ("ate" if max(precos) <= TETO_ATE else "soma")
     coisa = substantivo(precos)
     if tipo == "soma":
-        return f"{len(ofertas)} {coisa} que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
-    return f"{len(ofertas)} {coisa} por menos de R$ {_num(teto_redondo(precos))}"
+        base = f"{len(ofertas)} {coisa} que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
+        return f"Bora de oferta? {base}!" if humor else base
+    base = f"{len(ofertas)} {coisa} por menos de R$ {_num(teto_redondo(precos))}"
+    return f"Sua carteira pediu: {base}!" if humor else base   # humor leve (voz da marca, escolha B do dono, 02/12/2026); o número continua exato
 
 
-def fala_produto(o: dict) -> str:
+INTERJEICOES = ["Top", "Olha só", "Esse aqui"]   # gíria leve da marca, em rodízio pelos produtos (sem afirmar nada além do título da loja)
+
+
+def fala_produto(o: dict, i: int = 0) -> str:
     nome = nome_exibicao(o)
+    ini = INTERJEICOES[i % len(INTERJEICOES)]
     if o.get("uso"):
-        return f"{nome}, {o['uso']}."
+        return f"{ini}: {nome}, {o['uso']}."
     if o.get("desconto_pct", 0) >= 10:
-        return f"{nome}, com {round(o['desconto_pct'])} por cento de desconto."
-    return f"{nome}."
+        return f"{ini}: {nome}, com {round(o['desconto_pct'])} por cento de desconto."
+    return f"{ini}: {nome}."
 
 
 def fechamento(palavra: str) -> str:
-    return f"Comente {palavra} que eu te mando os links."
+    return f"Quer o link? Comente {palavra} que eu te mando!"
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
     """[(tipo, texto)]: 'gancho', 'produto' (um por oferta) e 'final'."""
-    return [("gancho", gancho(ofertas))] + [("produto", fala_produto(o)) for o in ofertas] + [("final", fechamento(palavra))]
+    return [("gancho", gancho(ofertas, humor=True))] + [("produto", fala_produto(o, i)) for i, o in enumerate(ofertas)] + [("final", fechamento(palavra))]
 
 
 # ---------- texto para a VOZ: valores por extenso (a legenda continua mostrando "R$ 3.100") ----------
