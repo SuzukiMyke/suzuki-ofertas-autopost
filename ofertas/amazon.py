@@ -1,0 +1,108 @@
+"""Ofertas da Amazon Brasil pela Creators API (sucessora da PA-API 5.0).
+
+Formato conferido na documentação oficial em 02/12/2026 (affiliate-program.amazon.com/creatorsapi/docs):
+- Token OAuth 2.0 (client_credentials) em api.amazon.com/auth/o2/token para a Versão 3.1 (América do Norte, inclui BR), escopo
+  "creatorsapi::default", validade 1 h. Para outra versão (3.2 Europa, 3.3 Ásia) o endereço muda: ver TOKEN_POR_VERSAO.
+- Busca: POST https://creatorsapi.amazon/catalog/v1/searchItems, cabeçalhos Authorization: Bearer, x-marketplace: www.amazon.com.br.
+- Até 10 itens por chamada; limite inicial de 1 requisição por segundo e 8640 por dia.
+Segredos só por variável de ambiente (nunca no código/git/log): AMAZON_CREATORS_CREDENTIAL_ID, AMAZON_CREATORS_CREDENTIAL_SECRET,
+AMAZON_CREATORS_VERSION (padrão 3.1) e AMAZON_PARTNER_TAG. Sem elas o módulo fica DESLIGADO e devolve lista vazia.
+Regras do programa de Associados: usar o link que a API devolve sem alterar parâmetros (detailPageURL); preço sempre da API
+no momento, com o aviso "Preço sujeito a alteração"; o link vai só na DM/canal, nunca na legenda.
+"""
+import os
+import time
+
+import requests
+
+MARKETPLACE = "www.amazon.com.br"
+API = "https://creatorsapi.amazon/catalog/v1/searchItems"
+TOKEN_POR_VERSAO = {"3.1": "https://api.amazon.com/auth/o2/token",
+                    "3.2": "https://api.amazon.co.uk/auth/o2/token",
+                    "3.3": "https://api.amazon.co.jp/auth/o2/token"}
+RECURSOS = ["itemInfo.title", "images.primary.large", "offersV2.listings.price",
+            "offersV2.listings.condition", "offersV2.listings.availability"]
+BUSCAS_PADRAO = ["organizador", "cozinha", "acessórios celular", "garrafa térmica", "fone de ouvido", "ferramentas"]
+INTERVALO = 1.1   # limite de 1 requisição por segundo
+_token: dict = {"valor": None, "expira": 0.0}
+
+
+def configurada() -> bool:
+    return all(os.environ.get(v) for v in ("AMAZON_CREATORS_CREDENTIAL_ID", "AMAZON_CREATORS_CREDENTIAL_SECRET", "AMAZON_PARTNER_TAG"))
+
+
+def _pegar_token() -> str:
+    if _token["valor"] and time.time() < _token["expira"] - 60:
+        return _token["valor"]
+    url = TOKEN_POR_VERSAO.get(os.environ.get("AMAZON_CREATORS_VERSION", "3.1"), TOKEN_POR_VERSAO["3.1"])
+    try:
+        r = requests.post(url, timeout=30, json={
+            "grant_type": "client_credentials", "scope": "creatorsapi::default",
+            "client_id": os.environ["AMAZON_CREATORS_CREDENTIAL_ID"],
+            "client_secret": os.environ["AMAZON_CREATORS_CREDENTIAL_SECRET"]})
+        r.raise_for_status()
+        corpo = r.json()
+    except (requests.RequestException, ValueError) as e:   # a mensagem da biblioteca pode trazer detalhes: só o tipo
+        raise RuntimeError(f"Amazon: falha ao obter token ({type(e).__name__})") from None
+    _token["valor"], _token["expira"] = corpo["access_token"], time.time() + int(corpo.get("expires_in", 3600))
+    return _token["valor"]
+
+
+def _buscar(keywords: str, quantidade: int = 10, pagina: int = 1, min_desconto: int | None = None) -> list[dict]:
+    corpo = {"keywords": keywords, "itemCount": quantidade, "itemPage": pagina, "marketplace": MARKETPLACE,
+             "partnerTag": os.environ["AMAZON_PARTNER_TAG"], "resources": RECURSOS, "condition": "New"}
+    if min_desconto:
+        corpo["minSavingPercent"] = min_desconto
+    try:
+        r = requests.post(API, timeout=30, json=corpo, headers={
+            "Authorization": f"Bearer {_pegar_token()}", "Content-Type": "application/json", "x-marketplace": MARKETPLACE})
+        r.raise_for_status()
+        return r.json().get("searchResult", {}).get("items") or []
+    except (requests.RequestException, ValueError) as e:
+        raise RuntimeError(f"Amazon: falha na busca ({type(e).__name__})") from None
+
+
+def normalizar(item: dict) -> dict | None:
+    """Formato comum às fontes. Sem foto, preço, link ou estoque: None (nunca inventar)."""
+    listagens = (item.get("offersV2") or {}).get("listings") or []
+    novas = [l for l in listagens if (l.get("condition") or {}).get("value", "New") == "New"
+             and (l.get("availability") or {}).get("type", "IN_STOCK") in ("IN_STOCK", "IN_STOCK_SCARCE")]
+    if not novas:
+        return None
+    lst = next((l for l in novas if l.get("isBuyBoxWinner")), novas[0])
+    preco_info = lst.get("price") or {}
+    preco = float((preco_info.get("money") or {}).get("amount") or 0)
+    titulo = ((item.get("itemInfo") or {}).get("title") or {}).get("displayValue")
+    foto = (((item.get("images") or {}).get("primary") or {}).get("large") or {}).get("url")
+    if not (preco > 0 and titulo and foto and item.get("asin") and item.get("detailPageURL")):
+        return None
+    base = float(((preco_info.get("savingBasis") or {}).get("money") or {}).get("amount") or 0)
+    pct = float((preco_info.get("savings") or {}).get("percentage") or 0)
+    if not pct and base > preco:
+        pct = round((1 - preco / base) * 100, 1)
+    return {
+        "fonte": "amazon", "id": f"amazon:{item['asin']}", "titulo": titulo, "foto": foto, "loja": "Amazon",
+        "preco": preco, "preco_original": base if base > preco else None, "desconto_pct": pct,
+        "link_produto": item["detailPageURL"], "link_afiliado": item["detailPageURL"],   # o link da API já leva a tag: não editar
+    }
+
+
+def buscar_ofertas(buscas: list[str] | None = None, min_desconto: int = 15, dormir=time.sleep) -> list[dict]:
+    """Desligada (sem chaves) devolve []. Falha de uma busca é ignorada; sem repetir produto."""
+    if not configurada():
+        return []
+    saida, vistos = [], set()
+    for i, kw in enumerate(buscas or BUSCAS_PADRAO):
+        if i:
+            dormir(INTERVALO)
+        try:
+            itens = _buscar(kw, min_desconto=min_desconto)
+        except RuntimeError as e:
+            print(f"[amazon] busca '{kw}' ignorada: {e}")
+            continue
+        for it in itens:
+            o = normalizar(it)
+            if o and o["id"] not in vistos:
+                vistos.add(o["id"])
+                saida.append(o)
+    return saida
