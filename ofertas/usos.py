@@ -11,8 +11,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-PROIBIDAS = ("melhor", "garant", "milagr", "perfeit", "incr", "super", "100%", "sem igual", "profission", "premium", "original")
+import contexto
+
+PROIBIDAS = ("melhor", "garant", "milagr", "perfeit", "incr", "super", "100%", "sem igual", "profission", "premium", "original",
+             # vocabulário da marca (skill contexto-redes): frase de uso não fala de preço nem promete oferta
+             "achad", "barat", "oferta", "descont", "promo", "grátis", "gratis", "só hoje", "acaba", "link", "econom")
 PROMPT = (
+    contexto.bloco() + "\n\n"
     "Abaixo há uma lista numerada de TÍTULOS de produtos de loja online. Para cada um, escreva em até 7 palavras, em português do Brasil, "
     "PARA QUE SERVE ou qual problema do dia a dia resolve (ex.: 'para bater vitaminas e sucos'). Use SOMENTE o que o título diz ou o que o tipo do produto "
     "obviamente faz. NÃO invente características, medidas, materiais, desempenho, benefícios de saúde nem comparações. Sem números. Sem elogios "

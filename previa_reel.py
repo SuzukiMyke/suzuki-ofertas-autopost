@@ -17,7 +17,8 @@ def main() -> None:
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
     hoje = date.today()
-    titulo = f"Qual desses {len(ofertas)} achados você levaria?"
+    titulo = (f"Qual desses {len(ofertas)} achados você levaria?" if max(o["preco"] for o in ofertas) <= 100
+              else f"Qual dessas {len(ofertas)} ofertas você levaria?")   # "achado" só para coisa barata (até R$ 100)
     saida = montar_reel(ofertas, fotos, titulo, pc.palavra_do_post(hoje), Path("saida/previa_reel.mp4"))
     legenda = (f"🎬 PRÉVIA de REEL (sem voz e sem música, nada será publicado) — {duracao(saida):.0f} s\n" +
                "\n".join(f"{i}. {o['loja']}: {o['titulo'][:45]} — R$ {o['preco']:.2f}" for i, o in enumerate(ofertas, 1)))

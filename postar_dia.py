@@ -55,7 +55,7 @@ def gerar(agora=False, gancho=None, indice=0, prever=False, forcar=False):
         "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
         "oferta": o,
         "preco_arte": o["preco"],
-        "legenda": legenda_oferta(o, GANCHOS[quando.toordinal() % len(GANCHOS)], pl.HASHTAGS),
+        "legenda": legenda_oferta(o, GANCHOS[quando.toordinal() % len(GANCHOS)], [h for h in pl.HASHTAGS if o["preco"] <= 100 or h != "#achadinhos"]),
         "imagem": rel,
         "url_imagem": pl.url_publica(rel),
         "gancho": gancho,

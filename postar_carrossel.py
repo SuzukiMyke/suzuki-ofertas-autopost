@@ -16,6 +16,7 @@ from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
 from ofertas import awin, canal, shopee, usos
+from reels.roteiro import TETO_ATE
 from ofertas.ranking import (mesmo_tipo, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
 
@@ -27,9 +28,14 @@ LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 8
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
 # Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
 # O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
-TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje"), ("pergunta", "Qual desses {n} achados você levaria?"),
-           ("afirmacao", "{n} ofertas que valem o clique"), ("pergunta", "Você já viu esses {n} preços hoje?"),
-           ("afirmacao", "{n} achados para garantir hoje"), ("pergunta", "Qual desses {n} você compraria?")]
+TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje", "{n} ofertas com preço bom hoje"),
+           ("pergunta", "Qual desses {n} achados você levaria?", "Qual dessas {n} ofertas você levaria?"),
+           ("afirmacao", "{n} ofertas que valem o clique", "{n} ofertas que valem o clique"),
+           ("pergunta", "Você já viu esses {n} preços hoje?", "Você já viu esses {n} preços hoje?"),
+           ("afirmacao", "{n} achados para garantir hoje", "{n} ofertas para garantir hoje"),
+           ("pergunta", "Qual desses {n} você compraria?", "Qual dessas {n} ofertas você compraria?")]
+# "Achado" é coisa BARATA (até R$ 100 por produto); acima disso o texto diz "oferta" (decisão do dono, 02/12/2026; skill contexto-redes).
+# Cada modelo tem a forma "achado" (barato) e a forma "oferta" (mais caro), com a concordância certa.
 
 
 # Temas por dia da semana (ideia de um vídeo, 01/12/2026; teste decidido com o dono). Só no carrossel principal (sem --turno).
@@ -55,16 +61,18 @@ def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
     return saida
 
 
-def palavra_do_post(quando, turno: str = "") -> str:
+def palavra_do_post(quando, turno: str = "", barato: bool = True) -> str:
     """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte."""
-    return PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
+    p = PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
+    return p if barato or p != "ACHADO" else "QUERO"   # "ACHADO" só em conjunto barato
 
 
 def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", total: float | None = None) -> str:
-    hashtags = HASHTAGS + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
+    barato = all(o["preco"] <= TETO_ATE for o in ofertas if "preco" in o)
+    hashtags = [h for h in HASHTAGS if barato or h != "#achadinhos"] + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") for i, o in enumerate(ofertas, 1))
     lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
-    busca = f"Achadinhos e ofertas de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
+    busca = f"{'Achadinhos e ofertas' if barato else 'Ofertas'} de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
@@ -165,7 +173,9 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
 
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
-    estilo_titulo, modelo = TITULOS[quando.toordinal() % len(TITULOS)]
+    barato = max(o["preco"] for o in ofertas) <= TETO_ATE
+    estilo_titulo, m_achado, m_oferta = TITULOS[quando.toordinal() % len(TITULOS)]
+    modelo = m_achado if barato else m_oferta
     if tema:
         estilo_titulo, modelo = f"tema-{tema}", TEMAS[tema]["titulo"]
     titulo = modelo.format(n=n)
@@ -173,7 +183,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     for o in ofertas:
         if o["id"] in mapa_usos:
             o["uso"] = mapa_usos[o["id"]]
-    palavra = palavra_do_post(quando, turno)
+    palavra = palavra_do_post(quando, turno, barato)
     k = next((i for i, f in enumerate(fotos) if tem_cenario(f) and min(f.size) >= 700), None)   # a capa usa foto com cenário e boa resolução
     if k is not None and k > 0:
         ofertas.insert(0, ofertas.pop(k)); fotos.insert(0, fotos.pop(k))
