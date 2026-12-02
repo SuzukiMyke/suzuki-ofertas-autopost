@@ -36,6 +36,7 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 ## 2026-12-02 · local (Windows): divisão local x nuvem
 - Feito: regra "Sessão local e nuvem trabalham juntas" no `CLAUDE.md` e `FILA_LOCAL.md` criado. Pedi às sessões 00 e 01 as entradas do diário (as duas já escreveram, PRs #37 e #38).
 - Decidido (pelo dono): ele trabalha na sessão local (skills, app do Gemini, conectores e controle de programas só existem aqui); a **sessão local cria sozinha as tarefas que são melhores na nuvem** (sem pedir licença); a nuvem pede o que precisa do PC pela `FILA_LOCAL.md`; o dono só decide aprovar conteúdo, gastos e acessos.
+- Testado (02/12): a local mandou uma tarefa à sessão 00 da nuvem e monitorou o PR por um vigia em segundo plano; ida e volta em 1 min 42 s (PR #41). Regra "monitorar até concluir" no `CLAUDE.md`. A tarefa agendada local (conferência a cada 3 h) foi bloqueada pelo modo automático e fica para depois: o caminho rápido é o direto.
 - Pendente / quem age: nuvem e local não se avisam sozinhas quando terminam (falta dispositivo confiável): conferir PR e diário. Nada na fila ainda. Vídeo por IA: o dono testa antes no Hermes, não ativar o teste de R$ 40 nem a chave Veo.
 
 ## 2026-12-02 · local (Windows): Hermes, GitHub CLI e leitura do estado do projeto
