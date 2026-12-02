@@ -52,17 +52,24 @@ def escolher_listao(candidatas: list[dict], n: int = 3) -> list[dict]:
     return []
 
 
+def substantivo(precos: list[float]) -> str:
+    """'achados' só para coisa BARATA (até R$ 100 cada); acima disso não é achado: 'ofertas' (decisão do dono, 02/12/2026)."""
+    return "achados" if max(precos) <= TETO_ATE else "ofertas"
+
+
 def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
     """tipo 'ate' = "N achados por menos de R$ X" (X acima do mais caro; para produtos baratos);
-    tipo 'soma' = "N achados que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto."""
+    tipo 'soma' = "N ofertas que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto.
+    A palavra segue o preço: 'achados' (barato) ou 'ofertas' (mais caro)."""
     erros = problemas_listao(ofertas)
     if erros:
         raise ValueError("gancho recusado: " + "; ".join(erros))
     precos = [o["preco"] for o in ofertas]
     tipo = tipo or ("ate" if max(precos) <= TETO_ATE else "soma")
+    coisa = substantivo(precos)
     if tipo == "soma":
-        return f"{len(ofertas)} achados que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
-    return f"{len(ofertas)} achados por menos de R$ {_num(teto_redondo(precos))}"
+        return f"{len(ofertas)} {coisa} que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
+    return f"{len(ofertas)} {coisa} por menos de R$ {_num(teto_redondo(precos))}"
 
 
 def fala_produto(o: dict) -> str:

@@ -24,7 +24,8 @@ um pedido só ("Comente PALAVRA"); nada de gasto sem avisar; **nada é publicado
 ## 2. Gancho honesto (os 5 primeiros segundos)
 Teste: *a pessoa toca em qualquer um dos produtos: o que eu disse bate?* Se não, reescreva.
 - **Produtos baratos** (até R$ 100 cada): "{n} achados por menos de R$ X" (X = próximo número redondo acima do mais caro).
-- **Produtos mais caros** do mesmo patamar: "{n} achados que cabem em R$ Y" (Y = próximo número redondo acima da SOMA; ex.: soma R$ 3.000 -> "cabem em R$ 3.100").
+- **Produtos mais caros** do mesmo patamar: "{n} **ofertas** que cabem em R$ Y" (Y = próximo número redondo acima da SOMA; ex.: soma R$ 3.000 -> "cabem em R$ 3.100").
+- **A palavra segue o preço (regra do dono): "achado" é coisa BARATA (até R$ 100 cada).** Acima disso não existe "achado": use "ofertas". Vale para gancho, fala, legenda e título.
 - Pode ter curiosidade, desde que **verdadeira**. O molde "eu testei / eu fiz" só se testamos de verdade.
 - **Proibido:** teto de outro patamar; "baratinho" para o que não é; superlativos ("melhor", "incrível", "perfeito"); número inventado ("9 em cada 10");
   urgência falsa ("só hoje") sem dado; promessa de resultado ou de saúde; "grátis".
