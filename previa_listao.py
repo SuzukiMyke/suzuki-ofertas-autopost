@@ -10,14 +10,16 @@ import postar_carrossel as pc
 import telegram_bot as tg
 from artes.render import baixar_foto
 from ofertas import usos
+from reels import roteiro
 from reels.listao import montar_listao
 from reels.reel import duracao
 
 
 def main() -> None:
-    ofertas = pc.escolher(3, pl.ler_dados("historico.json", {}), pl.ler_dados("titulos_recentes.json", []))
+    candidatas = pc.escolher(12, pl.ler_dados("historico.json", {}), pl.ler_dados("titulos_recentes.json", []))
+    ofertas = roteiro.escolher_listao(candidatas, 3)   # mesma faixa de preço, cada um até R$ 100
     if len(ofertas) < 3:
-        raise SystemExit(f"Só {len(ofertas)} ofertas boas agora: mini-listão não gerado.")
+        raise SystemExit(f"Só {len(ofertas)} ofertas da mesma faixa de preço agora: mini-listão não gerado.")
     mapa = usos.para_que_serve(ofertas)
     for o in ofertas:
         if o["id"] in mapa:
