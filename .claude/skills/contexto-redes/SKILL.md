@@ -75,6 +75,7 @@ Sem #publi e sem link na legenda; o pedido é "Comente PALAVRA que eu te envio o
 8. Valores por extenso na voz?
 
 ## Registro de erros reprovados pelo dono (acrescente um a cada reprovação)
+- **02/12/2026 · carrossel de achados com produto caro no meio:** o carrossel sem tema misturava baratos e caros (ex.: cadeira de R$ 427 com lápis de R$ 8). Regra: carrossel de achados/achadinhos é tudo barato (até R$ 100); se faltar produto barato, fica no mesmo patamar (até 5x). `postar_carrossel.py` → `FAIXAS_CARROSSEL`.
 - **02/12/2026 · Reel mini-listão:** 2 produtos baratos + 1 celular de R$ 4.000; gancho "até R$ 4.200". Regra: mesmo patamar de preço; o gancho recusa o desparelhado.
 - **02/12/2026 · "achados" para valores altos:** achado é coisa barata. Regra: acima de R$ 100 a palavra é "ofertas".
 - **01/12/2026 · Reel de fotos paradas:** o dono não gostou; quer produto em uso, voz e gancho de curiosidade (nota em `conhecimento/reel-listao-de-achados-por-tema.md`).

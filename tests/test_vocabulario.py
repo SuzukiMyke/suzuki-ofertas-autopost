@@ -39,3 +39,32 @@ def test_frase_de_uso_nao_pode_falar_de_preco_nem_oferta():
 def test_prompt_de_modelo_leva_o_bloco_de_contexto_da_skill():
     assert contexto.bloco().startswith("Você escreve para o Instagram @suzukiofertas") and '"achado" é coisa BARATA' in contexto.bloco()
     assert usos.PROMPT.startswith(contexto.bloco()) and "JSON" in usos.PROMPT
+
+
+def _o(i, preco, tipo=None):
+    return {"id": f"x{i}", "titulo": f"Produto {tipo or i}", "preco": preco, "foto": "f", "fonte": "shopee"}
+
+
+def _escolher_com(monkeypatch, precos, n=8):
+    """Roda postar_carrossel.escolher sem rede, com candidatas de preços dados (sem tema)."""
+    import postar_carrossel as pc
+    cands = [_o(i, p) for i, p in enumerate(precos)]
+    monkeypatch.setattr(pc, "_candidatas", lambda *a, **k: list(cands))
+    monkeypatch.setattr(pc, "filtrar_fotos", lambda lista, f, **k: lista)
+    monkeypatch.setattr(pc, "baixar_foto", lambda *a, **k: None)
+    monkeypatch.setattr(pc, "tem_cenario", lambda f: True)
+    monkeypatch.setattr(pc, "_outras_fontes", lambda *a, **k: [])
+    monkeypatch.setattr(pc, "mesmo_tipo", lambda a, b: False)
+    return pc.escolher(n, {}, [])
+
+
+def test_carrossel_de_achados_nao_mistura_produto_caro(monkeypatch):
+    # 9 baratos + 1 cadeira de R$ 427 bem ranqueada: o carrossel sai só com os baratos (caso do dono, 02/12/2026)
+    escolhidas = _escolher_com(monkeypatch, [427.9, 8, 12, 25, 30, 45, 60, 80, 90, 99])
+    assert len(escolhidas) == 8 and max(o["preco"] for o in escolhidas) <= 100
+
+
+def test_sem_baratos_suficientes_fica_no_mesmo_patamar(monkeypatch):
+    escolhidas = _escolher_com(monkeypatch, [20, 500, 450, 420, 400, 380, 360, 350, 340])
+    precos = [o["preco"] for o in escolhidas]
+    assert len(precos) == 8 and max(precos) / min(precos) <= 5     # nada de R$ 20 junto com R$ 500

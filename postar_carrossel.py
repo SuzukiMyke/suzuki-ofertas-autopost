@@ -98,6 +98,8 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     return saida
 
 
+# Faixas do carrossel sem tema: tudo barato (até R$ 100, "achados") ou, se faltar produto, o mesmo patamar (mais caro até 5x o mais barato).
+FAIXAS_CARROSSEL = [(0, TETO_ATE)] + [(t / 5, t) for t in (200, 300, 500, 1000, 2000, 3000, 5000, 10000)]
 BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "casa e decoração",
                "beleza", "pet", "ferramentas", "garrafa térmica"]   # variedade para montar os temas baratos
 
@@ -120,26 +122,46 @@ def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, m
             if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
 
 
-def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = None) -> list[dict]:
+def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = None, patamar: bool = True) -> list[dict]:
     cache = Path("saida/fotos")
     t = TEMAS.get(tema or "")
     teto = t["max_preco"] if t else None
     cand = _candidatas(bool(t), historico, recentes, teto, 10)
     if t and len(cand) < 8:   # pouca coisa com desconto de 10%: afrouxa o desconto para achar mais itens
         cand = _candidatas(True, historico, recentes, teto, 0)
-    boas = filtrar_fotos(cand[:40], lambda url: min(baixar_foto(url, cache).size))
+    if not t and patamar:   # sem tema: a lista geral tem pouca coisa barata; completa com a busca por categoria (só até R$ 100)
+        vistos = {o["id"] for o in cand}
+        cand += [o for o in _candidatas(True, historico, recentes, TETO_ATE, 10) if o["id"] not in vistos]
+    boas = filtrar_fotos(cand[:60], lambda url: min(baixar_foto(url, cache).size))
     boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
         return not any(mesmo_tipo(o, e) for e in escolhidas)
     outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
-    for o in outras:
-        if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):
-            escolhidas.append(o)
-    for o in boas:
-        if len(escolhidas) < n and cabe(o):
-            escolhidas.append(o)
+
+    def montar(pool_outras: list[dict], pool_boas: list[dict]) -> list[dict]:
+        escolhidas.clear()
+        for o in pool_outras:
+            if len(escolhidas) < min(MAX_OUTRAS_FONTES, n) and cabe(o):
+                escolhidas.append(o)
+        for o in pool_boas:
+            if len(escolhidas) < n and cabe(o):
+                escolhidas.append(o)
+        return list(escolhidas)
+
+    if t or not patamar:
+        montar(outras, boas)
+    else:   # sem tema: o carrossel inteiro fica no mesmo patamar (dono, 02/12/2026): 'achados' = barato, nunca com produto caro no meio
+        minimo = min(4, n)
+        for exige in (n, minimo):
+            for lo, hi in FAIXAS_CARROSSEL:
+                dentro = lambda o: lo <= o["preco"] <= hi   # noqa: E731
+                if len(montar([o for o in outras if dentro(o)], [o for o in boas if dentro(o)])) >= exige:
+                    break
+            else:
+                continue
+            break
     if t and t.get("orcamento"):
         escolhidas = dentro_do_orcamento(escolhidas, t["orcamento"], n)
     return escolhidas

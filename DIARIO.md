@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (carrossel de achados nunca mistura produto caro)
+- Feito: `postar_carrossel.escolher` (sem tema) agora mantém o carrossel inteiro na mesma faixa: tudo até R$ 100 ("achados") ou, se faltar, o mesmo patamar (até 5x). Completa a lista com a busca por categoria (só até R$ 100) e a Amazon entra pela mesma regra. `previa_listao.py` usa `patamar=False` (o Reel escolhe o patamar por conta própria). 2 testes novos. Conferi a seleção real da Shopee/canal no PC: 8 produtos de R$ 9,90 a R$ 97,21.
+- Decidido (dono, 02/12): achados/achadinhos são coisas bem baratas e não se mistura coisa cara; erro registrado na skill `contexto-redes`.
+- Pendente: carrosséis de 21h07 de hoje já usam a regra; o dono confere nas prévias (a Amazon não entrou no meu teste local: chaves só no servidor).
+
 ## 2026-12-02 · local (2 carrosséis por dia automáticos; Amazon)
 - Feito: `servidor.py` agora gera, às 21h07, o carrossel das 18h e em seguida o das 10h do dia seguinte (`--turno 10h --hora 10`), um depois do outro (o segundo não repete produto: lê o histórico do primeiro). Antes só o das 18h era automático; o de 10h de 01/12 foi gerado à mão. Teste novo; custo zero.
 - Decidido (dono, 02/12): "pode fazer"; o horário 10h e 18h já era decisão de 30/11 a 01/12.
