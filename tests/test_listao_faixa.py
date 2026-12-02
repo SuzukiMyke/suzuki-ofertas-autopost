@@ -1,4 +1,5 @@
-"""Faixa de preço do mini-listão: o gancho não pode enganar (caso do celular de R$ 4.000 no meio de achados baratos)."""
+"""Patamar de preço do mini-listão: o gancho não pode enganar (caso do celular de R$ 4.000 no meio de achados baratos)
+e o tema nasce do que conseguimos, sempre no mesmo patamar (decisão do dono, 02/12/2026)."""
 import pytest
 
 from reels import roteiro
@@ -15,22 +16,46 @@ def test_celular_no_meio_de_achados_baratos_e_recusado():
         roteiro.gancho(ofs)
 
 
-def test_faixa_parecida_passa():
+def test_barato_fala_do_teto_de_cada_um():
     ofs = [_o(1, 29.9), _o(2, 24.9), _o(3, 59.0)]
     assert roteiro.problemas_listao(ofs) == []
     assert roteiro.gancho(ofs) == "3 achados por menos de R$ 60"
 
 
-def test_preco_muito_diferente_mesmo_barato_e_recusado():
-    assert roteiro.problemas_listao([_o(1, 5.0), _o(2, 60.0), _o(3, 40.0)])   # 12x: o "por menos de R$ 70" enganaria
+def test_caro_do_mesmo_patamar_fala_do_total():
+    # 3 produtos de R$ 1.000 somam R$ 3.000 -> "cabem em R$ 3.100" (exemplo do dono)
+    assert roteiro.gancho([_o(1, 1000.0), _o(2, 1000.0), _o(3, 1000.0)]) == "3 achados que cabem em R$ 3.100"
+    assert roteiro.gancho([_o(1, 900.0), _o(2, 750.0), _o(3, 620.0)]) == "3 achados que cabem em R$ 2.300"   # soma 2.270
 
 
-def test_escolher_listao_pula_o_caro_e_o_desparelhado():
-    # ranqueadas: o celular vem primeiro; o escolhido tem de ser o trio barato e parecido
+def test_tipo_pode_ser_forcado():
+    ofs = [_o(1, 900.0), _o(2, 750.0), _o(3, 620.0)]
+    assert roteiro.gancho(ofs, "ate") == "3 achados por menos de R$ 1.000"
+
+
+def test_preco_de_patamares_diferentes_e_recusado_mesmo_barato():
+    assert roteiro.problemas_listao([_o(1, 5.0), _o(2, 60.0), _o(3, 40.0)])      # 12x
+    assert roteiro.problemas_listao([_o(1, 50.0), _o(2, 60.0), _o(3, 1000.0)])   # 3 baratos + 1 caro "para fechar o valor"
+
+
+def test_teto_redondo_sempre_acima():
+    assert roteiro.teto_redondo([60.0]) == 70 and roteiro.teto_redondo([9.9]) == 10
+    assert roteiro.teto_redondo([3000.0]) == 3100 and roteiro.teto_redondo([4189.0]) == 4200
+
+
+def test_escolher_cria_o_tema_do_patamar_mais_barato_possivel():
+    # o celular vem primeiro no ranking, mas os baratos formam o trio ("até R$ 30")
     cands = [_o("cel", 4189.0), _o("a", 29.9), _o("b", 8.0), _o("c", 24.9), _o("d", 31.0)]
     escolhidas = roteiro.escolher_listao(cands, 3)
-    assert [o["id"] for o in escolhidas] == ["a", "b", "c"]    # ordem do ranking; R$ 29,90 / R$ 8 = 3,7x (<= 5x)
+    assert [o["id"] for o in escolhidas] == ["a", "b", "c"]
     assert roteiro.problemas_listao(escolhidas) == []
+
+
+def test_sem_barato_sobe_de_patamar_com_produtos_parecidos():
+    cands = [_o("x", 900.0), _o("y", 20.0), _o("z", 750.0), _o("w", 620.0), _o("v", 4000.0)]
+    escolhidas = roteiro.escolher_listao(cands, 3)
+    assert sorted(o["id"] for o in escolhidas) == ["w", "x", "z"]       # patamar "até R$ 1.000"; o de R$ 20 e o de R$ 4.000 ficam de fora
+    assert roteiro.gancho(escolhidas) == "3 achados que cabem em R$ 2.300"
 
 
 def test_sem_trio_possivel_devolve_vazio():

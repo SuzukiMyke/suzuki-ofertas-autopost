@@ -39,7 +39,7 @@ Usar como apoio de conteúdo. Nossas regras acima valem mais que as da skill; on
 `conhecimento/instagram-agent/`. `ig-viral` só lê o que o dono cola ou o que é público: conteúdo de terceiros serve de inspiração de
 estrutura e gancho, nunca para copiar ou reeditar.
 
-**Skill do projeto `reel-listao`** (`.claude/skills/reel-listao/`, 02/12/2026): usar SEMPRE ao escolher produtos, escrever gancho, fala ou legenda de Reel de achados/mini-listão. Regra central: produtos da mesma faixa (cada um até R$ 100 e o mais caro até 5x o mais barato) e gancho que seja verdade no sentido, não só na letra. `reels/roteiro.py` recusa o gancho de um conjunto desparelhado. Quando o dono reprovar um Reel, acrescentar o caso e a regra nova na skill.
+**Skill do projeto `reel-listao`** (`.claude/skills/reel-listao/`, 02/12/2026): usar SEMPRE ao escolher produtos, escrever gancho, fala ou legenda de Reel de achados/mini-listão. Regra do dono: o tema nasce do que conseguimos, com todos os produtos no mesmo patamar de preço (o mais caro até 5x o mais barato); nunca produtos baratos + um caro para "fechar o valor". `reels/roteiro.py` sobe os patamares (até R$ 30, 50, 100... 10.000) e recusa o gancho de conjunto desparelhado. Quando o dono reprovar um Reel, acrescentar o caso e a regra nova na skill.
 
 ## Pull requests e merge (decidido pelo dono em 30/11/2026, ampliado no mesmo dia)
 - Abrir pull request sempre que o trabalho estiver pronto e testado (`python3 -m pytest tests` passando), sem pedir licença; avisar o dono depois.

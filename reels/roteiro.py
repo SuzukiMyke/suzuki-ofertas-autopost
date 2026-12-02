@@ -1,53 +1,67 @@
 """Roteiro falado do mini-listão. Só usa dados reais da oferta (nome, desconto, preço) e a frase 'para que serve' já filtrada (ofertas/usos.py).
-Nunca inventa característica, medida nem promessa."""
+Nunca inventa característica, medida nem promessa.
+
+Tema do listão = o que conseguimos de verdade, no MESMO PATAMAR de preço (decisão do dono, 02/12/2026): nada de 3 produtos baratos
++ 1 caro "para fechar o valor". O gancho diz o teto de cada produto (barato) ou quanto cabe no total (mais caro)."""
 import math
 
 from artes.estilos import nome_exibicao
 
+RAZAO_MAX = 5.0        # o mais caro não passa de 5x o mais barato (mesmo patamar)
+TETO_ATE = 100.0       # até este preço por produto o gancho fala "por menos de R$ X" (cada um); acima, fala do total ("cabem em R$ Y")
+DEGRAUS = [30, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000]   # patamares, do mais barato ao mais caro
+
+
+def _passo(v: float) -> int:
+    return 10 if v < 100 else 50 if v < 500 else 100 if v < 5000 else 500
+
 
 def teto_redondo(precos: list[float]) -> int:
-    """Menor múltiplo de 10 acima do maior preço (o 'por menos de R$ X' do gancho tem de ser verdade)."""
-    return int(math.floor(max(precos) / 10) * 10 + 10)
+    """Menor número 'redondo' acima do maior valor (o 'por menos de R$ X' / 'cabem em R$ Y' do gancho tem de ser verdade).
+    Passo 10 até R$ 100, 50 até R$ 500, 100 até R$ 5.000, 500 acima. Ex.: 60 -> 70; 3000 -> 3100; 4189 -> 4200."""
+    v = max(precos)
+    p = _passo(v)
+    return int(math.floor(v / p) * p + p)
 
 
-TETO_PRODUTO = 100.0   # cada produto de um listão de "achados" custa até isso (R$)
-RAZAO_MAX = 5.0        # o mais caro não passa de 5x o mais barato: o "por menos de R$ X" tem de fazer sentido para TODOS
+def _num(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
 
 
 def problemas_listao(ofertas: list[dict]) -> list[str]:
-    """Motivos pelos quais este conjunto NÃO serve para um listão de achados (lista vazia = pode usar).
+    """Motivos pelos quais este conjunto NÃO serve para um listão (lista vazia = pode usar): preços de patamares diferentes.
     Caso real (02/12/2026): 2 produtos baratos + 1 celular de R$ 4.000 geraram "3 achados por menos de R$ 4.200": verdade só na letra."""
     precos = [o["preco"] for o in ofertas]
-    if not precos:
-        return ["sem produtos"]
-    erros = []
-    if max(precos) > TETO_PRODUTO:
-        erros.append(f"produto de R$ {max(precos):.2f} passa do teto de R$ {TETO_PRODUTO:.0f} por achado")
-    if min(precos) > 0 and max(precos) / min(precos) > RAZAO_MAX:
-        erros.append(f"preços muito diferentes (R$ {min(precos):.2f} a R$ {max(precos):.2f}): o 'por menos de' enganaria")
-    return erros
-
-
-def escolher_listao(candidatas: list[dict], n: int = 3) -> list[dict]:
-    """Das candidatas já ranqueadas (melhores primeiro), pega `n` de uma faixa de preço parecida e dentro do teto.
-    Devolve [] se não houver `n` que combinem (melhor não gerar do que gerar um listão desparelhado)."""
-    boas = [o for o in candidatas if 0 < o["preco"] <= TETO_PRODUTO]
-    for i, base in enumerate(boas):
-        grupo = [base]
-        for o in boas[i + 1:]:
-            precos = [x["preco"] for x in grupo] + [o["preco"]]
-            if max(precos) / min(precos) <= RAZAO_MAX:
-                grupo.append(o)
-            if len(grupo) == n:
-                return grupo
+    if not precos or min(precos) <= 0:
+        return ["sem produtos ou com preço inválido"]
+    if max(precos) / min(precos) > RAZAO_MAX:
+        return [f"preços de patamares diferentes (R$ {min(precos):.2f} a R$ {max(precos):.2f}): o gancho enganaria"]
     return []
 
 
-def gancho(ofertas: list[dict]) -> str:
+def escolher_listao(candidatas: list[dict], n: int = 3) -> list[dict]:
+    """Das candidatas já ranqueadas (melhores primeiro), cria o tema com o que existe: sobe os patamares (até R$ 30, 50, 100, 200...) e usa
+    o PRIMEIRO em que há `n` produtos entre teto/5 e teto. Cada patamar já garante o mesmo nível de preço.
+    Devolve [] se nenhum patamar tem `n` (melhor não gerar do que gerar um listão desparelhado)."""
+    boas = [o for o in candidatas if o["preco"] > 0]
+    for teto in DEGRAUS:
+        faixa = [o for o in boas if teto / RAZAO_MAX <= o["preco"] <= teto]
+        if len(faixa) >= n:
+            return faixa[:n]
+    return []
+
+
+def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
+    """tipo 'ate' = "N achados por menos de R$ X" (X acima do mais caro; para produtos baratos);
+    tipo 'soma' = "N achados que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto."""
     erros = problemas_listao(ofertas)
     if erros:
         raise ValueError("gancho recusado: " + "; ".join(erros))
-    return f"{len(ofertas)} achados por menos de R$ {teto_redondo([o['preco'] for o in ofertas])}"
+    precos = [o["preco"] for o in ofertas]
+    tipo = tipo or ("ate" if max(precos) <= TETO_ATE else "soma")
+    if tipo == "soma":
+        return f"{len(ofertas)} achados que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
+    return f"{len(ofertas)} achados por menos de R$ {_num(teto_redondo(precos))}"
 
 
 def fala_produto(o: dict) -> str:
