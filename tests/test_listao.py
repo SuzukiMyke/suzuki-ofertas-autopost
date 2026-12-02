@@ -99,3 +99,26 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
     assert "R$" not in recebidos[0] and "reais" in recebidos[0] and "mil" in recebidos[0]
+
+
+def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):
+    monkeypatch.delenv("VOZ_VELOCIDADE", raising=False)
+    assert voz.velocidade() == voz.VELOCIDADE_PADRAO > 1.0                     # ritmo rápido por padrão
+    monkeypatch.setenv("VOZ_VELOCIDADE", "9"); assert voz.velocidade() == 1.35  # acima disso perde clareza
+    monkeypatch.setenv("VOZ_VELOCIDADE", "0.5"); assert voz.velocidade() == 1.0
+    monkeypatch.setenv("VOZ_VELOCIDADE", "abc"); assert voz.velocidade() == voz.VELOCIDADE_PADRAO
+    wav = tmp_path / "a.wav"
+    _voz_falsa("um dois três quatro cinco seis sete oito nove dez", wav)       # 3,0 s de áudio
+    antes = voz.duracao_wav(wav)
+    voz.acelerar(wav, 1.5)
+    assert abs(voz.duracao_wav(wav) - antes / 1.5) < 0.15
+
+
+def test_sintetizar_chama_o_piper_e_depois_acelera(monkeypatch, tmp_path):
+    monkeypatch.setenv("VOZ_VELOCIDADE", "1.25")
+    monkeypatch.setattr(voz, "_piper", lambda texto, destino: _voz_falsa(texto, destino))
+    d = voz.sintetizar("um dois três quatro cinco seis sete oito nove dez", tmp_path / "s.wav")
+    assert abs(d - 3.0 / 1.25) < 0.15
+    monkeypatch.setattr(voz, "_piper", lambda t, d: (_ for _ in ()).throw(voz.VozIndisponivel("sem voz")))
+    with pytest.raises(voz.VozIndisponivel):
+        voz.sintetizar("x", tmp_path / "t.wav")

@@ -14,6 +14,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · nuvem (voz do Reel rápida e animada; conferência do PR #54)
+- Feito: `reels/voz.py` acelera a voz Piper com FFmpeg (`atempo`, mantém o tom): padrão 1,15x, configurável por `VOZ_VELOCIDADE` (limitado a 1,0 a 1,35 para não perder clareza); valores por extenso seguem. Testes passando.
+- Decidido (dono, via sessão local): voz da marca divertida com humor leve, gíria leve (bora, top, olha só), voz do Reel rápida e animada; tom neutro até haver métricas do público. O humor nunca afirma algo falso.
+- **Sobre o PR #54 (título e legenda do carrossel): a prévia real NÃO foi conferida no servidor antes do merge** (a nuvem só rodou os testes). A regra do projeto pedia a prévia; o dono vê o resultado na prévia do Telegram do carrossel das 21h07 antes de aprovar. Da próxima vez, prévia antes do merge.
+- Pendente / quem precisa agir: **dono** ouve a voz na prévia do mini-listão (sessão do servidor "refazer prévia do mini-listão" espera aprovação no app) e diz se o ritmo está bom (ajustar `VOZ_VELOCIDADE` no `~/.suzuki.env`). **Dono** escolhe entre 2 variações de texto com humor leve para Reel e carrossel (propostas só em texto, nada trocado).
+
 ## 2026-12-02 · nuvem (vocabulário da marca no código: "achado" só até R$ 100)
 - Feito: li `contexto-redes`. Carrossel: cada título tem forma "achado" e forma "oferta" (concordância certa) e usa "oferta" quando o mais caro passa de R$ 100; legenda "Ofertas de hoje" (sem "Achadinhos") e sem `#achadinhos` nesse caso; a palavra "ACHADO" do "Comente ..." não é usada em conjunto caro (cai para QUERO). Post de foto única e `previa_reel.py` seguem a mesma regra. `contexto.py` lê o bloco de contexto direto da skill (fonte única) e `ofertas/usos.py` o coloca no começo do prompt; a saída é validada por código (rejeita "achado", "barato", "oferta", "desconto", "promo", "link"...). Testes passando (111).
 - Não mexi: `gerar_artes.py` (script antigo manual, texto fixo "até R$ 100", sem uso na rotina) e os prompts de resumo de vídeo em `videos.py` (texto interno para o dono, não vai para rede social).
