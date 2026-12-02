@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (capa chamativa do carrossel, sem oferta)
+- Feito: a capa do carrossel não é mais o produto nº 1 com preço. Agora é sempre uma capa chamativa (`artes/carrossel.py` → `slide_capa_simples`): selo amarelo com o número de achados/ofertas, título grande, faixas discretas e botão "ARRASTE PARA O LADO". Os produtos começam na lâmina 2, como "1 / N". Conferi a imagem renderizada com 2 títulos reais.
+- Decidido (dono, 02/12): o carrossel não começa já com uma oferta; começa com uma capa chamativa.
+- Pendente: o dono vê a capa nas prévias das 21h07; se quiser outro visual (mais cor, outra fonte, pergunta no título), a nuvem ajusta.
+
 ## 2026-12-02 · local (carrossel de achados nunca mistura produto caro)
 - Feito: `postar_carrossel.escolher` (sem tema) agora mantém o carrossel inteiro na mesma faixa: tudo até R$ 100 ("achados") ou, se faltar, o mesmo patamar (até 5x). Completa a lista com a busca por categoria (só até R$ 100) e a Amazon entra pela mesma regra. `previa_listao.py` usa `patamar=False` (o Reel escolhe o patamar por conta própria). 2 testes novos. Conferi a seleção real da Shopee/canal no PC: 8 produtos de R$ 9,90 a R$ 97,21.
 - Decidido (dono, 02/12): achados/achadinhos são coisas bem baratas e não se mistura coisa cara; erro registrado na skill `contexto-redes`.
