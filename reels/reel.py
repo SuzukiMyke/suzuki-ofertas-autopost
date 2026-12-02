@@ -42,15 +42,15 @@ def quadro_final(palavra: str) -> Image.Image:
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 1160, W / 2 + wt / 2 + 56, 1290], 65, fill=VERMELHO)
     d.text((W / 2, 1225), t, font=fc, fill="white", anchor="mm")
-    d.text((W / 2, 1380), "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 40), fill=AMARELO, anchor="mm")
+    d.text((W / 2, 1345), "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 40), fill=AMARELO, anchor="mm")
     return img.convert("RGB")
 
 
-def quadro_produto(o: dict, foto: Image.Image, i: int, n: int) -> Image.Image:
+def quadro_produto(o: dict, foto: Image.Image, i: int, n: int, compacto: bool = False) -> Image.Image:
     """Foto com cenário e boa resolução: a original da loja em tela cheia (formato story) + preço; senão, o cartão estúdio vertical."""
     if tem_cenario(foto) and min(foto.size) >= 700:
         return arte_original(o, foto, "story", rotulo=f"{i} / {n}")
-    return arte_estudio(o, foto, f"{i} / {n}", altura=H)
+    return arte_estudio(o, foto, f"{i} / {n}", altura=H, compacto=compacto)
 
 
 def montar_video(quadros: list[Image.Image], destino: Path, duracoes: list[float] | None = None) -> Path:
