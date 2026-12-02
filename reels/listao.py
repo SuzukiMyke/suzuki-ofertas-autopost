@@ -73,7 +73,7 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
         for k, (_, texto) in enumerate(seg):
             if com_voz:
                 try:
-                    fala_d.append(sintetizar(texto, tmp / f"fala{k}.wav"))
+                    fala_d.append(sintetizar(roteiro.para_voz(texto), tmp / f"fala{k}.wav"))   # a voz lê os valores por extenso
                     wavs.append(tmp / f"fala{k}.wav")
                     continue
                 except voz.VozIndisponivel:

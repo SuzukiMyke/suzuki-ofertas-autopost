@@ -17,7 +17,7 @@ from reels.reel import duracao
 
 def main() -> None:
     candidatas = pc.escolher(12, pl.ler_dados("historico.json", {}), pl.ler_dados("titulos_recentes.json", []))
-    ofertas = roteiro.escolher_listao(candidatas, 3)   # mesma faixa de preço, cada um até R$ 100
+    ofertas = roteiro.escolher_listao(candidatas, 3)   # mesmo patamar de preço (o tema nasce do que existe)
     if len(ofertas) < 3:
         raise SystemExit(f"Só {len(ofertas)} ofertas da mesma faixa de preço agora: mini-listão não gerado.")
     mapa = usos.para_que_serve(ofertas)

@@ -72,3 +72,30 @@ def test_listao_aceita_clipe_de_video_do_produto(tmp_path):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=duration=2:size=640x360:rate=30", "-pix_fmt", "yuv420p", str(clipe)], check=True)
     out, _ = montar_listao(_ofertas(), [_foto()] * 3, "OFERTA", tmp_path / "c.mp4", clipes={"b": clipe}, sintetizar=_voz_falsa)
     assert out.exists() and duracao(out) > 8
+
+
+def test_valores_por_extenso_para_a_voz():
+    pe = roteiro.por_extenso
+    assert [pe(n) for n in (0, 1, 15, 21, 70, 100, 101, 250)] == ["zero", "um", "quinze", "vinte e um", "setenta", "cem", "cento e um", "duzentos e cinquenta"]
+    assert [pe(n) for n in (1000, 2000, 3100, 1250, 4200, 1001, 12500)] == [
+        "mil", "dois mil", "três mil e cem", "mil duzentos e cinquenta", "quatro mil e duzentos", "mil e um", "doze mil e quinhentos"]
+
+
+def test_para_voz_troca_so_o_dinheiro_e_a_legenda_fica_intacta():
+    assert roteiro.para_voz("3 achados que cabem em R$ 3.100") == "3 achados que cabem em três mil e cem reais"
+    assert roteiro.para_voz("3 achados por menos de R$ 70") == "3 achados por menos de setenta reais"
+    assert roteiro.para_voz("custa R$ 49,90 hoje") == "custa quarenta e nove reais e noventa centavos hoje"
+    assert roteiro.para_voz("R$ 1 e R$ 1,01") == "um real e um real e um centavo"
+    assert roteiro.para_voz("com 40 por cento de desconto") == "com 40 por cento de desconto"
+    seg = roteiro.montar([{"id": str(i), "titulo": f"Produto {i}", "preco": 1000.0 + i * 100, "desconto_pct": 0} for i in range(3)], "OFERTA")
+    assert "R$" in seg[0][1] and "reais" not in seg[0][1]    # o texto da tela mantém o formato com R$
+
+
+def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
+    recebidos = []
+    def voz_espia(texto, destino):
+        recebidos.append(texto)
+        return _voz_falsa(texto, destino)
+    ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
+    montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
+    assert "R$" not in recebidos[0] and "reais" in recebidos[0] and "mil" in recebidos[0]
