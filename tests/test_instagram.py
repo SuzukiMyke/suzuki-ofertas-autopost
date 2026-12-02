@@ -112,3 +112,19 @@ def test_servidor_limpa_segredos_do_log_e_gera_so_uma_vez_por_dia(monkeypatch):
     assert servidor.deve_gerar(datetime(2026, 12, 1, 21, 7), None)
     assert servidor.deve_gerar(datetime(2026, 12, 1, 23, 50), date(2026, 11, 30))
     assert not servidor.deve_gerar(datetime(2026, 12, 1, 21, 30), date(2026, 12, 1))
+
+
+def test_servidor_gera_os_dois_carrosseis_do_dia(monkeypatch):
+    """Dois posts por dia (10h e 18h): o gerador das 21h07 roda o principal e o turno das 10h, um depois do outro."""
+    import subprocess
+    import servidor
+    chamadas = []
+
+    class R:
+        returncode, stdout, stderr = 0, "ok", ""
+
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: chamadas.append(cmd) or R())
+    monkeypatch.setattr(servidor, "log", lambda msg: None)
+    servidor.gerar_do_dia()
+    gerar = [c for c in chamadas if "postar_carrossel.py" in c]
+    assert len(gerar) == 2 and gerar[0][-1] == "postar_carrossel.py" and gerar[1][-4:] == ["--turno", "10h", "--hora", "10"]
