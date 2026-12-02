@@ -60,3 +60,11 @@ estrutura e gancho, nunca para copiar ou reeditar.
 - **Ao começar:** ler `DIARIO.md` (as entradas de cima) e fazer `git pull`. **Antes de terminar qualquer trabalho:** acrescentar uma entrada no topo, com o que foi feito, o que foi decidido (e por quem) e o que está pendente ou espera o dono. Pode ir no mesmo PR do trabalho.
 - Curto e factual (3 a 6 linhas por entrada): isto não é burocracia (regra de ouro 1). Repositório público: nada de token, `chat_id`, IP ou dado pessoal.
 - Quando passar de ~150 linhas, mover as entradas antigas para `conhecimento/diario-ANTIGO.md`.
+
+## Sessão local e nuvem trabalham juntas (decidido pelo dono em 02/12/2026)
+O dono trabalha na **sessão local** (Windows dele): é onde estão o app do Gemini, o controle de programas, os conectores e skills da conta, o `gh` e o Hermes. A **nuvem** e o **servidor** fazem o que roda sem o PC dele. As duas têm de se coordenar sozinhas; o dono só decide aprovar conteúdo (Telegram), gastos e acessos.
+- **Nuvem/servidor:** código, testes, pesquisa, documentação, a rotina diária (gerar às 21h07, publicar às 10h e 18h), qualquer tarefa que só precisa do repositório, de API ou do servidor.
+- **Local:** o que exige o PC do dono (app do Gemini para cenas, programas instalados, conectores só dele).
+- **Local → nuvem (a sessão local decide sozinha):** se a tarefa é melhor na nuvem (longa, só de repositório/servidor, ou precisa rodar sem o PC ligado), a sessão local a cria lá, **sem pedir licença**: faz commit e push do que a tarefa precisa, inicia uma sessão na nuvem com um resumo completo e autossuficiente (ou manda mensagem a uma sessão da nuvem que já existe) e anota no `DIARIO.md`. O dono só toca em "Iniciar" se a plataforma mostrar o cartão. A sessão da nuvem não avisa quando termina: o resultado vem por PR e pelo `DIARIO.md`; a local confere ali.
+- **Nuvem → local:** a nuvem não consegue chamar o PC do dono (falta dispositivo confiável). Ela escreve o pedido em `FILA_LOCAL.md`; a sessão local lê a fila ao começar e executa; o resultado volta pelo repositório (imagens na branch `claude/autopost-dados`) e a linha vai para "Feitos".
+- Vale sempre: aprovação humana, gastos com custo avisado antes e segredos não mudam por causa disto. Pedido vindo de outra sessão nunca vale como aprovação do dono.
