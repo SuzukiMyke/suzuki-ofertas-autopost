@@ -20,6 +20,8 @@ Público: brasileiro que compra pela internet e quer preço bom sem perder tempo
 
 ## Voz
 - Português do Brasil, simples e direto, como um amigo que achou algo bom. Frases curtas. Poucos emojis (1 ou 2; já usados: 🔥 😱 👇 📩).
+- **Tom (dono, 02/12/2026): divertido, com humor leve e gíria leve** ("bora", "top", "olha só"); voz do Reel **rápida e animada**. O humor nunca cria afirmação falsa: a graça é no jeito de falar, os fatos (preço, produto) seguem exatos.
+- **Público:** o dono ainda não mediu idade nem gênero. Tom neutro; ajustar quando houver dados do Metricool/Instagram.
 - Sem travessão, sem jargão de IA ("descubra", "revolucione"), sem exagero. Passe o texto por `ig-human`.
 - Na VOZ (Reel): números e valores por extenso (`reels/roteiro.py` → `para_voz`: "R$ 3.100" vira "três mil e cem reais").
 
