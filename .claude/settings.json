@@ -56,7 +56,10 @@
       "Bash(curl:*)",
       "WebFetch",
       "mcp__302cd20d-b1fc-4dff-8883-0fd206ad701b",
-      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe"
+      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe__vidiq_balance",
+      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe__vidiq_keyword_research",
+      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe__vidiq_instagram_tiktok_outlier_search",
+      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe__vidiq_instagram_account_discovery"
     ]
   }
 }
