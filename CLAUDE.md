@@ -46,3 +46,11 @@ estrutura e gancho, nunca para copiar ou reeditar.
 - Só esperar o "ok" do dono se a mudança alterar o **passo de aprovação** (botões/Aprovar/Cancelar, quem pode aprovar, horário de publicação) ou **gastos pagos**
   (contador/teto), ou mexer em segredos e `.github/workflows/`. O servidor faz `git pull` sozinho às 21h07: o que entra na `main` vale já para o carrossel do dia.
 - Nunca publicar sem o toque em Aprovar, nunca gastar sem avisar o custo, nunca aceitar contrato/programa em nome do dono.
+
+## Hermes Agent (decidido pelo dono em 02/12/2026)
+- O trabalho do projeto é feito no Claude Code. O Hermes Agent (instalado no Windows do dono) serve só como ponte para outros modelos
+  (GPT, Gemini etc.): tarefa avulsa ou segunda opinião. Ele lê este CLAUDE.md quando aberto na pasta do projeto.
+- No Hermes: nada de memória, agendamento (cron) ou bot do projeto. **Nunca ligar o bot do Telegram do projeto ao gateway do Hermes**:
+  só o servidor ouve o Telegram (dois ouvintes quebram os botões de aprovação).
+- Para consultar outro modelo a partir do Claude Code: `hermes -z "<pergunta>" -m <modelo>` com as ferramentas desligadas
+  (o modo `-z` pula as aprovações do Hermes).
