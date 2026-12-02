@@ -23,7 +23,10 @@
       "mcp__Metricool_Social_Media_Management__getBestTimeToPostByNetwork",
       "mcp__Metricool_Social_Media_Management__getAnalyticsAvailableMetrics",
       "mcp__Metricool_Social_Media_Management__getAnalyticsDataByMetrics",
-      "mcp__Metricool_Social_Media_Management__createScheduledPostForReview"
+      "mcp__Metricool_Social_Media_Management__createScheduledPostForReview",
+      "mcp__computer-use__screenshot",
+      "mcp__computer-use__zoom",
+      "mcp__computer-use__wait"
     ]
   }
 }
