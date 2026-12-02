@@ -14,6 +14,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (2 carrosséis por dia automáticos; Amazon)
+- Feito: `servidor.py` agora gera, às 21h07, o carrossel das 18h e em seguida o das 10h do dia seguinte (`--turno 10h --hora 10`), um depois do outro (o segundo não repete produto: lê o histórico do primeiro). Antes só o das 18h era automático; o de 10h de 01/12 foi gerado à mão. Teste novo; custo zero.
+- Decidido (dono, 02/12): "pode fazer"; o horário 10h e 18h já era decisão de 30/11 a 01/12.
+- Pendente: **dono** tem API da Amazon aprovada e quer usá-la para buscar produtos (hoje: Shopee, Awin e canal). Falta definir qual (PA-API de Associados?), e as chaves entram só no servidor, nunca no git. Próxima tarefa para a nuvem: `ofertas/amazon.py` no mesmo formato de `ofertas/shopee.py`.
+
 ## 2026-12-02 · nuvem (voz do Reel rápida e animada; conferência do PR #54)
 - Feito: `reels/voz.py` acelera a voz Piper com FFmpeg (`atempo`, mantém o tom): padrão 1,15x, configurável por `VOZ_VELOCIDADE` (limitado a 1,0 a 1,35 para não perder clareza); valores por extenso seguem. Testes passando.
 - Decidido (dono, via sessão local): voz da marca divertida com humor leve, gíria leve (bora, top, olha só), voz do Reel rápida e animada; tom neutro até haver métricas do público. O humor nunca afirma algo falso.

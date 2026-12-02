@@ -32,11 +32,20 @@ def log(msg: str):
     print(f"[{pl.agora_brt():%d/%m %H:%M:%S}] {limpar(str(msg))}", flush=True)
 
 
+# Dois carrosséis por dia (decisão do dono, 30/11 a 01/12): o das 18h (principal, com o tema do dia) e o das 10h do dia seguinte.
+# Rodam um depois do outro: o segundo já enxerga o histórico do primeiro e não repete produto.
+EXECUCOES = [("carrossel 18h", []), ("carrossel 10h", ["--turno", "10h", "--hora", "10"])]
+
+
 def gerar_do_dia() -> None:
-    """Atualiza o código (git pull só se for avanço simples) e gera o carrossel. Falhas só vão para o log."""
+    """Atualiza o código (git pull só se for avanço simples) e gera os carrosséis do dia seguinte. Falhas só vão para o log."""
     subprocess.run(["git", "pull", "--ff-only", "-q"], capture_output=True, timeout=120)
-    r = subprocess.run([sys.executable, "postar_carrossel.py"], capture_output=True, text=True, timeout=900)
-    log(f"gerar carrossel (código {r.returncode}): {(r.stdout + r.stderr).strip()[-400:]}")
+    for nome, args in EXECUCOES:
+        try:
+            r = subprocess.run([sys.executable, "postar_carrossel.py", *args], capture_output=True, text=True, timeout=900)
+            log(f"gerar {nome} (código {r.returncode}): {(r.stdout + r.stderr).strip()[-400:]}")
+        except Exception as e:   # uma falha não impede a outra
+            log(f"gerar {nome}: erro {type(e).__name__}: {e}")
 
 
 def deve_gerar(agora, ultimo_dia) -> bool:
