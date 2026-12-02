@@ -45,3 +45,8 @@ estrutura e gancho, nunca para copiar ou reeditar.
 - **Sessão local = só quando a tarefa precisa do computador do dono**: navegador com login dele, app do Gemini, programa que exige Claude instalado no PC. A sessão de planejamento abre a sessão certa (o dono apenas toca em "Iniciar" no cartão, quando a plataforma pedir). Não mover para o local o que roda bem na nuvem ou no servidor.
 - **O dono decide só duas coisas:** (1) aprovar ou não o conteúdo, pelo Telegram; (2) gastos novos e acessos/senhas (sempre pelo formulário seguro ou variável de ambiente, nunca no chat). **Todo o resto é decisão do Claude** (estrutura, ferramentas, formato, ordem do trabalho): decidir, registrar aqui e seguir, sem perguntar.
 - Não criar conta nova nem serviço novo se o GitHub e o servidor atuais resolvem (ex.: nada de Google Drive: imagens e estado já ficam na branch `claude/autopost-dados`).
+
+## Música em Reels (decidido pelo dono em 02/12/2026)
+- Nenhum Reel usa música sem o dono saber qual é. Antes de usar qualquer faixa (licenciada pela Audio API do Instagram ou trilha livre de direitos), consultar o dono **no Telegram**: nome, artista, origem/licença, trecho ou link para ouvir, com botões Aprovar / Trocar. Só usar depois do toque em Aprovar.
+- Ordem de tentativa: (1) áudio licenciado anexado na criação do Reel pela Audio API (não dá para trocar o áudio depois de publicado); (2) trilha livre de direitos, com licença que permita uso comercial e a fonte registrada; (3) sem música. Nunca música com direitos autorais.
+- Reel só com fotos e texto animado é aceito, desde que o design seja muito bom.
