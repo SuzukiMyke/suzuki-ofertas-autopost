@@ -15,7 +15,7 @@ from artes.carrossel import resumo, slide_capa, slide_capa_simples, slide_final,
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
-from ofertas import awin, canal, shopee, usos
+from ofertas import amazon, awin, canal, shopee, usos
 from reels.roteiro import TETO_ATE
 from ofertas.ranking import (mesmo_tipo, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
@@ -82,7 +82,7 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
     """Ofertas do canal do dono (prioridade) e da Awin. Qualquer falha de uma fonte é só avisada: o carrossel sai com as outras."""
     saida: list[dict] = []
-    for nome, buscar in (("canal", canal.buscar_ofertas), ("awin", awin.buscar_ofertas)):
+    for nome, buscar in (("canal", canal.buscar_ofertas), ("awin", awin.buscar_ofertas), ("amazon", amazon.buscar_ofertas)):
         try:
             achadas = awin.escolher_ofertas(buscar(), historico, por_loja=3)
         except Exception as e:  # rede, formato, chave ausente...
