@@ -4,6 +4,7 @@ Nunca inventa característica, medida nem promessa.
 Tema do listão = o que conseguimos de verdade, no MESMO PATAMAR de preço (decisão do dono, 02/12/2026): nada de 3 produtos baratos
 + 1 caro "para fechar o valor". O gancho diz o teto de cada produto (barato) ou quanto cabe no total (mais caro)."""
 import math
+import re
 
 from artes.estilos import nome_exibicao
 
@@ -80,3 +81,43 @@ def fechamento(palavra: str) -> str:
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
     """[(tipo, texto)]: 'gancho', 'produto' (um por oferta) e 'final'."""
     return [("gancho", gancho(ofertas))] + [("produto", fala_produto(o)) for o in ofertas] + [("final", fechamento(palavra))]
+
+
+# ---------- texto para a VOZ: valores por extenso (a legenda continua mostrando "R$ 3.100") ----------
+_UN = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "catorze", "quinze",
+       "dezesseis", "dezessete", "dezoito", "dezenove"]
+_DZ = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"]
+_CT = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"]
+
+
+def _ate_999(n: int) -> str:
+    if n == 100:
+        return "cem"
+    c, r = divmod(n, 100)
+    partes = [_CT[c]] if c else []
+    if r:
+        partes.append(_UN[r] if r < 20 else _DZ[r // 10] + (f" e {_UN[r % 10]}" if r % 10 else ""))
+    return " e ".join(partes)
+
+
+def por_extenso(n: int) -> str:
+    """Inteiro de 0 a 999.999 em português (ex.: 3100 -> 'três mil e cem', 1250 -> 'mil duzentos e cinquenta')."""
+    if n == 0:
+        return "zero"
+    if n < 1000:
+        return _ate_999(n)
+    m, r = divmod(n, 1000)
+    mil = "mil" if m == 1 else f"{_ate_999(m)} mil"
+    if r == 0:
+        return mil
+    return f"{mil} e {_ate_999(r)}" if (r < 100 or r % 100 == 0) else f"{mil} {_ate_999(r)}"
+
+
+def para_voz(texto: str) -> str:
+    """Troca 'R$ 3.100' por 'três mil e cem reais' (a voz lê pontos e cifrão de forma errada). Centavos: 'R$ 49,90' -> 'quarenta e nove reais e noventa centavos'."""
+    def troca(m: re.Match) -> str:
+        reais = int(m.group(1).replace(".", ""))
+        cent = int(m.group(2)) if m.group(2) else 0
+        fala = f"{por_extenso(reais)} {'real' if reais == 1 else 'reais'}"
+        return fala + (f" e {por_extenso(cent)} {'centavo' if cent == 1 else 'centavos'}" if cent else "")
+    return re.sub(r"R\$\s*(\d[\d.]*)(?:,(\d{2}))?", troca, texto)

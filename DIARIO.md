@@ -14,6 +14,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · nuvem (mini-listão: regra de patamar e valores por extenso na voz)
+- Feito: conferi a regra nova de patamar (PR #49 e #50) e a skill `reel-listao`; `reels/roteiro.py` ganhou `por_extenso` e `para_voz`: a voz recebe "três mil e cem reais" no lugar de "R$ 3.100" (a legenda na tela continua com R$). Testes passando (105). Assumi o erro do gancho "menos de R$ 4.200": verdade na letra, enganoso no sentido.
+- Decidido (dono, via sessão local): tema nasce do que existe, todos no mesmo patamar (mais caro até 5x o mais barato); sem produto caro para "fechar o valor".
+- Pendente / quem precisa agir: **servidor** refaz a prévia do mini-listão no Telegram com a regra nova (sessão espera o dono aprovar no app). A nuvem **não consegue ouvir áudio**: o **dono** ouve a voz com valores acima de R$ 1.000 na prévia e diz se está natural.
+
 ## 2026-12-02 · local (estudo de vídeos)
 - Feito: lidos os relatórios novos do repositório privado; só 1 vídeo novo desde a última nota (Reel de segurança de servidor): `conhecimento/2026-12-02-reel-seguranca-de-servidor.md`. Os 4 reels de ~15 s de 01/12 já estavam na nota do listão.
 - Pendente: proposta de conferir segurança do servidor (SSH por chave, `.env`, portas, Docker) fica para a sessão do servidor, se o dono quiser.

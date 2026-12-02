@@ -34,6 +34,7 @@ Teste: *a pessoa toca em qualquer um dos produtos: o que eu disse bate?* Se não
 - Nome curto (`nomes.json` / `nome_exibicao`) + "para que serve" em **até 7 palavras**, só com o que o título da loja diz (`ofertas/usos.py`). Sem número, sem elogio.
 - Não sabe para que serve? Só o nome (e o desconto, se for 10% ou mais). **Melhor calar que inventar.**
 - O preço aparece na tela, vindo da API; não precisa ser falado.
+- **Valores na voz vão por extenso** (`roteiro.para_voz`: "R$ 3.100" vira "três mil e cem reais"); a legenda na tela mantém "R$ 3.100". A voz lê cifrão e ponto de milhar de forma errada.
 
 ## 4. Fecho e legenda
 - Fecho falado: "Comente {PALAVRA} que eu te mando os links." (palavra do dia, `postar_carrossel.palavra_do_post`).
