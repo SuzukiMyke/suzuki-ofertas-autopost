@@ -14,6 +14,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · nuvem (vocabulário da marca no código: "achado" só até R$ 100)
+- Feito: li `contexto-redes`. Carrossel: cada título tem forma "achado" e forma "oferta" (concordância certa) e usa "oferta" quando o mais caro passa de R$ 100; legenda "Ofertas de hoje" (sem "Achadinhos") e sem `#achadinhos` nesse caso; a palavra "ACHADO" do "Comente ..." não é usada em conjunto caro (cai para QUERO). Post de foto única e `previa_reel.py` seguem a mesma regra. `contexto.py` lê o bloco de contexto direto da skill (fonte única) e `ofertas/usos.py` o coloca no começo do prompt; a saída é validada por código (rejeita "achado", "barato", "oferta", "desconto", "promo", "link"...). Testes passando (111).
+- Não mexi: `gerar_artes.py` (script antigo manual, texto fixo "até R$ 100", sem uso na rotina) e os prompts de resumo de vídeo em `videos.py` (texto interno para o dono, não vai para rede social).
+- Pendente / quem precisa agir: nada do dono. Próximo carrossel gerado às 21h07 já usa a regra; o dono vê na prévia do Telegram antes de aprovar.
+
 ## 2026-12-02 · nuvem (mini-listão: regra de patamar e valores por extenso na voz)
 - Feito: conferi a regra nova de patamar (PR #49 e #50) e a skill `reel-listao`; `reels/roteiro.py` ganhou `por_extenso` e `para_voz`: a voz recebe "três mil e cem reais" no lugar de "R$ 3.100" (a legenda na tela continua com R$). Testes passando (105). Assumi o erro do gancho "menos de R$ 4.200": verdade na letra, enganoso no sentido.
 - Decidido (dono, via sessão local): tema nasce do que existe, todos no mesmo patamar (mais caro até 5x o mais barato); sem produto caro para "fechar o valor".

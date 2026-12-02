@@ -114,7 +114,7 @@ def test_id_do_carrossel_permite_varios_no_mesmo_dia():
 
 def test_titulos_do_teste_e_legenda_com_salvar_e_aviso():
     import postar_carrossel as pc
-    assert {e for e, _ in pc.TITULOS} == {"pergunta", "afirmacao"} and all("{n}" in m for _, m in pc.TITULOS)
+    assert {t[0] for t in pc.TITULOS} == {"pergunta", "afirmacao"} and all("{n}" in t[1] and "{n}" in t[2] for t in pc.TITULOS)
     ofertas = [{"id": "a", "titulo": "Fone Bluetooth Sem Fio", "loja": "Shopee", "fonte": "shopee"},
                {"id": "b", "titulo": "Tênis Corrida Azul", "loja": "adidas BR", "fonte": "awin"}]
     leg = pc.legenda_carrossel(ofertas, "Qual desses 2 achados você levaria?")
