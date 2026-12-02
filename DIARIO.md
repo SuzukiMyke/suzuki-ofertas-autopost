@@ -14,6 +14,9 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · nuvem (teste de ida e volta)
+- pytest = 93 testes passando; tarefa recebida da sessão local e concluída.
+
 ## 2026-12-02 · nuvem (esteira grátis do mini-listão: voz, legenda e clipe)
 - Feito: `reels/listao.py`, `reels/roteiro.py`, `reels/voz.py`, `reels/legenda.py`, `previa_listao.py`. Mini-listão de 3 produtos: gancho com número verdadeiro ("3 achados por menos de R$ X"), fala por produto (nome + "para que serve" filtrada), voz Piper local e grátis (opcional), legenda palavra por palavra, convite com a palavra do dia. Aceita um **clipe de vídeo por produto** (`clipes={id: arquivo}`): hoje usa a foto com zoom; quando houver clipe (IA paga, gravação própria ou vídeo oficial liberado), basta passar. Testes passando (93).
 - Decidido (dono, via sessão local): NÃO ativar o teste pago de IA de vídeo nem a cobrança da chave Veo por enquanto; o dono testa antes no Hermes. Esteira sem custo segue.
