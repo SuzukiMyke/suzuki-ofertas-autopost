@@ -14,6 +14,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (estudo de vídeos)
+- Feito: lidos os relatórios novos do repositório privado; só 1 vídeo novo desde a última nota (Reel de segurança de servidor): `conhecimento/2026-12-02-reel-seguranca-de-servidor.md`. Os 4 reels de ~15 s de 01/12 já estavam na nota do listão.
+- Pendente: proposta de conferir segurança do servidor (SSH por chave, `.env`, portas, Docker) fica para a sessão do servidor, se o dono quiser.
+
 ## 2026-12-02 · nuvem (teste de ida e volta)
 - pytest = 93 testes passando; tarefa recebida da sessão local e concluída.
 
