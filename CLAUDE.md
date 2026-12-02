@@ -54,3 +54,9 @@ estrutura e gancho, nunca para copiar ou reeditar.
   só o servidor ouve o Telegram (dois ouvintes quebram os botões de aprovação).
 - Para consultar outro modelo a partir do Claude Code: `hermes -z "<pergunta>" -m <modelo>` com as ferramentas desligadas
   (o modo `-z` pula as aprovações do Hermes).
+
+## Diário do projeto (decidido pelo dono em 02/12/2026)
+- `DIARIO.md` é a memória comum de todas as sessões (local, nuvem e servidor): a sessão local não consegue ler as conversas da nuvem, então **o que não está no repositório não existe para as outras sessões**.
+- **Ao começar:** ler `DIARIO.md` (as entradas de cima) e fazer `git pull`. **Antes de terminar qualquer trabalho:** acrescentar uma entrada no topo, com o que foi feito, o que foi decidido (e por quem) e o que está pendente ou espera o dono. Pode ir no mesmo PR do trabalho.
+- Curto e factual (3 a 6 linhas por entrada): isto não é burocracia (regra de ouro 1). Repositório público: nada de token, `chat_id`, IP ou dado pessoal.
+- Quando passar de ~150 linhas, mover as entradas antigas para `conhecimento/diario-ANTIGO.md`.
