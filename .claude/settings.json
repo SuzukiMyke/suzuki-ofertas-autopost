@@ -54,7 +54,9 @@
       "Bash(sort:*)",
       "Bash(diff:*)",
       "Bash(curl:*)",
-      "WebFetch"
+      "WebFetch",
+      "mcp__302cd20d-b1fc-4dff-8883-0fd206ad701b",
+      "mcp__6079cc98-0ca4-4e6b-897b-22cc943b6fbe"
     ]
   }
 }
