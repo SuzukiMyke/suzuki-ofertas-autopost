@@ -25,6 +25,16 @@ def test_calendario_de_temas():
     assert pc.tema_do_dia(date(2026, 12, 1), forcado="escolar") == "escolar" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
 
 
+def test_tabela_do_calendario_so_cita_temas_que_existem():
+    for r in pc.CALENDARIO:
+        assert r["turno"] in ("10h", "18h") and r["de"] <= r["ate"] and all(0 <= d <= 6 for d in r["dias"])
+        for t in (r["tema"] if isinstance(r["tema"], tuple) else (r["tema"],)):
+            assert t in pc.TEMAS, t
+    assert pc.tema_do_dia(date(2026, 12, 18), turno="10h") == "natal_decor" and pc.tema_do_dia(date(2026, 12, 18)) == "natal100"
+    assert pc.tema_do_dia(date(2026, 12, 29)) == "reveillon" and pc.tema_do_dia(date(2027, 1, 14)) == "escolar"
+    assert pc.tema_do_dia(date(2026, 12, 7)) is None and pc.tema_do_dia(date(2026, 12, 6)) is None   # segunda e domingo: sem tema
+
+
 def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     assert pc.palavra_do_post(date(2026, 12, 3), tema="natal50") == "PRESENTE"
     assert pc.palavra_do_post(date(2026, 12, 3), tema="escolar") == "ESCOLAR"

@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (calendário numa tabela só)
+- Feito: regras de dia/tema saíram do código solto e viraram a lista `CALENDARIO` em `postar_carrossel.py` (mesmo resultado, conferido dia a dia de nov/2026 a mar/2027); `CALENDARIO.md` na raiz com a tabela de dezembro e resumo de janeiro; teste confere a tabela.
+- Decidido (dono): regras de 03/12 (escolar só jan/fev, réveillon ter/qui desde 10/12 e sex 25/12, Natal nas sextas até 18/12).
+- Pendente: fundo próprio de réveillon e de escolar no Gemini; sextas de janeiro (inclusive 01/01) caem no combo, dono decide se 01/01 sai.
+
 ## 2026-12-03 · local (escolar só em janeiro; réveillon a partir de 10/12)
 - Feito: tema `reveillon` (10 itens até R$ 100, sem bebida, palavra REVEILLON) em terça/quinta (e sexta depois de 24/12) a partir de 10/12; sextas até 24/12 seguem Natal. Escolar só em janeiro e fevereiro.
 - Decidido (dono): em dezembro só Natal e réveillon. **Pendente:** fundo próprio de réveillon no Gemini (por ora usa o fundo de achados).
