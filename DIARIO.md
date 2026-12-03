@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (fonte maior nas capas de fundo liso)
+- Feito: `slide_capa_foto` agora começa em 132 (letra Anton) nos fundos lisos; fundos com faixa de madeira seguem limitados a 74. Encolhe sozinho se a frase não couber.
+- Decidido (dono): tamanho "maior" entre 92/112/132. Vale já na geração das 21h07.
+
 ## 2026-12-03 · local (fundos de embrulho e de achados; capa com foto sem tema)
 - Feito: mais dois fundos feitos no Gemini com prompts bem diferentes: **mesa de embrulho** (flat lay, ardósia cinza, papel kraft, fitas, alecrim) entrou na alternância dos presentes (natal50/natal100: lareira e embrulho); **achados** (vitrine em azul-marinho e amarelo, sacolas, carrinho, fones; sem texto) para os carrosséis **sem tema**, que antes usavam a capa desenhada por código (reprovada). Agora a capa sem tema é a foto com o título dividido em 2 linhas (`linhas_do_titulo`, 2ª linha em dourado). Se o arquivo do fundo faltar, volta à capa antiga.
 - Decidido (dono, 03/12): prompts distintos; fechar a janela "Salvar como" é com ele (Enter ou Esc; cuidado: o Esc também interrompe o comando da IA em andamento).
