@@ -113,7 +113,7 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                                       "verde", "vermelho", "vermelha", "branco", "branca", "dourado", "dourada", "grande", "pequeno", "mini", "casa", "árvore", "arvore",
                                       "boneco", "bonecos", "bola", "bolas", "pisca", "natal®"],
                         "arvore": True,
-                        "arvore": True, "fundos": [("brand/capas/natal-sala-sem-texto.jpg", 445), ("brand/capas/natal-azul-prata.jpg", None)],
+                        "arvore": True, "fundos": [("brand/capas/natal-sala-sem-texto.jpg", 445), ("brand/capas/natal-azul-prata.jpg", None), ("brand/capas/natal-mesa-ceia.jpg", None)],
                         "fundo_madeira": 445,
                         "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que *não podem faltar*", "na decoração de *Natal*"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
