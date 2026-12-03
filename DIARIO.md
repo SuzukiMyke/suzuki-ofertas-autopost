@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (automação do servidor funcionando de ponta a ponta)
+- Feito: o servidor carregou o código novo (pull + restart pelo SSH do PC do dono, que a IA pode usar: `ssh suzuki@<IP da rede de casa>` com chave; `sudo -n systemctl restart` funciona sem senha, `journalctl` não: usar `systemctl status suzuki-autopost -n 25`). A fila funcionou sozinha: o pedido da decoração (16 produtos) foi executado em ~3,5 min, a prévia foi ao Telegram e o dono aprovou. **Hoje: 10h = decoração de Natal (aprovada); 18h = carrossel de presentes até R$ 100 (aprovado antes; horário movido).**
+- Decidido (dono, 03/12): quando a IA precisar de algo no servidor, usa a fila ou o SSH; o dono não roda comando.
+- Pendente: nada do dono. A IA confere o resultado da fila lendo `fila_servidor.json` na branch de dados.
+
 ## 2026-12-03 · local (automação do servidor: fila de pedidos e atualização sozinha)
 - Feito: pedido do dono "automatizar até o impossível". `automacao.py` + `servidor.py`: (1) **fila de pedidos**: sessões local/nuvem escrevem em `fila_servidor.json` (branch de dados) e o servidor executa 1 pedido por minuto; só gera prévia de carrossel (`postar_carrossel.py`) com argumentos de lista fechada (`--turno`, `--hora`, `--tema`, `--produtos`; **sem `--forcar`**, sem comando livre); resultado volta no mesmo arquivo; erro avisa o dono no Telegram; nada é publicado sem Aprovar. (2) **atualização sozinha**: a cada 5 min o servidor faz `git fetch`/`pull --ff-only` da `main` e, se algum .py mudou e o código novo importa, reinicia o próprio processo (se não importar, avisa e segue com o antigo). 3 testes novos. Sem porta aberta (só conexões de saída).
 - Decidido (dono, 03/12): automatizar o máximo; quando precisar de comando no servidor, a IA usa a fila (ou o terminal SSH que ele deixa aberto), não o dono.
