@@ -68,13 +68,15 @@ DECOR_EVITA = ["saco", "saquinho", "organza", "embalagem", "roupa", "boneca", "a
 TEMAS["natal50"] = {"min_preco": 15, "max_preco": 50, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                     "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                     "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                    "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 50"),
-                                ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
+                    "fundo": "brand/capas/natal-presentes-sem-texto.jpg", "fundo_madeira": 340,
+                    "titulos": [("foto", "Ideias de presente de Natal até R$ 50", ("Ideias de presente de Natal", "*até R$ 50*"), None),
+                                ("foto", "Ainda não comprou o presente de Natal? Olha essas ideias", ("Ainda não comprou", "*o presente de Natal?*"), None)]}
 TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                      "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                      "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                     "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 100"),
-                                 ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
+                     "fundo": "brand/capas/natal-presentes-sem-texto.jpg", "fundo_madeira": 340,
+                     "titulos": [("foto", "Ideias de presente de Natal até R$ 100", ("Ideias de presente de Natal", "*até R$ 100*"), None),
+                                 ("foto", "Ainda não comprou o presente de Natal? Olha essas ideias", ("Ainda não comprou", "*o presente de Natal?*"), None)]}
 # Variedade na decoração (dono, 02/12/2026: "itens diferentes"): cada produto cai numa categoria pelo título (a primeira que combinar) e o carrossel
 # limita quantos itens da mesma categoria entram (2; se faltar produto, sobe até 4).
 CATEGORIAS_DECOR = [
