@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pipeline as pl
 import telegram_bot as tg
-from artes.carrossel import resumo, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
+from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
@@ -80,8 +80,8 @@ TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": T
                         "exige": DECOR_EXIGE, "evita": DECOR_EVITA, "nota_min": 4.5, "vendas_min": 50,
                         "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "enfeite", "papai", "noel", "decorativo", "decorativa", "festa", "família", "feliz", "artificial", "luxo"],
                         "arvore": True,
-                        "titulos": [("frase", "Ainda não está satisfeito com a sua decoração de Natal? Então olha isso aqui",
-                                     ("AINDA NÃO ESTÁ", "SATISFEITO COM SUA", "DECORAÇÃO DE NATAL?"), "ENTÃO OLHA ISSO AQUI")]}
+                        "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
+                        "titulos": [("foto", "Decoração de Natal? Olha isso.", ("Decoração de Natal?", "Olha isso."), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -312,7 +312,11 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
             o["uso"] = mapa_usos[o["id"]]
     palavra = palavra_do_post(quando, turno, barato, tema)
     # Capa chamativa SEM produto nem preço (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta; os produtos vêm nas lâminas seguintes.
-    lam = [slide_capa_tema(TEMAS[tema]["capa"], kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
+    if tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
+        capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa)
+    else:
+        capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
+    lam = [capa] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
     desloca = 1
     lam.append(slide_final(palavra))
     TMP.mkdir(parents=True, exist_ok=True)

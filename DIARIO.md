@@ -15,6 +15,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (capa com foto do Gemini e frase curta)
+- Feito: teste com o app do Gemini no PC do dono (sem custo): cena de Natal. A primeira versão tinha a frase dentro da imagem; o dono achou muito texto e muito grande. Nova ideia dele: "Decoração de Natal? Olha isso." Gerei o fundo SEM texto (conversa nova; ao editar a imagem anterior o Gemini mantém o texto) e escrevo a frase por cima no código (`slide_capa_foto`, `brand/capas/natal-sala-sem-texto.jpg`): frase no terço de cima, selo amarelo pequeno, "ARRASTE". Tema `natal_decor` usa essa capa; se o arquivo faltar, cai na capa desenhada.
+- Como pegar imagem do Gemini quando "Baixar" não salva: "compartilhar" → link público → abrir no navegador do app → canvas + download; o arquivo fica em `AppData/Local/Claude-Data/*/downloads-under-way/` (abre como PNG) e deixa uma janela "Salvar como" aberta (cancelar).
+- Decidido (dono, 02/12): capa simples, frase curta, sem "TOP N" na decoração. Pesquisa de skills de design: nenhuma serve (canvas-design é arte de galeria; o ganho real é foto de fundo do Gemini).
+- Pendente: dono roda no servidor a regeneração das 10h de 03/12 (`--tema natal_decor`) e aprova a prévia; fundos sem texto para presentes e escolar (opcional).
+
 ## 2026-12-02 · local (capa da decoração: "Ainda não está satisfeito...")
 - Feito: capa e título da decoração de Natal agora dizem "Ainda não está satisfeito com a sua decoração de Natal? Então olha isso aqui" (3 linhas + selo + árvore). `slide_capa_tema` aceita 3 linhas e ajusta a fonte para caber.
 - Decidido (dono, 02/12): essa é a frase da capa de decoração.
