@@ -15,6 +15,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (biblioteca de fundos sem custo; capa dos presentes)
+- Feito: o dono não quer gasto agora (API do Gemini só quando o canal evoluir) e precisa que funcione sem ele no PC. Solução **grátis**: gerar os fundos de capa no app do Gemini (sem texto) **uma vez, com o PC dele ligado**, guardar em `brand/capas/` e reaproveitar; o servidor escreve a frase por cima. Fundos prontos: `natal-sala-sem-texto.jpg` (decoração) e `natal-presentes-sem-texto.jpg` (presentes). Capas dos presentes (natal50/natal100) agora usam a foto: "Ideias de presente de Natal / até R$ X" e "Ainda não comprou / o presente de Natal?" (alternam por data).
+- Como extrair a imagem do Gemini (app): Nova conversa → pedido sem texto → compartilhar → link público (na área de transferência) → abrir no navegador do app → `canvas` + `<a download>` → o arquivo aparece em `AppData/Local/Claude-Data/*/downloads-under-way/` (abre como PNG) → salvar em `brand/capas/`. Envio para `127.0.0.1` pela página do Gemini é bloqueado; o Chrome pede aprovação por domínio. Cada extração deixa uma janela "Salvar como" aberta no app (só cosmético).
+- Decidido (dono, 03/12): sem custo agora; API de imagem só depois que o canal crescer (custo de referência: cerca de US$ 0,04 por imagem).
+- Pendente: mais fundos quando o dono estiver no PC: material escolar (a partir de 20/12), achados normais e variações da sala.
+
 ## 2026-12-03 · local (atualização de segurança conferida; imagens sem o PC)
 - Feito: o dono colou o log do `upgrade-seguranca`: rodou às 04h20 e terminou com sucesso (só o aviso padrão de "sessões com binários antigos"). Conferi pelo SSH: **sem `reboot-required`**, serviço `suzuki-autopost` ativo, uptime de 1 semana e 4 dias. Pendência de segurança fechada; falta só o endurecimento (SSH sem senha, ufw), com o dono presente.
 - Esclarecimento: o SSH do **Git Bash** (ferramenta Bash) não tem a chave e dá "Permission denied (publickey)"; o SSH que funciona é o do **PowerShell** num terminal aberto pela IA (`mcp__terminal__run_in_terminal`, IP da rede de casa, `BatchMode=yes`). A IA não digita no terminal que o dono abriu (só em abas dela).
