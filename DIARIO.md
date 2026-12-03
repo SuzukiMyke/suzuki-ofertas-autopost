@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (capa final da decoração: Anton, frase nova, madeira encurtada)
+- Feito: o dono pediu a frase **"Pra você arrasar na decoração de Natal esse ano"** na capa. Comparei 3 fontes (Poppins, Anton, Playfair) e ele escolheu a **Anton** (condensada; Google Fonts, SIL OFL; `brand/fontes/Anton-Regular.ttf` + licença; a Poppins saiu do repositório). A faixa de madeira do fundo do Gemini foi encurtada para terminar logo abaixo da frase (`slide_capa_foto(madeira_ate=445, altura_madeira=330)`): a cena sobe, fica maior e sobra menos madeira. Texto pequeno (2 linhas, branca e dourada), sem tarja nem degradê. O Canva ficou só como amostra (efeito grande atrás da frase e fonte: reprovado).
+- Decidido (dono, 03/12): fonte B (Anton); encurtar a madeira até a frase.
+- Pendente: dono roda no servidor a regeneração das 10h de 03/12 (`--tema natal_decor`) e aprova a prévia; depois, se gostar, a Anton pode ir para as outras capas.
+
 ## 2026-12-03 · local (fonte Poppins nas capas)
 - Feito: o dono pediu para trocar a fonte das capas. Baixei a **Poppins ExtraBold** (Google Fonts, SIL OFL, 155 KB) para `brand/fontes/` com a licença (`Poppins-OFL.txt`); `artes/carrossel.py` → `fonte_marca()` usa essa fonte (igual no PC e no servidor) na capa com foto; se o arquivo faltar, cai na Inter/Arial. Só a capa com foto usa a Poppins por enquanto (os slides de produto e o último continuam com a Inter).
 - Decidido (dono, 02/12): trocar a fonte (aprovou baixar o arquivo).
