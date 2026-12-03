@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (capa em frase de conversa)
+- Feito: o dono pediu tirar o "TOP 8" da decoração de Natal. A capa agora tem frase no selo: decoração = "AINDA NÃO MONTOU A DECORAÇÃO? / OLHA ISSO AQUI" (ou "FALTA DECORAR PRO NATAL? / OLHA ESSAS IDEIAS"), com árvore; presentes ganharam "AINDA NÃO COMPROU O PRESENTE? / OLHA ESSAS IDEIAS" além de "TOP N" e "ATÉ R$ X" (roda por data). A legenda usa a mesma frase como título.
+- Decidido (dono, 02/12): capa de decoração em tom de conversa, sem número.
+- Pendente: dono rodar no servidor a regeneração do carrossel das 10h de 03/12 com `--tema natal_decor` e aprovar a prévia nova.
+
 ## 2026-12-02 · local (presente de verdade, decoração de Natal, escolar adiado)
 - Feito: o dono reprovou o carrossel de Natal das 18h de 03/12 (saquinho, roupa de boneca, meias de Papai Noel). Corrigido: tema de presentes agora **exige** título de algo que se dá de presente (perfume, body splash, garrafa, caneca, carteira, bolsa, kit de skincare, necessaire...), **recusa** embalagem, boneca, decoração, pet, ferramenta, e só aceita produto com nota 4,6+ e 100+ vendas. Novo tema **decoração de Natal** (guirlanda, pisca-pisca, enfeites, meias e botas de Papai Noel; nota 4,5+): palavras do próprio tema não contam como "mesmo tipo" na regra de variedade. Calendário: sexta 10h = decoração de Natal; sexta 18h = presentes (semanas alternadas: até R$ 100 e até R$ 50). **Material escolar adiado:** pronto e testado, mas só entra de 20/12 a fevereiro (dono: cedo demais).
 - Decidido (dono, 02/12): presente tem de ser um presente legal para dar a uma pessoa; decoração de Natal vira carrossel próprio; escolar só perto do fim do ano.

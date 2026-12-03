@@ -129,8 +129,7 @@ def _cola(img, camada, cx, cy, graus):
     img.alpha_composite(r, (int(cx - r.width / 2), int(cy - r.height / 2)))
 
 
-def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | None = None) -> Image.Image:
-    arvore = linhas is not None   # título próprio (ex.: decoração de Natal): árvore no lugar da caixa de presente
+def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | None = None, selo: str | None = None, arvore: bool = False) -> Image.Image:
     """Capa de tema sazonal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva/temática e mensagem de impacto.
     capa = 'natal' | 'escolar'; kind = 'top' ("TOP 8", sem valor fixo) | 'ate' ("ATÉ R$ 50")."""
     import random
@@ -181,8 +180,12 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
     for texto, f, y in ((linhas[0], f1, 390), (linhas[1], f2, 530)):
         d.text((cx + 5, y + 7), texto, font=f, fill=sombra, anchor="mm")
         d.text((cx, y), texto, font=f, fill="white", anchor="mm")
-    fb = fonte("Inter-Black.otf", 128)
-    tb = f"TOP {n}" if kind == "top" else f"ATÉ R$ {teto}"
+    tb = selo or (f"TOP {n}" if kind == "top" else f"ATÉ R$ {teto}")
+    tam_b = 128
+    fb = fonte("Inter-Black.otf", tam_b)
+    while d.textlength(tb, font=fb) > W - 230 and tam_b > 50:   # frase do selo longa: reduz a fonte até caber
+        tam_b -= 4
+        fb = fonte("Inter-Black.otf", tam_b)
     wb = d.textlength(tb, font=fb)
     d.rounded_rectangle([cx - wb / 2 - 70, 640, cx + wb / 2 + 70, 800], 80, fill=AMARELO)
     d.text((cx, 722), tb, font=fb, fill=(120, 0, 12) if natal else AZUL, anchor="mm")
@@ -215,7 +218,7 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
         d = ImageDraw.Draw(img)
     fa = fonte("Inter-Black.otf", 42)
     unidade = "IDEIAS" if natal else "ITENS"
-    ta = f"{n} {unidade}  ·  ARRASTE  >" if kind != "top" else "ARRASTE PARA VER  >"
+    ta = f"{n} {unidade}  ·  ARRASTE  >" if kind == "ate" else "ARRASTE PARA VER  >"
     wa = d.textlength(ta, font=fa)
     d.rounded_rectangle([cx - wa / 2 - 44, 1195, cx + wa / 2 + 44, 1285], 45, fill=(60, 0, 8) if natal else (0, 20, 60))
     d.text((cx, 1240), ta, font=fa, fill="white", anchor="mm")
