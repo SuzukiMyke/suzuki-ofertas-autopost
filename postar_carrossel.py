@@ -82,9 +82,6 @@ TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": T
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
                         "titulos": [("foto", "Decoração de Natal? Olha isso.", ("Decoração de Natal?", "Olha isso."), None)]}
-# Decoração tem muita coisa (dono, 02/12/2026), mas a API do Instagram só aceita 10 imagens por carrossel (capa + 8 produtos + último slide): "parte 2" é outro
-# carrossel, na mesma sexta, que não repete produto (o histórico do primeiro já está salvo quando este é gerado).
-TEMAS["natal_decor2"] = dict(TEMAS["natal_decor"], titulos=[("foto", "Mais decoração de Natal? Tem mais.", ("Mais decoração de Natal?", "Tem mais."), None)])
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -97,8 +94,8 @@ def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | No
     if forcado:
         return forcado if forcado in TEMAS else None
     natal = quando.weekday() == 4 and quando.month == 12 and quando.day <= 24   # sexta de dezembro, até a véspera de Natal
-    if turno:   # sexta: 10h = DECORAÇÃO de Natal (parte 1) e 12h = parte 2
-        return ("natal_decor2" if turno == "12h" else "natal_decor") if natal else None
+    if turno:   # sexta, 10h: ideias de DECORAÇÃO de Natal
+        return "natal_decor" if natal else None
     if natal:   # sexta, 18h: presentes; semanas alternadas: até R$ 100 e até R$ 50
         return "natal100" if quando.isocalendar()[1] % 2 else "natal50"
     tema = TEMA_POR_DIA.get(quando.weekday())
@@ -354,8 +351,4 @@ if __name__ == "__main__":
     turno = sys.argv[sys.argv.index("--turno") + 1] if "--turno" in sys.argv else ""
     hora = int(sys.argv[sys.argv.index("--hora") + 1]) if "--hora" in sys.argv else None
     tema = sys.argv[sys.argv.index("--tema") + 1] if "--tema" in sys.argv else None
-    if "--so-tema" in sys.argv and not tema:   # só gera se o calendário tiver tema para este turno (ex.: parte 2 da decoração só na sexta de Natal)
-        previsto = pl.data_do_post(hora=hora if hora is not None else pl.HORA_CARROSSEL)
-        if not tema_do_dia(previsto, turno):
-            sys.exit(f"Sem tema para o turno {turno or 'principal'} em {previsto:%d/%m}: nada a gerar.")
     gerar(n, agora="--agora" in sys.argv, forcar="--forcar" in sys.argv, prever="--prever" in sys.argv, turno=turno, hora=hora, tema_forcado=tema)
