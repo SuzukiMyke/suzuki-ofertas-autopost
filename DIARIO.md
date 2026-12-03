@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (CTA padrão = variante da pesquisa)
+- Feito: o dono escolheu a variante **"pesquisa"** como padrão do último slide: COMENTE “PALAVRA” / pra receber o link / etiqueta ATENÇÃO / segue o perfil ANTES de comentar pro link chegar certinho. A variante `dono` continua disponível (`variante="dono"`).
+- Decidido (dono, 03/12): variante da pesquisa.
+- Pendente: conferir no celular do dono se quem não segue cai em "solicitações de mensagem" (a frase promete que o link chega "certinho" para quem segue). Valem já no próximo carrossel gerado (21h07).
+
 ## 2026-12-03 · local (CTA do último slide: texto do dono + pesquisa nos perfis)
 - Feito: o dono mudou o CTA para **COMENTE “PALAVRA” / pra receber o link / Atenção, já segue o perfil para economizar!** (sem o @) e pediu para pesquisar como os perfis de achadinhos e de **canais de ofertas** fazem. Abri 10 posts no Instagram dele (Chrome, só leitura): dois perfis grandes (13 a 15 mil comentários por carrossel) pedem "COMENTE/DIGITE PALAVRA para receber o link" + "**SEGUE ANTES DE COMENTAR** para a mensagem chegar certa"; canais de ofertas usam "entre no canal (é grátis)", "COMENTE EU QUERO" e "economizar". Nota em `conhecimento/cta-perfis-de-ofertas-2026-12-03.md`.
 - `VARIANTES_CTA` (`artes/carrossel.py`): `dono` (padrão, texto exato dele) e `pesquisa` ("ATENÇÃO / segue o perfil ANTES de comentar pro link chegar certinho"), para testar depois com os números do Metricool.
