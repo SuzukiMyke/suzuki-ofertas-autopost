@@ -136,12 +136,16 @@ TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": Tru
 # dias: weekday() (segunda=0 ... domingo=6); de/ate: (mês, dia) inclusive; turno: "10h" ou "18h"; tema: nome em TEMAS, ou (tema_semana_ímpar, tema_semana_par) pela semana ISO.
 # Ver CALENDARIO.md para a tabela dia a dia.
 CALENDARIO = [
-    {"dias": (4,),      "de": (12, 8),  "ate": (12, 24), "turno": "10h", "tema": "natal_decor"},                 # sexta 10h: decoração de Natal (a de 04/12 não, já saiu na quinta 03/12)
-    {"dias": (4,),      "de": (12, 1),  "ate": (12, 24), "turno": "18h", "tema": ("natal100", "natal50")},      # sexta 18h: presentes, semanas alternadas
-    {"dias": (1, 3, 4), "de": (12, 10), "ate": (12, 31), "turno": "18h", "tema": "reveillon"},                  # réveillon: terça, quinta e sexta depois do Natal
-    {"dias": (1, 3),    "de": (1, 1),   "ate": (2, 29),  "turno": "18h", "tema": "escolar"},                    # material escolar: só janeiro e fevereiro
-    {"dias": (2,),      "de": (1, 1),   "ate": (12, 31), "turno": "18h", "tema": "ate30"},                      # quarta: achados até R$ 30
-    {"dias": (4,),      "de": (1, 1),   "ate": (12, 31), "turno": "18h", "tema": "combo200"},                   # sexta (fora do Natal): combo até R$ 200
+    # Até 04/12 vale o desenho antigo (10h livre, tema às 18h): a prévia de sexta 04/12 já foi gerada e aprovada assim.
+    {"dias": (4,),      "de": (12, 1),  "ate": (12, 4),  "turno": "18h", "tema": ("natal100", "natal50")},
+    {"dias": (2, 4),    "de": (12, 1),  "ate": (12, 4),  "turno": "10h", "tema": None},                          # 10h de 02/12 e 04/12: sem tema (valem as regras de 10h abaixo só de 05/12 em diante)
+    # Dono (03/12/2026): o tema do dia vai às 10h (pico de audiência no Metricool) e o achados comum às 18h. Comparar o alcance depois de ~2 semanas.
+    {"dias": (4,),      "de": (12, 5),  "ate": (12, 24), "turno": "10h", "tema": ("natal100", "natal50")},      # sexta 10h: presentes (têm prazo de entrega), semanas alternadas
+    {"dias": (4,),      "de": (12, 8),  "ate": (12, 24), "turno": "18h", "tema": "natal_decor"},                 # sexta 18h: decoração de Natal
+    {"dias": (1, 3, 4), "de": (12, 10), "ate": (12, 31), "turno": "10h", "tema": "reveillon"},                  # réveillon: terça, quinta e sexta depois do Natal
+    {"dias": (1, 3),    "de": (1, 1),   "ate": (2, 29),  "turno": "10h", "tema": "escolar"},                    # material escolar: só janeiro e fevereiro
+    {"dias": (2,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "ate30"},                      # quarta: achados até R$ 30
+    {"dias": (4,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "combo200"},                   # sexta (fora do Natal): combo até R$ 200
 ]
 
 

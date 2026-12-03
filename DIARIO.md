@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (tema às 10h, achados às 18h)
+- Feito: `CALENDARIO` agora põe o tema do dia às 10h (pico de audiência no Metricool) e o achados comum às 18h, valendo a partir de 05/12; sexta: presentes 10h, decoração 18h. `CALENDARIO.md` regenerado.
+- Decidido (dono: "o que achar melhor"). **Pendente:** comparar o alcance de 10h e 18h no Metricool em ~2 semanas; se igual, pode voltar.
+
 ## 2026-12-03 · local (servidor endurecido)
 - Conferido e feito com o dono presente: senha do SSH já desligada, `ufw` ativo (SSH só da rede interna), Docker 29.10.0 -> 29.10.1 e `libtiff6` atualizados; ponte e `suzuki-mobile-worker` voltaram sozinhos, autopost ativo. O contêiner antigo `media-b3-a2` (só `sleep`) não voltou: sem uso.
 - Decidido (dono): calendário mês a mês (feito em `CALENDARIO.md`, PR #91). Próximo: conferir o calendário de dezembro com o dono.
