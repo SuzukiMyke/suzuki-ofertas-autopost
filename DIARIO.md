@@ -15,6 +15,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (calendário de temas, material escolar, capas "TOP N", find-skills)
+- Feito: calendário de temas do carrossel principal: **terça e quinta = material escolar** (Shopee e Amazon, filtro por palavras do título para tirar ruído tipo "lápis de olho"), **quarta = até R$ 30**, **sexta = Natal (1 vez por semana, dia de maior público no Metricool: sexta, pico às 10h) até 24/12**; o das 10h da sexta = presentes de R$ 40 a R$ 100; depois de 24/12 a sexta volta ao combo de R$ 200. Capa sem valor fixo: o selo roda entre "TOP 8" e "ATÉ R$ X" (Natal) e "TOP 8" (escolar). Capas de tema desenhadas em código (`slide_capa_tema`: natal e escolar). Legenda e hashtags do tema; palavra do "Comente": PRESENTE / ESCOLAR. Prévia real conferida no PC (escolar, 8 produtos).
+- Skill `find-skills` copiada de vercel-labs/skills (MIT), auditada, em `.claude/skills/find-skills/` com `ORIGEM.md`: sem `-y`/`-g`, nenhuma skill de terceiros entra sem leitura e OK do dono.
+- Decidido (dono, 02/12): capa sem valor fixo ("top 5/8/10"); Natal uma vez por semana, já nesta semana; material escolar como novo tema.
+- Pendente: primeiro Natal sai sexta 04/12 (gerado quinta 03/12 às 21h07); primeiro escolar sai quinta 03/12 às 18h (gerado hoje). A Amazon entra no tema escolar só no servidor (chaves). Pesquisar skills úteis no skills.sh (só leitura).
+
 ## 2026-12-02 · local (tema de Natal e capa festiva)
 - Feito: a capa genérica foi reprovada pelo dono ("péssimo"). Novo tema de **presentes de Natal** até 24/12: carrossel principal `natal50` ("N presentes de Natal até R$ 50") e o das 10h `natal100` (R$ 40 a R$ 100); quarta (até R$ 30) e sexta (combo R$ 200) mantêm o tema do dia. Busca por palavras de presente na Shopee (não usa canal/Awin/Amazon nesse tema); palavra do "Comente" = PRESENTE; legenda "Ideias de presente de Natal" e hashtags `#presentedenatal #natal #ofertas` (sem "achado"). Capa festiva desenhada em código (`slide_capa_natal`): fundo vermelho com bolas e neve, "PRESENTES DE NATAL / ATÉ R$ 50", caixa de presente, sem produto na capa. Prévia real conferida no PC (8 produtos R$ 4,99 a R$ 33,99).
 - Decidido (dono, 02/12): capa com imagem que chame atenção e mensagem de impacto; Natal como tema (até R$ 50 ou R$ 100); produto caro nunca é "achado".
