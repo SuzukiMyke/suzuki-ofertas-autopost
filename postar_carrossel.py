@@ -116,6 +116,18 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                         "arvore": True, "fundos": [("brand/capas/natal-sala-sem-texto.jpg", 445), ("brand/capas/natal-azul-prata.jpg", None), ("brand/capas/natal-mesa-ceia.jpg", None)],
                         "fundo_madeira": 445,
                         "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que *não podem faltar*", "na decoração de *Natal*"), None)]}
+# Réveillon (dono, 03/12/2026: em dezembro só Natal; depois do dia 15, coisas de réveillon; escolar só em janeiro). Só produto de festa/virada, nada de bebida.
+BUSCAS_REVEILLON = ["decoração réveillon", "kit réveillon", "taça acrílico dourada", "balão número ano novo", "chapéu de ano novo", "tiara ano novo", "confete festa",
+                    "pisca pisca dourado", "balão metalizado dourado", "painel feliz ano novo", "vela ano novo", "enfeite de mesa ano novo", "cortina metalizada dourada",
+                    "faixa feliz ano novo", "kit festa ano novo", "copo dourado descartável", "prato descartável dourado", "bola de espelho"]
+REVEILLON_EXIGE = ["réveillon", "reveillon", "ano novo", "2027", "dourad", "prateado", "metalizad", "taça", "taca", "confete", "balão", "balao", "painel", "cortina", "tiara", "chapéu", "chapeu"]
+REVEILLON_EVITA = ["natal", "natalin", "papai noel", "adulto", "sexy", "fantasia", "lingerie", "vinho", "champanhe", "espumante", "cerveja", "bebida", "automotivo", "carro", "infantil", "aniversário", "aniversario", "chá de", "cha de"]
+TEMAS["reveillon"] = {"n": 10, "min_preco": 10, "max_preco": 100, "buscas": BUSCAS_REVEILLON, "so_buscas": True, "palavra": "REVEILLON",
+                      "rotulo": "Ideias para o Réveillon", "hashtags": ["#reveillon", "#anonovo", "#ofertas"],
+                      "exige": REVEILLON_EXIGE, "evita": REVEILLON_EVITA, "nota_min": 4.5, "vendas_min": 50,
+                      "fundos": [("brand/capas/achados-fundo.jpg", None)],   # TODO: fundo próprio de réveillon feito no Gemini (dourado/prata)
+                      "titulos": [("foto", "Tudo para o seu Réveillon", ("Tudo para o seu", "*Réveillon*"), None),
+                                  ("foto", "Ideias para virar o ano com estilo", ("Ideias para virar", "*o ano com estilo*"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -154,6 +166,8 @@ def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | No
         return "natal_decor" if natal and quando.day >= 8 else None
     if natal:   # sexta, 18h: presentes; semanas alternadas: até R$ 100 e até R$ 50
         return "natal100" if quando.isocalendar()[1] % 2 else "natal50"
+    if _reveillon(quando) and quando.weekday() in (1, 3, 4):   # a partir do dia 10 (sexta fica no Natal até 24/12), terça/quinta/sexta: réveillon no lugar do escolar/combo
+        return "reveillon"
     tema = TEMA_POR_DIA.get(quando.weekday())
     if tema == "escolar" and not _escolar_liberado(quando):   # material escolar: só perto do fim do ano (dono, 02/12/2026)
         return None
@@ -161,8 +175,12 @@ def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | No
 
 
 def _escolar_liberado(quando) -> bool:
-    """Material escolar: preparado e testado, mas só entra no calendário de 20/12 a fevereiro (dono, 02/12/2026: cedo demais agora)."""
-    return (quando.month == 12 and quando.day >= 20) or quando.month in (1, 2)
+    """Material escolar: preparado e testado, mas só entra no calendário em janeiro e fevereiro (dono, 03/12/2026: em dezembro só Natal e réveillon)."""
+    return quando.month in (1, 2)
+
+
+def _reveillon(quando) -> bool:
+    return quando.month == 12 and quando.day >= 10
 
 
 def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:

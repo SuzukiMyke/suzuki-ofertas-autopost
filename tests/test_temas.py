@@ -7,8 +7,10 @@ from ofertas import usos
 def test_calendario_de_temas():
     assert pc.tema_do_dia(date(2026, 12, 1)) is None               # terça: escolar ainda NÃO (só a partir de 20/12)
     assert pc.tema_do_dia(date(2026, 12, 3)) is None               # quinta
-    assert pc.tema_do_dia(date(2026, 12, 22)) == "escolar"         # terça, perto do fim do ano
-    assert pc.tema_do_dia(date(2026, 12, 24)) == "escolar"         # quinta
+    assert pc.tema_do_dia(date(2026, 12, 8)) is None               # terça 08/12: escolar não entra em dezembro; réveillon só a partir do dia 10
+    assert pc.tema_do_dia(date(2026, 12, 10)) == "reveillon"       # quinta 10/12: começa o réveillon
+    assert pc.tema_do_dia(date(2026, 12, 22)) == "reveillon"       # terça depois do dia 15: réveillon
+    assert pc.tema_do_dia(date(2026, 12, 24)) == "reveillon"       # quinta
     assert pc.tema_do_dia(date(2027, 1, 12)) == "escolar"          # janeiro
     assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
     assert pc.tema_do_dia(date(2026, 12, 4)) == "natal100"         # sexta de dezembro: presentes (semana ímpar: até R$ 100)
@@ -16,7 +18,7 @@ def test_calendario_de_temas():
     assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") is None            # esta sexta o das 10h fica livre (a decoração já saiu na quinta 03/12)
     assert pc.tema_do_dia(date(2026, 12, 11), turno="10h") == "natal_decor"   # a partir da semana que vem: sexta 10h = decoração de Natal
     assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
-    assert pc.tema_do_dia(date(2026, 12, 25)) == "combo200"        # depois de 24/12 a sexta volta ao combo
+    assert pc.tema_do_dia(date(2026, 12, 25)) == "reveillon"       # depois de 24/12 a sexta vira réveillon
     assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
     assert pc.tema_do_dia(date(2026, 11, 27)) == "combo200"
     assert pc.tema_do_dia(date(2026, 12, 5)) is None               # sábado: normal
@@ -31,7 +33,7 @@ def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
     leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
     assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
-    for nome in ("natal50", "natal100", "natal_decor", "escolar"):
+    for nome in ("natal50", "natal100", "natal_decor", "reveillon", "escolar"):
         for kind, modelo, *_ in pc.TEMAS[nome]["titulos"]:
             assert kind in ("top", "ate", "frase", "foto") and "achad" not in modelo.lower()
 

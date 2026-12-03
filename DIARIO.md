@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (escolar só em janeiro; réveillon a partir de 10/12)
+- Feito: tema `reveillon` (10 itens até R$ 100, sem bebida, palavra REVEILLON) em terça/quinta (e sexta depois de 24/12) a partir de 10/12; sextas até 24/12 seguem Natal. Escolar só em janeiro e fevereiro.
+- Decidido (dono): em dezembro só Natal e réveillon. **Pendente:** fundo próprio de réveillon no Gemini (por ora usa o fundo de achados).
+
 ## 2026-12-03 · local (fonte maior nas capas de fundo liso)
 - Feito: `slide_capa_foto` agora começa em 132 (letra Anton) nos fundos lisos; fundos com faixa de madeira seguem limitados a 74. Encolhe sozinho se a frase não couber.
 - Decidido (dono): tamanho "maior" entre 92/112/132. Vale já na geração das 21h07.
