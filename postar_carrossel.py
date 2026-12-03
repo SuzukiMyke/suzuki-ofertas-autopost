@@ -80,8 +80,8 @@ TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": T
                         "exige": DECOR_EXIGE, "evita": DECOR_EVITA, "nota_min": 4.5, "vendas_min": 50,
                         "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "enfeite", "papai", "noel", "decorativo", "decorativa", "festa", "família", "feliz", "artificial", "luxo"],
                         "arvore": True,
-                        "titulos": [("frase", "Pra quem ainda não montou a decoração de Natal: olha isso aqui", ("AINDA NÃO MONTOU", "A DECORAÇÃO?"), "OLHA ISSO AQUI"),
-                                    ("frase", "Falta decorar a casa pro Natal? Olha essas ideias", ("FALTA DECORAR", "PRO NATAL?"), "OLHA ESSAS IDEIAS")]}
+                        "titulos": [("frase", "Ainda não está satisfeito com a sua decoração de Natal? Então olha isso aqui",
+                                     ("AINDA NÃO ESTÁ", "SATISFEITO COM SUA", "DECORAÇÃO DE NATAL?"), "ENTÃO OLHA ISSO AQUI")]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
