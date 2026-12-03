@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (terceiro fundo: mesa de ceia)
+- Feito: fundo **mesa de ceia** (parede verde-floresta, toalha vinho, velas, romãs e tangerinas; sem árvore, lareira ou presentes): `brand/capas/natal-mesa-ceia.jpg`. A decoração agora alterna entre 3 fundos bem diferentes (sala com lareira, azul e prata, mesa de ceia). Capas conferidas renderizadas.
+- Observação: a janela "Salvar como" do download volta a cada extração; ela é uma janela do Explorador de Arquivos mas a ferramenta de controle barra o clique ("Claude overlay intercepted"), então não dá para a IA fechá-la. O dono cancela quando passar (ou ignora; não atrapalha o resto). Arrastar a janela do Gemini também é barrado (Explorador só aceita clique simples).
+- Pendente: fundo de mesa de embrulho (presentes), escolar e achados; quando o dono estiver no PC.
+
 ## 2026-12-03 · local (fundos variados; alternância por data)
 - Feito: o dono notou que os fundos do Gemini saíam parecidos. Novo fundo **azul e prata** (sala moderna, árvore branca flocada, janela com neve, parede azul-marinho; sem lareira nem madeira): `brand/capas/natal-azul-prata.jpg`. `fundo_do_dia()` alterna por data entre os fundos de cada tema (decoração: sala com lareira e azul-prata; presentes: por enquanto 1). Regra de prompts variados na skill `contexto-redes`.
 - Decidido (dono, 03/12): prompts distintos para o Gemini gerar cenas diferentes.
