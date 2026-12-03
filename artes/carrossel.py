@@ -110,19 +110,39 @@ def slide_capa_simples(titulo: str, n: int) -> Image.Image:
     return img.convert("RGB")
 
 
-def slide_capa_natal(teto: int, n: int) -> Image.Image:
-    """Capa de Natal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva e mensagem de impacto "PRESENTES DE NATAL / ATÉ R$ X"."""
-    import math
+def _lapis(cor: tuple, comp: int = 360, larg: int = 46) -> Image.Image:
+    """Lápis horizontal (ponta à direita) numa camada transparente; depois é girado e colado."""
+    im = Image.new("RGBA", (comp + 40, larg + 10), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    y0, y1 = 5, 5 + larg
+    d.rectangle([40, y0, comp - 60, y1], fill=cor)
+    d.rectangle([40, y0 + larg * 0.36, comp - 60, y0 + larg * 0.5], fill=tuple(min(255, c + 45) for c in cor))
+    d.rectangle([14, y0, 40, y1], fill=(235, 130, 150))          # borracha
+    d.rectangle([40, y0, 54, y1], fill=(190, 190, 200))          # metal
+    d.polygon([(comp - 60, y0), (comp + 28, (y0 + y1) / 2), (comp - 60, y1)], fill=(244, 214, 170))   # madeira
+    d.polygon([(comp + 2, (y0 + y1) / 2 - 8), (comp + 28, (y0 + y1) / 2), (comp + 2, (y0 + y1) / 2 + 8)], fill=cor)   # grafite/ponta
+    return im
+
+
+def _cola(img, camada, cx, cy, graus):
+    r = camada.rotate(graus, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(r, (int(cx - r.width / 2), int(cy - r.height / 2)))
+
+
+def slide_capa_tema(capa: str, kind: str, teto: int, n: int) -> Image.Image:
+    """Capa de tema sazonal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva/temática e mensagem de impacto.
+    capa = 'natal' | 'escolar'; kind = 'top' ("TOP 8", sem valor fixo) | 'ate' ("ATÉ R$ 50")."""
     import random
     rnd = random.Random(2412)
-    img = Image.new("RGBA", (W, H), (110, 0, 12, 255))
+    natal = capa == "natal"
+    img = Image.new("RGBA", (W, H), (110, 0, 12, 255) if natal else (1, 36, 90, 255))
     cam = Image.new("RGBA", (W, H))
     dc = ImageDraw.Draw(cam)
-    for y in range(H):   # degradê vermelho: mais claro no centro-alto, escuro nas bordas
-        t = abs(y - 520) / 830
-        dc.line([(0, y), (W, y)], fill=(215, 20, 38, int(255 * (1 - 0.55 * t))))
+    cor_centro = (215, 20, 38) if natal else (3, 78, 231)
+    for y in range(H):   # degradê: mais claro no centro-alto, escuro nas bordas
+        dc.line([(0, y), (W, y)], fill=cor_centro + (int(255 * (1 - 0.55 * abs(y - 520) / 830)),))
     img.alpha_composite(cam)
-    bok = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # luzinhas douradas desfocadas (bokeh)
+    bok = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # luzinhas desfocadas (bokeh)
     db = ImageDraw.Draw(bok)
     for _ in range(26):
         r = rnd.randint(18, 70)
@@ -131,41 +151,59 @@ def slide_capa_natal(teto: int, n: int) -> Image.Image:
     img.alpha_composite(bok.filter(ImageFilter.GaussianBlur(7)))
     neve = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dn = ImageDraw.Draw(neve)
-    for _ in range(90):
+    for _ in range(90 if natal else 40):
         r = rnd.choice([3, 4, 5, 7, 9])
         x, y = rnd.randint(0, W), rnd.randint(0, H)
-        dn.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(150, 235)))
+        dn.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(150, 235)) if natal else (254, 198, 24, rnd.randint(90, 160)))
     img.alpha_composite(neve)
     d = ImageDraw.Draw(img)
-    # bolas de Natal penduradas no topo
-    for x, y, r, cor in [(150, 150, 70, (254, 198, 24)), (330, 100, 48, (255, 255, 255)), (760, 120, 58, (254, 198, 24)), (940, 190, 74, (255, 255, 255)), (570, 70, 34, (254, 198, 24))]:
-        d.line([(x, 0), (x, y - r)], fill=(255, 225, 150), width=3)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=cor)
-        d.ellipse([x - r * 0.55, y - r * 0.6, x - r * 0.15, y - r * 0.25], fill=(255, 255, 255, 255) if cor != (255, 255, 255) else (240, 240, 240))
-        d.rectangle([x - r * 0.28, y - r - 14, x + r * 0.28, y - r + 4], fill=(150, 110, 20))
     cx = W / 2
-    f1 = fonte("Inter-Black.otf", 136)
-    f2 = fonte("Inter-Black.otf", 124)
-    for texto, f, y in (("PRESENTES", f1, 390), ("DE NATAL", f2, 530)):
-        d.text((cx + 5, y + 7), texto, font=f, fill=(70, 0, 8), anchor="mm")
+    if natal:   # bolas de Natal penduradas no topo
+        for x, y, r, cor in [(150, 150, 70, (254, 198, 24)), (330, 100, 48, (255, 255, 255)), (760, 120, 58, (254, 198, 24)), (940, 190, 74, (255, 255, 255)), (570, 70, 34, (254, 198, 24))]:
+            d.line([(x, 0), (x, y - r)], fill=(255, 225, 150), width=3)
+            d.ellipse([x - r, y - r, x + r, y + r], fill=cor)
+            d.ellipse([x - r * 0.55, y - r * 0.6, x - r * 0.15, y - r * 0.25], fill=(255, 255, 255) if cor != (255, 255, 255) else (240, 240, 240))
+            d.rectangle([x - r * 0.28, y - r - 14, x + r * 0.28, y - r + 4], fill=(150, 110, 20))
+    else:       # lápis coloridos nos cantos do topo
+        for cor, px, py, ang in [((254, 198, 24), 170, 130, -35), ((246, 2, 19), 930, 150, 215), ((0, 160, 90), 80, 330, -75), ((255, 255, 255), 1000, 360, 100)]:
+            _cola(img, _lapis(cor, 300, 40), px, py, ang)
+        d = ImageDraw.Draw(img)
+    linhas = ("PRESENTES", "DE NATAL") if natal else ("MATERIAL", "ESCOLAR")
+    f1, f2 = fonte("Inter-Black.otf", 136), fonte("Inter-Black.otf", 124)
+    sombra = (70, 0, 8) if natal else (1, 20, 60)
+    for texto, f, y in ((linhas[0], f1, 390), (linhas[1], f2, 530)):
+        d.text((cx + 5, y + 7), texto, font=f, fill=sombra, anchor="mm")
         d.text((cx, y), texto, font=f, fill="white", anchor="mm")
     fb = fonte("Inter-Black.otf", 128)
-    tb = f"ATÉ R$ {teto}"
+    tb = f"TOP {n}" if kind == "top" else f"ATÉ R$ {teto}"
     wb = d.textlength(tb, font=fb)
     d.rounded_rectangle([cx - wb / 2 - 70, 640, cx + wb / 2 + 70, 800], 80, fill=AMARELO)
-    d.text((cx, 722), tb, font=fb, fill=(120, 0, 12), anchor="mm")
-    # caixa de presente verde com laço dourado
-    bx, by, bw, bh = cx - 190, 900, 380, 250
-    d.rectangle([bx, by + 60, bx + bw, by + bh], fill=(0, 120, 70))
-    d.rectangle([bx - 14, by + 30, bx + bw + 14, by + 90], fill=(0, 150, 88))
-    d.rectangle([cx - 36, by + 30, cx + 36, by + bh], fill=(254, 198, 24))
-    for lado in (-1, 1):   # laço
-        d.ellipse([cx + lado * 120 - 90, by - 70, cx + lado * 120 + 90, by + 40], outline=(254, 198, 24), width=26)
-    d.ellipse([cx - 34, by - 18, cx + 34, by + 50], fill=(254, 198, 24))
+    d.text((cx, 722), tb, font=fb, fill=(120, 0, 12) if natal else AZUL, anchor="mm")
+    if natal:   # caixa de presente verde com laço dourado
+        bx, by, bw, bh = cx - 190, 900, 380, 250
+        d.rectangle([bx, by + 60, bx + bw, by + bh], fill=(0, 120, 70))
+        d.rectangle([bx - 14, by + 30, bx + bw + 14, by + 90], fill=(0, 150, 88))
+        d.rectangle([cx - 36, by + 30, cx + 36, by + bh], fill=(254, 198, 24))
+        for lado in (-1, 1):
+            d.ellipse([cx + lado * 120 - 90, by - 70, cx + lado * 120 + 90, by + 40], outline=(254, 198, 24), width=26)
+        d.ellipse([cx - 34, by - 18, cx + 34, by + 50], fill=(254, 198, 24))
+    else:       # caderno com espiral, linhas e dois lápis cruzados
+        nx, ny, nw, nh = cx - 200, 880, 400, 290
+        d.rounded_rectangle([nx, ny, nx + nw, ny + nh], 26, fill=(255, 255, 255))
+        d.rounded_rectangle([nx, ny, nx + 70, ny + nh], 26, fill=(246, 2, 19))
+        for k in range(7):
+            d.ellipse([nx + 22, ny + 26 + k * 38, nx + 50, ny + 54 + k * 38], fill=(230, 230, 235))
+        for k in range(6):
+            d.line([(nx + 100, ny + 70 + k * 36), (nx + nw - 30, ny + 70 + k * 36)], fill=(170, 195, 245), width=4)
+        d.text((nx + 100, ny + 36), "Volta às aulas", font=fonte("Inter-Black.otf", 34), fill=AZUL, anchor="lm")
+        _cola(img, _lapis((254, 198, 24), 330, 44), cx + 215, ny + 190, 62)
+        _cola(img, _lapis((0, 160, 90), 330, 44), cx - 215, ny + 190, 118)
+        d = ImageDraw.Draw(img)
     fa = fonte("Inter-Black.otf", 42)
-    ta = f"{n} IDEIAS  ·  ARRASTE  >"
+    unidade = "IDEIAS" if natal else "ITENS"
+    ta = f"{n} {unidade}  ·  ARRASTE  >" if kind != "top" else "ARRASTE PARA VER  >"
     wa = d.textlength(ta, font=fa)
-    d.rounded_rectangle([cx - wa / 2 - 44, 1195, cx + wa / 2 + 44, 1285], 45, fill=(0, 0, 0, 150) if False else (60, 0, 8))
+    d.rounded_rectangle([cx - wa / 2 - 44, 1195, cx + wa / 2 + 44, 1285], 45, fill=(60, 0, 8) if natal else (0, 20, 60))
     d.text((cx, 1240), ta, font=fa, fill="white", anchor="mm")
     return img.convert("RGB")
 

@@ -4,21 +4,31 @@ import postar_carrossel as pc
 from ofertas import usos
 
 
-def test_temas_do_dia_e_natal_ate_a_vespera():
+def test_calendario_de_temas():
+    assert pc.tema_do_dia(date(2026, 12, 1)) == "escolar"          # terça
     assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
-    assert pc.tema_do_dia(date(2026, 12, 4)) == "combo200"         # sexta
-    assert pc.tema_do_dia(date(2026, 12, 1)) == "natal50"          # terça, em dezembro: presentes de Natal (dono, 02/12/2026)
-    assert pc.tema_do_dia(date(2026, 12, 2), turno="10h") == "natal100"   # o das 10h: presentes até R$ 100
-    assert pc.tema_do_dia(date(2026, 12, 26)) is None and pc.tema_do_dia(date(2026, 12, 26), turno="10h") is None   # depois do Natal volta ao normal
-    assert pc.tema_do_dia(date(2026, 11, 30)) is None and pc.tema_do_dia(date(2026, 11, 30), turno="10h") is None
+    assert pc.tema_do_dia(date(2026, 12, 3)) == "escolar"          # quinta
+    assert pc.tema_do_dia(date(2026, 12, 4)) == "natal50"          # sexta de dezembro: Natal (1 vez por semana; dia de maior público)
+    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") == "natal100"
+    assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
+    assert pc.tema_do_dia(date(2026, 12, 25)) == "combo200"        # depois de 24/12 a sexta volta ao combo
+    assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
+    assert pc.tema_do_dia(date(2026, 11, 27)) == "combo200"        # antes de dezembro também
+    assert pc.tema_do_dia(date(2026, 12, 5)) is None               # sábado: normal
     assert pc.tema_do_dia(date(2026, 12, 1), forcado="combo200") == "combo200" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
 
 
-def test_natal_palavra_e_legenda_de_presente():
+def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     assert pc.palavra_do_post(date(2026, 12, 3), tema="natal50") == "PRESENTE"
+    assert pc.palavra_do_post(date(2026, 12, 3), tema="escolar") == "ESCOLAR"
     ofs = [{"id": "1", "titulo": "Caneca", "preco": 20.0, "loja": "Loja A"}]
-    leg = pc.legenda_carrossel(ofs, "1 presentes de Natal até R$ 50", "PRESENTE", None, "natal50")
+    leg = pc.legenda_carrossel(ofs, "Top 1 presentes de Natal", "PRESENTE", None, "natal50")
     assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
+    leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
+    assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
+    for nome in ("natal50", "natal100", "escolar"):
+        for kind, modelo in pc.TEMAS[nome]["titulos"]:
+            assert kind in ("top", "ate") and "achad" not in modelo.lower()
 
 
 def test_combo_respeita_o_teto_somado_e_o_numero_de_produtos():
@@ -62,3 +72,14 @@ def test_mesmo_tipo_pega_nomes_diferentes_do_mesmo_item():
     assert mesmo_tipo(o("Gancho Adesivo para Parede"), o("Gancho Adesivo Parede"))
     assert mesmo_tipo(o("Suporte De Parede Controle Remoto"), o("Suportes Práticos De Controles"))
     assert not mesmo_tipo(o("Desentupidor Cano Cozinha Pia"), o("Luvas Eletrostáticas Pelos Pets"))
+
+
+def test_tema_escolar_recusa_ruido_da_busca():
+    t = pc.TEMAS["escolar"]
+    assert pc.serve_ao_tema({"titulo": "Caderno Universitário 10 Matérias"}, t)
+    assert pc.serve_ao_tema({"titulo": "Mochila Escolar Infantil"}, t)
+    assert not pc.serve_ao_tema({"titulo": "Lápis de Olho Preto Vivai"}, t)       # tem 'lápis', mas é maquiagem
+    assert not pc.serve_ao_tema({"titulo": "Fone de Ouvido Bluetooth"}, t)
+    assert not pc.serve_ao_tema({"titulo": "Placa Pix Display Mesa"}, t)
+    assert not pc.serve_ao_tema({"titulo": "Saquinho de Organza 10x15"}, pc.TEMAS["natal50"])
+    assert pc.serve_ao_tema({"titulo": "Caneca Natalina Vermelha"}, pc.TEMAS["natal50"])
