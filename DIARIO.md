@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (CTA do último slide: texto do dono + pesquisa nos perfis)
+- Feito: o dono mudou o CTA para **COMENTE “PALAVRA” / pra receber o link / Atenção, já segue o perfil para economizar!** (sem o @) e pediu para pesquisar como os perfis de achadinhos e de **canais de ofertas** fazem. Abri 10 posts no Instagram dele (Chrome, só leitura): dois perfis grandes (13 a 15 mil comentários por carrossel) pedem "COMENTE/DIGITE PALAVRA para receber o link" + "**SEGUE ANTES DE COMENTAR** para a mensagem chegar certa"; canais de ofertas usam "entre no canal (é grátis)", "COMENTE EU QUERO" e "economizar". Nota em `conhecimento/cta-perfis-de-ofertas-2026-12-03.md`.
+- `VARIANTES_CTA` (`artes/carrossel.py`): `dono` (padrão, texto exato dele) e `pesquisa` ("ATENÇÃO / segue o perfil ANTES de comentar pro link chegar certinho"), para testar depois com os números do Metricool.
+- Decidido (dono, 03/12): texto `dono` como padrão. Pendente: o dono escolhe se prefere a `pesquisa`; conferir no celular dele se quem não segue cai em "solicitações" antes de afirmar isso na imagem.
+
 ## 2026-12-03 · local (texto do último slide, versão do dono)
 - Feito: o dono ainda não estava satisfeito com o último slide e ditou o texto: **COMENTE “PALAVRA” / que te envio o link / e segue o perfil para não perder ofertas assim**, **sem citar o @** (a pessoa já está no perfil). `slide_final` (estilo azul da marca, logo grande) agora segue esse texto: "COMENTE" grande, a palavra em botão amarelo entre aspas, "que te envio o link" e a chamada para seguir. Conteúdo descido para equilibrar o espaço.
 - Decidido (dono, 03/12): esse texto para o último slide de todos os carrosséis; "link" aqui é pedido pelo dono (a regra de não pôr link na legenda continua valendo para o link em si).
