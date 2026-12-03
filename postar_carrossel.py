@@ -113,7 +113,7 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
                         "fundo_madeira": 445,
-                        "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que não podem faltar", "na decoração de Natal"), None)]}
+                        "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que *não podem faltar*", "na decoração de *Natal*"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -361,7 +361,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     elif tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
         capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa, madeira_ate=TEMAS[tema].get("fundo_madeira"))
     else:
-        capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
+        capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, tuple(l.replace("*", "") for l in (linhas_capa or TEMAS[tema].get("linhas") or ())) or None, selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
     lam = [capa] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
     desloca = 1
     lam.append(slide_final(palavra))

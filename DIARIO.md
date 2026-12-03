@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (cores da frase da capa: creme e dourado)
+- Feito: o dono pediu outro arranjo de cor para a frase, combinando com o cenário e sem dificultar a leitura. Testei 3 (creme+dourado, branco com etiqueta vermelha, dourado+branco) e ele escolheu a **A**: texto em **creme** com **"não podem faltar"** e **"Natal"** em **dourado** (contraste 10 a 15 contra a madeira). No código, `*palavra*` marca o destaque dourado (`slide_capa_foto`, `CAPA_CREME`, `CAPA_OURO`).
+- Decidido (dono, 03/12): arranjo A.
+- Pendente: dono roda a regeneração das 10h (`--tema natal_decor`) e aprova a prévia.
+
 ## 2026-12-03 · local (frase final da capa de decoração)
 - Feito: a capa da decoração de Natal agora diz **"Coisas que não podem faltar na decoração de Natal"** (ideia do dono; ajustei "deve" para "podem"). Mesma arte: foto do Gemini, madeira encurtada, fonte Anton. É também o título da legenda.
 - Decidido (dono, 03/12): essa frase "impacta melhor".

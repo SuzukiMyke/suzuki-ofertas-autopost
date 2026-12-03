@@ -243,6 +243,10 @@ def fonte_marca(tam: int):
         return fonte("Inter-Black.otf", tam)
 
 
+CAPA_CREME = (255, 243, 222)   # cores da frase da capa (dono, 03/12/2026): creme e dourado, tirados da própria foto
+CAPA_OURO = (255, 201, 60)
+
+
 def slide_capa_foto(fundo, linha1: str, linha2: str, madeira_ate: int | None = None, altura_madeira: int = 330) -> Image.Image:
     """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima (dono, 02/12/2026: sem efeito que cubra a foto, texto pequeno).
     Se o fundo tem uma faixa de madeira no alto (`madeira_ate` = onde ela termina, em px na tela 1080x1350), ela é encurtada para `altura_madeira`:
@@ -265,12 +269,27 @@ def slide_capa_foto(fundo, linha1: str, linha2: str, madeira_ate: int | None = N
     cx = W / 2
     tam = 70
     f = fonte_marca(tam)
-    for txt, y, cor in ((linha1, 150, "white"), (linha2, 244, (254, 198, 24))):
-        while d.textlength(txt, font=f) > W - 260 and tam > 36:
+
+    def segmentos(linha: str):   # "*dourado*" = destaque; o resto é creme
+        return [(p, CAPA_OURO if k % 2 else CAPA_CREME) for k, p in enumerate(linha.split("*")) if p]
+
+    for linha, y in ((linha1, 150), (linha2, 244)):
+        segs = segmentos(linha)
+        while tam > 36:
+            esp = d.textlength(" ", font=f)
+            larg = sum(d.textlength(p.strip(), font=f) for p, _ in segs) + esp * (len(segs) - 1)
+            if larg <= W - 240:
+                break
             tam -= 2
             f = fonte_marca(tam)
-        d.text((cx + 2, y + 3), txt, font=f, fill=(25, 5, 5), anchor="mm")
-        d.text((cx, y), txt, font=f, fill=cor, anchor="mm")
+        esp = d.textlength(" ", font=f)
+        larg = sum(d.textlength(p.strip(), font=f) for p, _ in segs) + esp * (len(segs) - 1)
+        x = cx - larg / 2
+        for p, cor in segs:
+            p = p.strip()
+            d.text((x + 2, y + 3), p, font=f, fill=(25, 5, 5), anchor="lm")
+            d.text((x, y), p, font=f, fill=cor, anchor="lm")
+            x += d.textlength(p, font=f) + esp
     fa = fonte_marca(28)
     ta = "ARRASTE  >"
     wa = d.textlength(ta, font=fa)
