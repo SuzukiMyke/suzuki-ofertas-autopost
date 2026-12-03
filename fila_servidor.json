@@ -9,8 +9,10 @@
    "--tema",
    "natal_decor"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-03",
-  "pedido_por": "sessao local, a pedido do dono"
+  "pedido_por": "sessao local, a pedido do dono",
+  "saida": "a de música natal' falhou (RuntimeError), tentativa 1\n[tema] busca 'caixa de música natal' falhou (RuntimeError), tentativa 2\n[tema] busca 'caixa de música natal' falhou (RuntimeError), tentativa 3\nPrévia enviada ao dono. Carrossel 2026-12-03-carrossel-decoracao com 16 produtos aguardando aprovação.",
+  "terminado": "2026-12-03T00:17:59"
  }
 ]
