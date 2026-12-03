@@ -57,3 +57,6 @@ python -c "from reels import roteiro; print(roteiro.problemas_listao(OFERTAS))"
 
 ## 6. Aprender com cada reclamação
 Quando o dono reprovar um Reel, acrescente aqui, em 2 linhas, **o caso real e a regra nova** (e, se der, um teste em `tests/test_listao_faixa.py`). Esta skill melhora a cada erro.
+- **03/12/2026, estilo do Reel (dono):** Reel de "panfleto" (foto do produto + preço + texto, como o carrossel) **não é o que ele quer**. O Reel deve ser **mão usando/mostrando o produto**
+  ("olha o que eu achei"), estilo vídeo de pessoa, só a mão aparecendo. Regra: produto sempre o real da API; nada de "eu comprei/eu testei" se não aconteceu
+  (usar "olha o que eu achei"); vídeo gerado por IA leva o selo "Feito com IA" da Meta e não pode mostrar função que o título da loja não diz. O formato slide com preço fica no carrossel.

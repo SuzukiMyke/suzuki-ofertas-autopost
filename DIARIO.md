@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (CapCut conectado; novo estilo de Reel)
+- Feito: CapCut instalado pelo dono e operado por computer use (projeto aberto, Reel de teste mudo importado). Pro custa R$ 6,50 só no 1º mês e depois R$ 65,90/mês: seguimos no grátis.
+- Decidido (dono): o Reel NÃO é panfleto (foto + preço, igual ao carrossel). Ele quer vídeo de **mão usando/mostrando o produto** ("olha o que eu achei"). Regra gravada em `reel-listao`. **Pendente:** escolher como produzir (IA a partir da foto real, ou filmar de verdade) e custo.
+
 ## 2026-12-03 · local (estudo de vídeos)
 - Feito: 1 vídeo novo lido (Reel "plano de 100 mil em 30 dias"): `conhecimento/2026-12-03-plano-100-mil-seguidores-em-30-dias.md`, UMA FONTE. Ideia a propor: medir 10 dias e repetir tema vencedor em outro formato (viral vira carrossel).
 - Pendente: dono decide se quer testar.
