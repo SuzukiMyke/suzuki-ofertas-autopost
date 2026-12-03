@@ -58,10 +58,13 @@ def _esperar(container: str, espera_max: int = 90):
     raise RuntimeError("Instagram não terminou de processar a mídia a tempo")
 
 
+LIMITE_CARROSSEL = 20
+
+
 def publicar_carrossel(urls: list[str], legenda: str) -> dict:
-    """Carrossel de 2 a 10 imagens: cria um container por imagem, junta num container-pai e publica."""
-    if not 2 <= len(urls) <= 10:
-        raise ValueError("Carrossel precisa de 2 a 10 imagens")
+    """Carrossel de 2 a 20 imagens (limite da documentação oficial da Meta, conferida em 02/12/2026): um container por imagem, junta num container-pai e publica."""
+    if not 2 <= len(urls) <= LIMITE_CARROSSEL:
+        raise ValueError(f"Carrossel precisa de 2 a {LIMITE_CARROSSEL} imagens")
     filhos = []
     for u in urls:
         c = _chamar("POST", f"{_uid()}/media", image_url=u, is_carousel_item="true")["id"]

@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (decoração de Natal: 16 mais vendidos num post só; limite da API é 20)
+- Feito: **correção minha:** eu disse que a API do Instagram aceita 10 imagens por carrossel (busca com página antiga). A documentação oficial da Meta (conferida em 02/12/2026) diz **até 20** ("Carousels are limited to 20 images, videos, or a mix"). O dono estava certo (perfis postam mais de 10). Revertida a parte 2 (PR #69). `instagram.publicar_carrossel` agora aceita 2 a 20 (antes travava em 10: um carrossel de 18 falharia ao publicar). Tema `natal_decor`: 16 produtos (capa + 16 + último slide = 18), ordenados pelas **vendas** informadas pela loja; regra de "mesmo tipo" afrouxada nesse tema (palavras como LED/Natal não contam). Prévia real no PC: 16 produtos.
+- Decidido (dono, 02/12): dobro de itens na decoração; mais vendidos.
+- Pendente: o limite de 20 vem da documentação; não foi testado com a conta real (se a Meta recusar, o post fica "falhou" e o dono é avisado). Ao publicar, cada produto vai ao canal do Telegram (16 mensagens): se incomodar, avisar. Dono roda no servidor o comando de regeneração das 10h de 03/12 (`--tema natal_decor`) e aprova a prévia.
+
 ## 2026-12-02 · local (capa com foto do Gemini e frase curta)
 - Feito: teste com o app do Gemini no PC do dono (sem custo): cena de Natal. A primeira versão tinha a frase dentro da imagem; o dono achou muito texto e muito grande. Nova ideia dele: "Decoração de Natal? Olha isso." Gerei o fundo SEM texto (conversa nova; ao editar a imagem anterior o Gemini mantém o texto) e escrevo a frase por cima no código (`slide_capa_foto`, `brand/capas/natal-sala-sem-texto.jpg`): frase no terço de cima, selo amarelo pequeno, "ARRASTE". Tema `natal_decor` usa essa capa; se o arquivo faltar, cai na capa desenhada.
 - Como pegar imagem do Gemini quando "Baixar" não salva: "compartilhar" → link público → abrir no navegador do app → canvas + download; o arquivo fica em `AppData/Local/Claude-Data/*/downloads-under-way/` (abre como PNG) e deixa uma janela "Salvar como" aberta (cancelar).

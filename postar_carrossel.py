@@ -75,10 +75,13 @@ TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "buscas": BUSCAS_PRESENT
                                  ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
 BUSCAS_DECOR = ["decoração de natal", "enfeite de natal", "guirlanda de natal", "pisca pisca natal", "árvore de natal", "bola de natal", "gorro papai noel",
                 "meia de natal", "bota papai noel", "luz de natal", "enfeite árvore de natal", "decoração natalina mesa"]
-TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "palavra": "DECORAR",
+TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "palavra": "DECORAR",
                         "rotulo": "Ideias de decoração de Natal", "hashtags": ["#decoracaodenatal", "#natal", "#ofertas"],
                         "exige": DECOR_EXIGE, "evita": DECOR_EVITA, "nota_min": 4.5, "vendas_min": 50,
-                        "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "enfeite", "papai", "noel", "decorativo", "decorativa", "festa", "família", "feliz", "artificial", "luxo"],
+                        "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "decorativo", "decorativa", "enfeite", "enfeites", "papai", "noel", "festa", "família",
+                                      "feliz", "artificial", "luxo", "kit", "led", "leds", "luz", "luzes", "fio", "cordão", "cordao", "modelo", "modelos", "peça", "peças", "unidade",
+                                      "verde", "vermelho", "vermelha", "branco", "branca", "dourado", "dourada", "grande", "pequeno", "mini", "casa", "árvore", "arvore",
+                                      "boneco", "bonecos", "bola", "bolas", "pisca", "natal®"],
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
                         "titulos": [("foto", "Decoração de Natal? Olha isso.", ("Decoração de Natal?", "Olha isso."), None)]}
@@ -221,6 +224,8 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         cand = [o for o in cand if o["preco"] >= t["min_preco"]]
     if t:
         cand = [o for o in cand if serve_ao_tema(o, t)]
+        if t.get("ordem") == "vendas":   # "mais vendidos" (dono, 02/12/2026): a ordem vem do número de vendas informado pela loja
+            cand = sorted(cand, key=lambda o: o.get("vendas") or 0, reverse=True)
     boas = filtrar_fotos(cand[:60], lambda url: min(baixar_foto(url, cache).size))
     if not (t and t.get("so_buscas")):   # a capa não usa mais foto de produto: no tema de presentes, fundo branco também vale (cartão da marca)
         boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
@@ -275,6 +280,8 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     recentes = pl.ler_dados("titulos_recentes.json", [])
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
+    if tema:
+        n = TEMAS[tema].get("n", n)   # decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
     if tema and len(ofertas) < 4:
         print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
