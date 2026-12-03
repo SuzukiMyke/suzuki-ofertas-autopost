@@ -101,3 +101,11 @@ def test_presente_de_verdade_e_decoracao_separados():
     d = pc.TEMAS["natal_decor"]
     assert pc.serve_ao_tema({"titulo": "Bota de Papai Noel Decoração de Natal", "avaliacao": 4.8, "vendas": 300}, d)
     assert not pc.serve_ao_tema({"titulo": "Caneca de Natal", "avaliacao": 4.8, "vendas": 300}, d)       # presente, não decoração
+
+
+def test_fundo_da_capa_alterna_por_data_e_cai_para_o_que_existe():
+    from datetime import date
+    cfg = pc.TEMAS["natal_decor"]
+    a, b = pc.fundo_do_dia(cfg, date(2026, 12, 11)), pc.fundo_do_dia(cfg, date(2026, 12, 12))
+    assert a[0] != b[0]                                          # dias seguidos: fundos diferentes
+    assert pc.fundo_do_dia({"fundos": [("nao/existe.jpg", None)]}, date(2026, 12, 11)) == (None, None)   # sem arquivo: cai na capa desenhada

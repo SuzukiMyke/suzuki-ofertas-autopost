@@ -68,13 +68,13 @@ DECOR_EVITA = ["saco", "saquinho", "organza", "embalagem", "roupa", "boneca", "a
 TEMAS["natal50"] = {"min_preco": 15, "max_preco": 50, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                     "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                     "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                    "fundo": "brand/capas/natal-presentes-sem-texto.jpg", "fundo_madeira": 340,
+                    "fundos": [("brand/capas/natal-presentes-sem-texto.jpg", 340)],
                     "titulos": [("foto", "Ideias de presente de Natal até R$ 50", ("Ideias de presente de Natal", "*até R$ 50*"), None),
                                 ("foto", "Ainda não comprou o presente de Natal? Olha essas ideias", ("Ainda não comprou", "*o presente de Natal?*"), None)]}
 TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                      "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                      "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                     "fundo": "brand/capas/natal-presentes-sem-texto.jpg", "fundo_madeira": 340,
+                     "fundos": [("brand/capas/natal-presentes-sem-texto.jpg", 340)],
                      "titulos": [("foto", "Ideias de presente de Natal até R$ 100", ("Ideias de presente de Natal", "*até R$ 100*"), None),
                                  ("foto", "Ainda não comprou o presente de Natal? Olha essas ideias", ("Ainda não comprou", "*o presente de Natal?*"), None)]}
 # Variedade na decoração (dono, 02/12/2026: "itens diferentes"): cada produto cai numa categoria pelo título (a primeira que combinar) e o carrossel
@@ -113,7 +113,7 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                                       "verde", "vermelho", "vermelha", "branco", "branca", "dourado", "dourada", "grande", "pequeno", "mini", "casa", "árvore", "arvore",
                                       "boneco", "bonecos", "bola", "bolas", "pisca", "natal®"],
                         "arvore": True,
-                        "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
+                        "arvore": True, "fundos": [("brand/capas/natal-sala-sem-texto.jpg", 445), ("brand/capas/natal-azul-prata.jpg", None)],
                         "fundo_madeira": 445,
                         "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que *não podem faltar*", "na decoração de *Natal*"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
@@ -122,6 +122,15 @@ TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": Tru
                     "titulos": [("top", "Top {n} de material escolar"), ("top", "Volta às aulas: {n} ofertas de material escolar")]}
 # weekday(): segunda=0 ... Natal: UMA vez por semana, na sexta (dia de maior público no Metricool, 02/12/2026), até 24/12; material escolar na terça e na quinta.
 TEMA_POR_DIA = {1: "escolar", 2: "ate30", 3: "escolar", 4: "combo200"}
+
+
+def fundo_do_dia(cfg: dict, quando):
+    """Fundo da capa do tema, alternando por data entre os que existem em `brand/capas/` (dono, 03/12/2026: as imagens do Gemini saíam parecidas; fundos bem diferentes
+    em paleta e cenário). Devolve (caminho, onde termina a madeira ou None) ou (None, None) se nenhum arquivo existir."""
+    opcoes = [(c, m) for c, m in cfg.get("fundos", []) if Path(c).exists()]
+    if not opcoes:
+        return None, None
+    return opcoes[quando.toordinal() % len(opcoes)]
 
 
 def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | None:
@@ -360,8 +369,9 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pronta = TEMAS[tema].get("capa_pronta") if tema else None
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
-    elif tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
-        capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa, madeira_ate=TEMAS[tema].get("fundo_madeira"))
+    elif tema and kind == "foto" and fundo_do_dia(TEMAS[tema], quando)[0]:   # capa com foto de fundo (Gemini, sem texto) + frase curta
+        fundo, madeira = fundo_do_dia(TEMAS[tema], quando)
+        capa = slide_capa_foto(fundo, *linhas_capa, madeira_ate=madeira)
     else:
         capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, tuple(l.replace("*", "") for l in (linhas_capa or TEMAS[tema].get("linhas") or ())) or None, selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
     lam = [capa] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
