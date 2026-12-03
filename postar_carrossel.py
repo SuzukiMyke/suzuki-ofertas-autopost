@@ -126,8 +126,8 @@ def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | No
     if forcado:
         return forcado if forcado in TEMAS else None
     natal = quando.weekday() == 4 and quando.month == 12 and quando.day <= 24   # sexta de dezembro, até a véspera de Natal
-    if turno:   # sexta, 10h: ideias de DECORAÇÃO de Natal
-        return "natal_decor" if natal else None
+    if turno:   # sexta, 10h: ideias de DECORAÇÃO de Natal, a partir da semana que vem (dono, 03/12/2026: a decoração já saiu na quinta 03/12)
+        return "natal_decor" if natal and quando.day >= 8 else None
     if natal:   # sexta, 18h: presentes; semanas alternadas: até R$ 100 e até R$ 50
         return "natal100" if quando.isocalendar()[1] % 2 else "natal50"
     tema = TEMA_POR_DIA.get(quando.weekday())
