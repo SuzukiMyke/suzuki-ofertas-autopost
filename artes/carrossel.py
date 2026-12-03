@@ -169,15 +169,20 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
             _cola(img, _lapis(cor, 300, 40), px, py, ang)
         d = ImageDraw.Draw(img)
     linhas = linhas or (("PRESENTES", "DE NATAL") if natal else ("MATERIAL", "ESCOLAR"))
-    f1, f2 = fonte("Inter-Black.otf", 136), fonte("Inter-Black.otf", 124)
     sombra = (70, 0, 8) if natal else (1, 20, 60)
-    def _cabe(texto, f, tam):   # reduz a fonte até o texto caber com folga nas laterais
-        while d.textlength(texto, font=f) > W - 170 and tam > 60:
+
+    def _fit(texto, tam):   # reduz a fonte até o texto caber com folga nas laterais
+        f = fonte("Inter-Black.otf", tam)
+        while d.textlength(texto, font=f) > W - 170 and tam > 56:
             tam -= 4
             f = fonte("Inter-Black.otf", tam)
         return f
-    f1, f2 = _cabe(linhas[0], f1, 136), _cabe(linhas[1], f2, 124)
-    for texto, f, y in ((linhas[0], f1, 390), (linhas[1], f2, 530)):
+    if len(linhas) >= 3:   # frase longa: 3 linhas menores
+        pos = [(linhas[0], 100, 335), (linhas[1], 100, 445), (linhas[2], 100, 555)]
+    else:
+        pos = [(linhas[0], 136, 390), (linhas[1], 124, 530)]
+    for texto, tam, y in pos:
+        f = _fit(texto, tam)
         d.text((cx + 5, y + 7), texto, font=f, fill=sombra, anchor="mm")
         d.text((cx, y), texto, font=f, fill="white", anchor="mm")
     tb = selo or (f"TOP {n}" if kind == "top" else f"ATÉ R$ {teto}")

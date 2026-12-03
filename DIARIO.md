@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (capa da decoração: "Ainda não está satisfeito...")
+- Feito: capa e título da decoração de Natal agora dizem "Ainda não está satisfeito com a sua decoração de Natal? Então olha isso aqui" (3 linhas + selo + árvore). `slide_capa_tema` aceita 3 linhas e ajusta a fonte para caber.
+- Decidido (dono, 02/12): essa é a frase da capa de decoração.
+- Pendente: dono roda a regeneração do carrossel das 10h de 03/12 (`--tema natal_decor`) e aprova a prévia nova.
+
 ## 2026-12-02 · local (capa em frase de conversa)
 - Feito: o dono pediu tirar o "TOP 8" da decoração de Natal. A capa agora tem frase no selo: decoração = "AINDA NÃO MONTOU A DECORAÇÃO? / OLHA ISSO AQUI" (ou "FALTA DECORAR PRO NATAL? / OLHA ESSAS IDEIAS"), com árvore; presentes ganharam "AINDA NÃO COMPROU O PRESENTE? / OLHA ESSAS IDEIAS" além de "TOP N" e "ATÉ R$ X" (roda por data). A legenda usa a mesma frase como título.
 - Decidido (dono, 02/12): capa de decoração em tom de conversa, sem número.
