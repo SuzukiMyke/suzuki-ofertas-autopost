@@ -316,7 +316,15 @@ def _logo_grande(img, cx: int, cy: int, lado: int, anel: int = 10):
     _logo(img, cx - lado // 2, cy - lado // 2, lado)
 
 
-def slide_final_forte(palavra: str = "QUERO", estilo: str = "marca", fundo=None, madeira_ate: int | None = None) -> Image.Image:
+# Chamadas finais (CTA). "dono" = texto ditado pelo dono (03/12/2026). "pesquisa" = o que os perfis grandes de ofertas fazem (14 mil curtidas e 13 mil comentários):
+# pedem "SEGUE ANTES DE COMENTAR" para o envio chegar certo. Texto próprio, sem copiar nenhum perfil.
+VARIANTES_CTA = {
+    "dono": ("pra receber o link", ["Atenção, já segue o perfil", "para economizar!"], None),
+    "pesquisa": ("pra receber o link", ["segue o perfil ANTES de comentar", "pro link chegar certinho"], "ATENÇÃO"),
+}
+
+
+def slide_final_forte(palavra: str = "QUERO", estilo: str = "marca", fundo=None, madeira_ate: int | None = None, variante: str = "dono") -> Image.Image:
     """Último slide mais forte (dono, 03/12/2026: "muito fraquinho, logo pequenininho"): logo GRANDE, pergunta em letras grandes (Anton) e o
     'COMENTE ___' num botão enorme. estilo: 'marca' (azul da marca com faixas), 'amarelo' (fundo amarelo, alto contraste), 'foto' (foto de Natal como na capa)."""
     cx = W // 2
@@ -369,18 +377,26 @@ def slide_final_forte(palavra: str = "QUERO", estilo: str = "marca", fundo=None,
     wt = d.textlength(txt, font=f)
     d.rounded_rectangle([cx - wt / 2 - 70, 720, cx + wt / 2 + 70, 910], 90, fill=(246, 2, 19) if amarelo else AMARELO)
     d.text((cx, 818), txt, font=f, fill="white" if amarelo else (1, 45, 107), anchor="mm")
-    f = _ajusta(d, "que te envio o link", 78, W - 240)
-    d.text((cx, 1010), "que te envio o link", font=f, fill=cor_texto, anchor="mm")
-    d.rectangle([cx - 90, 1080, cx + 90, 1088], fill=cor_dest)
-    for k, linha in enumerate(("e segue o perfil para", "não perder ofertas assim")):
-        f = _ajusta(d, linha, 62, W - 240)
-        d.text((cx, 1160 + k * 76), linha, font=f, fill=cor_dest, anchor="mm")
+    pedido, linhas, etiqueta = VARIANTES_CTA.get(variante, VARIANTES_CTA["dono"])
+    f = _ajusta(d, pedido, 78, W - 240)
+    d.text((cx, 1010), pedido, font=f, fill=cor_texto, anchor="mm")
+    d.rectangle([cx - 90, 1075, cx + 90, 1083], fill=cor_dest)
+    y0 = 1160
+    if etiqueta:   # etiqueta vermelha "ATENÇÃO" acima das linhas
+        fe = fonte_marca(40)
+        we = d.textlength(etiqueta, font=fe)
+        d.rounded_rectangle([cx - we / 2 - 30, 1092, cx + we / 2 + 30, 1152], 30, fill=(246, 2, 19))
+        d.text((cx, 1122), etiqueta, font=fe, fill="white", anchor="mm")
+        y0 = 1197
+    for k, linha in enumerate(linhas):
+        f = _ajusta(d, linha, 62, W - 200)
+        d.text((cx, y0 + k * 72), linha, font=f, fill=cor_dest, anchor="mm")
     return img.convert("RGB")
 
 
-def slide_final(palavra: str = "QUERO") -> Image.Image:
+def slide_final(palavra: str = "QUERO", variante: str = "dono") -> Image.Image:
     """Último slide de todos os carrosséis: estilo 'marca' (azul, logo grande) com COMENTE "PALAVRA" / que te envio o link / e segue o perfil (texto do dono, 03/12/2026)."""
-    return slide_final_forte(palavra, "marca")
+    return slide_final_forte(palavra, "marca", variante=variante)
 
 
 def resumo(slides: list[Image.Image], colunas: int = 5, largura_mini: int = 300) -> Image.Image:
