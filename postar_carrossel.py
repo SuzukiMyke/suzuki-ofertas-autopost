@@ -112,7 +112,8 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                                       "boneco", "bonecos", "bola", "bolas", "pisca", "natal®"],
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
-                        "titulos": [("foto", "Itens que vão te surpreender na sua decoração de Natal", ("Itens que vão te surpreender", "na sua decoração de Natal"), None)]}
+                        "fundo_madeira": 445,
+                        "titulos": [("foto", "Pra você arrasar na decoração de Natal esse ano", ("Pra você arrasar na decoração", "de Natal esse ano"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -358,7 +359,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
     elif tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
-        capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa)
+        capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa, madeira_ate=TEMAS[tema].get("fundo_madeira"))
     else:
         capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
     lam = [capa] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]

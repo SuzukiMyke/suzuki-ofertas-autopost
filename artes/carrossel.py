@@ -232,47 +232,50 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
     return img.convert("RGB")
 
 
-FONTE_MARCA = Path(__file__).resolve().parent.parent / "brand" / "fontes" / "Poppins-ExtraBold.ttf"   # Poppins ExtraBold (SIL OFL), escolhida pelo dono em 02/12/2026
+FONTE_MARCA = Path(__file__).resolve().parent.parent / "brand" / "fontes" / "Anton-Regular.ttf"   # Anton (SIL OFL), condensada e forte; escolhida pelo dono em 03/12/2026
 
 
 def fonte_marca(tam: int):
-    """Fonte das capas: Poppins ExtraBold (no repositório, igual no PC e no servidor); se faltar, cai na Inter/Arial de sempre."""
+    """Fonte das capas: Anton (no repositório, igual no PC e no servidor); se faltar, cai na Inter/Arial de sempre."""
     try:
         return ImageFont.truetype(str(FONTE_MARCA), tam)
     except OSError:
         return fonte("Inter-Black.otf", tam)
 
 
-def slide_capa_foto(fundo, linha1: str, linha2: str) -> Image.Image:
-    """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima (dono, 02/12/2026: "mais simples", sem efeito que cubra a foto).
-    NENHUM degradê sobre a foto: o texto fica na parte escura natural do fundo (parede de madeira), com sombra suave. Margens de 150 px nas laterais."""
+def slide_capa_foto(fundo, linha1: str, linha2: str, madeira_ate: int | None = None, altura_madeira: int = 330) -> Image.Image:
+    """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima (dono, 02/12/2026: sem efeito que cubra a foto, texto pequeno).
+    Se o fundo tem uma faixa de madeira no alto (`madeira_ate` = onde ela termina, em px na tela 1080x1350), ela é encurtada para `altura_madeira`:
+    a cena sobe e fica maior, sobrando menos madeira abaixo da frase. NENHUM degradê sobre a foto."""
     bg = Image.open(fundo).convert("RGB")
     r = max(W / bg.width, H / bg.height)
     bg = bg.resize((int(bg.width * r) + 1, int(bg.height * r) + 1), Image.LANCZOS)
     x0, y0 = (bg.width - W) // 2, (bg.height - H) // 2
     img = bg.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+    if madeira_ate and madeira_ate > altura_madeira:
+        topo = img.crop((0, 0, W, altura_madeira))
+        cena = img.crop((0, madeira_ate, W, H))
+        s = (H - altura_madeira) / cena.height
+        cena = cena.resize((int(W * s) + 1, H - altura_madeira), Image.LANCZOS)
+        cena = cena.crop((cena.width - W, 0, cena.width, cena.height))   # ancora à direita (a árvore fica inteira)
+        img = Image.new("RGBA", (W, H))
+        img.paste(topo, (0, 0))
+        img.paste(cena, (0, altura_madeira))
     d = ImageDraw.Draw(img)
     cx = W / 2
-    tam = 76
-    f1 = fonte_marca(tam)
-    while d.textlength(linha1, font=f1) > W - 300 and tam > 40:
-        tam -= 2
-        f1 = fonte_marca(tam)
-    d.text((cx + 2, 190), linha1, font=f1, fill=(30, 6, 6), anchor="mm")
-    d.text((cx, 186), linha1, font=f1, fill="white", anchor="mm")
-    tam2 = 46
-    f2 = fonte_marca(tam2)
-    while d.textlength(linha2, font=f2) > W - 330 and tam2 > 30:
-        tam2 -= 2
-        f2 = fonte_marca(tam2)
-    w2 = d.textlength(linha2, font=f2)
-    d.rounded_rectangle([cx - w2 / 2 - 40, 252, cx + w2 / 2 + 40, 332], 40, fill=AMARELO)
-    d.text((cx, 292), linha2, font=f2, fill=(120, 0, 12), anchor="mm")
-    fa = fonte_marca(30)
+    tam = 70
+    f = fonte_marca(tam)
+    for txt, y, cor in ((linha1, 150, "white"), (linha2, 244, (254, 198, 24))):
+        while d.textlength(txt, font=f) > W - 260 and tam > 36:
+            tam -= 2
+            f = fonte_marca(tam)
+        d.text((cx + 2, y + 3), txt, font=f, fill=(25, 5, 5), anchor="mm")
+        d.text((cx, y), txt, font=f, fill=cor, anchor="mm")
+    fa = fonte_marca(28)
     ta = "ARRASTE  >"
     wa = d.textlength(ta, font=fa)
-    d.rounded_rectangle([W - 110 - wa - 50, H - 140, W - 110, H - 80], 30, fill=(120, 0, 12, 235))
-    d.text((W - 110 - wa / 2 - 25, H - 110), ta, font=fa, fill="white", anchor="mm")
+    d.rounded_rectangle([W - 110 - wa - 46, H - 135, W - 110, H - 80], 27, fill=(120, 0, 12, 235))
+    d.text((W - 110 - wa / 2 - 23, H - 107), ta, font=fa, fill="white", anchor="mm")
     return img.convert("RGB")
 
 
