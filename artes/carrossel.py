@@ -358,25 +358,28 @@ def slide_final_forte(palavra: str = "QUERO", estilo: str = "marca", fundo=None,
         df.polygon([(x, H), (x + 80, H), (x + 530, 0), (x + 450, 0)], fill=(246, 2, 19, 55) if amarelo else (254, 198, 24, 38))
     img.alpha_composite(faixas)
     d = ImageDraw.Draw(img)
-    _logo_grande(img, cx, 260, 400)
+    _logo_grande(img, cx, 305, 420)
     cor_texto, cor_dest = ((1, 45, 107), (246, 2, 19)) if amarelo else ("white", AMARELO)
-    for txt, y, cor in (("QUER RECEBER", 570, cor_texto), ("AS OFERTAS?", 690, cor_dest)):
-        f = _ajusta(d, txt, 130, W - 200)
-        d.text((cx + 4, y + 6), txt, font=f, fill=(0, 0, 0, 90) if not amarelo else (120, 90, 0), anchor="mm")
-        d.text((cx, y), txt, font=f, fill=cor, anchor="mm")
-    txt = f"COMENTE {palavra}"
-    f = _ajusta(d, txt, 110, W - 260)
+    # Texto do dono (03/12/2026): COMENTE "PALAVRA" / que te envio o link / e segue o perfil para não perder ofertas assim (sem citar o @: a pessoa já está no perfil)
+    f = _ajusta(d, "COMENTE", 130, W - 240)
+    d.text((cx + 4, 636), "COMENTE", font=f, fill=(0, 0, 0, 90) if not amarelo else (120, 90, 0), anchor="mm")
+    d.text((cx, 630), "COMENTE", font=f, fill=cor_texto, anchor="mm")
+    txt = f"“{palavra}”"
+    f = _ajusta(d, txt, 150, W - 260)
     wt = d.textlength(txt, font=f)
-    d.rounded_rectangle([cx - wt / 2 - 60, 800, cx + wt / 2 + 60, 960], 80, fill=(246, 2, 19) if amarelo else AMARELO)
-    d.text((cx, 884), txt, font=f, fill="white" if amarelo else (1, 45, 107), anchor="mm")
-    d.text((cx, 1050), "e eu te envio no direct", font=fonte_marca(54), fill=cor_texto, anchor="mm")
-    d.text((cx, 1150), "SALVE PARA COMPRAR DEPOIS", font=fonte_marca(46), fill=cor_dest, anchor="mm")
-    d.text((cx, H - 70), "@suzukiofertas", font=fonte_marca(40), fill=(190, 208, 245) if not amarelo else (1, 45, 107), anchor="mm")
+    d.rounded_rectangle([cx - wt / 2 - 70, 720, cx + wt / 2 + 70, 910], 90, fill=(246, 2, 19) if amarelo else AMARELO)
+    d.text((cx, 818), txt, font=f, fill="white" if amarelo else (1, 45, 107), anchor="mm")
+    f = _ajusta(d, "que te envio o link", 78, W - 240)
+    d.text((cx, 1010), "que te envio o link", font=f, fill=cor_texto, anchor="mm")
+    d.rectangle([cx - 90, 1080, cx + 90, 1088], fill=cor_dest)
+    for k, linha in enumerate(("e segue o perfil para", "não perder ofertas assim")):
+        f = _ajusta(d, linha, 62, W - 240)
+        d.text((cx, 1160 + k * 76), linha, font=f, fill=cor_dest, anchor="mm")
     return img.convert("RGB")
 
 
 def slide_final(palavra: str = "QUERO") -> Image.Image:
-    """Último slide de todos os carrosséis: o estilo 'marca' (azul da marca, logo grande, pergunta e botão 'COMENTE ___'), escolhido pelo dono em 03/12/2026."""
+    """Último slide de todos os carrosséis: estilo 'marca' (azul, logo grande) com COMENTE "PALAVRA" / que te envio o link / e segue o perfil (texto do dono, 03/12/2026)."""
     return slide_final_forte(palavra, "marca")
 
 

@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (texto do último slide, versão do dono)
+- Feito: o dono ainda não estava satisfeito com o último slide e ditou o texto: **COMENTE “PALAVRA” / que te envio o link / e segue o perfil para não perder ofertas assim**, **sem citar o @** (a pessoa já está no perfil). `slide_final` (estilo azul da marca, logo grande) agora segue esse texto: "COMENTE" grande, a palavra em botão amarelo entre aspas, "que te envio o link" e a chamada para seguir. Conteúdo descido para equilibrar o espaço.
+- Decidido (dono, 03/12): esse texto para o último slide de todos os carrosséis; "link" aqui é pedido pelo dono (a regra de não pôr link na legenda continua valendo para o link em si).
+- Pendente: nada. Vale no próximo carrossel gerado (o servidor se atualiza sozinho).
+
 ## 2026-12-03 · local (último slide novo, estilo A "marca")
 - Feito: o dono achou o último slide (CTA) "fraquinho" e o logo pequeno. Criei 3 estilos (`slide_final_forte`: marca, amarelo, foto de Natal) e ele escolheu o **A (azul da marca)**: logo grande (400 px, anel branco e sombra), "QUER RECEBER AS OFERTAS?" em Anton, botão amarelo enorme "COMENTE ___", "e eu te envio no direct", "SALVE PARA COMPRAR DEPOIS" e @suzukiofertas. `slide_final()` (usado por todos os carrosséis) agora devolve esse estilo; os estilos amarelo e foto ficam prontos para usar depois.
 - Decidido (dono, 03/12): último slide estilo A para todos os carrosséis.
