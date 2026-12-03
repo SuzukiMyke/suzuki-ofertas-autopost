@@ -129,7 +129,7 @@ def _cola(img, camada, cx, cy, graus):
     img.alpha_composite(r, (int(cx - r.width / 2), int(cy - r.height / 2)))
 
 
-def slide_capa_tema(capa: str, kind: str, teto: int, n: int) -> Image.Image:
+def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | None = None) -> Image.Image:
     """Capa de tema sazonal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva/temática e mensagem de impacto.
     capa = 'natal' | 'escolar'; kind = 'top' ("TOP 8", sem valor fixo) | 'ate' ("ATÉ R$ 50")."""
     import random
@@ -168,7 +168,7 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int) -> Image.Image:
         for cor, px, py, ang in [((254, 198, 24), 170, 130, -35), ((246, 2, 19), 930, 150, 215), ((0, 160, 90), 80, 330, -75), ((255, 255, 255), 1000, 360, 100)]:
             _cola(img, _lapis(cor, 300, 40), px, py, ang)
         d = ImageDraw.Draw(img)
-    linhas = ("PRESENTES", "DE NATAL") if natal else ("MATERIAL", "ESCOLAR")
+    linhas = linhas or (("PRESENTES", "DE NATAL") if natal else ("MATERIAL", "ESCOLAR"))
     f1, f2 = fonte("Inter-Black.otf", 136), fonte("Inter-Black.otf", 124)
     sombra = (70, 0, 8) if natal else (1, 20, 60)
     for texto, f, y in ((linhas[0], f1, 390), (linhas[1], f2, 530)):

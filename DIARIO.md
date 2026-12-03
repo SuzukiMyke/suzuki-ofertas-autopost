@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (presente de verdade, decoração de Natal, escolar adiado)
+- Feito: o dono reprovou o carrossel de Natal das 18h de 03/12 (saquinho, roupa de boneca, meias de Papai Noel). Corrigido: tema de presentes agora **exige** título de algo que se dá de presente (perfume, body splash, garrafa, caneca, carteira, bolsa, kit de skincare, necessaire...), **recusa** embalagem, boneca, decoração, pet, ferramenta, e só aceita produto com nota 4,6+ e 100+ vendas. Novo tema **decoração de Natal** (guirlanda, pisca-pisca, enfeites, meias e botas de Papai Noel; nota 4,5+): palavras do próprio tema não contam como "mesmo tipo" na regra de variedade. Calendário: sexta 10h = decoração de Natal; sexta 18h = presentes (semanas alternadas: até R$ 100 e até R$ 50). **Material escolar adiado:** pronto e testado, mas só entra de 20/12 a fevereiro (dono: cedo demais).
+- Decidido (dono, 02/12): presente tem de ser um presente legal para dar a uma pessoa; decoração de Natal vira carrossel próprio; escolar só perto do fim do ano.
+- Pendente: carrosséis de 03/12 já gerados pelo servidor com a versão antiga: o das 18h foi rejeitado e o das 10h (presentes até R$ 100) deve ser regenerado no servidor com `--forcar` (conteúdo antigo tinha boneca reborn, bota, ventilador). Quinta 03/12 sai sem tema (carrossel normal de achados).
+
 ## 2026-12-02 · local (calendário de temas, material escolar, capas "TOP N", find-skills)
 - Feito: calendário de temas do carrossel principal: **terça e quinta = material escolar** (Shopee e Amazon, filtro por palavras do título para tirar ruído tipo "lápis de olho"), **quarta = até R$ 30**, **sexta = Natal (1 vez por semana, dia de maior público no Metricool: sexta, pico às 10h) até 24/12**; o das 10h da sexta = presentes de R$ 40 a R$ 100; depois de 24/12 a sexta volta ao combo de R$ 200. Capa sem valor fixo: o selo roda entre "TOP 8" e "ATÉ R$ X" (Natal) e "TOP 8" (escolar). Capas de tema desenhadas em código (`slide_capa_tema`: natal e escolar). Legenda e hashtags do tema; palavra do "Comente": PRESENTE / ESCOLAR. Prévia real conferida no PC (escolar, 8 produtos).
 - Skill `find-skills` copiada de vercel-labs/skills (MIT), auditada, em `.claude/skills/find-skills/` com `ORIGEM.md`: sem `-y`/`-g`, nenhuma skill de terceiros entra sem leitura e OK do dono.

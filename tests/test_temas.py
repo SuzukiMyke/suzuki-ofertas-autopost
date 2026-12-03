@@ -5,17 +5,21 @@ from ofertas import usos
 
 
 def test_calendario_de_temas():
-    assert pc.tema_do_dia(date(2026, 12, 1)) == "escolar"          # terça
+    assert pc.tema_do_dia(date(2026, 12, 1)) is None               # terça: escolar ainda NÃO (só a partir de 20/12)
+    assert pc.tema_do_dia(date(2026, 12, 3)) is None               # quinta
+    assert pc.tema_do_dia(date(2026, 12, 22)) == "escolar"         # terça, perto do fim do ano
+    assert pc.tema_do_dia(date(2026, 12, 24)) == "escolar"         # quinta
+    assert pc.tema_do_dia(date(2027, 1, 12)) == "escolar"          # janeiro
     assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
-    assert pc.tema_do_dia(date(2026, 12, 3)) == "escolar"          # quinta
-    assert pc.tema_do_dia(date(2026, 12, 4)) == "natal50"          # sexta de dezembro: Natal (1 vez por semana; dia de maior público)
-    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") == "natal100"
+    assert pc.tema_do_dia(date(2026, 12, 4)) == "natal100"         # sexta de dezembro: presentes (semana ímpar: até R$ 100)
+    assert pc.tema_do_dia(date(2026, 12, 11)) == "natal50"         # semana seguinte: até R$ 50
+    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") == "natal_decor"   # sexta 10h: ideias de decoração de Natal
     assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
     assert pc.tema_do_dia(date(2026, 12, 25)) == "combo200"        # depois de 24/12 a sexta volta ao combo
     assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
-    assert pc.tema_do_dia(date(2026, 11, 27)) == "combo200"        # antes de dezembro também
+    assert pc.tema_do_dia(date(2026, 11, 27)) == "combo200"
     assert pc.tema_do_dia(date(2026, 12, 5)) is None               # sábado: normal
-    assert pc.tema_do_dia(date(2026, 12, 1), forcado="combo200") == "combo200" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
+    assert pc.tema_do_dia(date(2026, 12, 1), forcado="escolar") == "escolar" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
 
 
 def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
@@ -26,7 +30,7 @@ def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
     leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
     assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
-    for nome in ("natal50", "natal100", "escolar"):
+    for nome in ("natal50", "natal100", "natal_decor", "escolar"):
         for kind, modelo in pc.TEMAS[nome]["titulos"]:
             assert kind in ("top", "ate") and "achad" not in modelo.lower()
 
@@ -82,4 +86,17 @@ def test_tema_escolar_recusa_ruido_da_busca():
     assert not pc.serve_ao_tema({"titulo": "Fone de Ouvido Bluetooth"}, t)
     assert not pc.serve_ao_tema({"titulo": "Placa Pix Display Mesa"}, t)
     assert not pc.serve_ao_tema({"titulo": "Saquinho de Organza 10x15"}, pc.TEMAS["natal50"])
-    assert pc.serve_ao_tema({"titulo": "Caneca Natalina Vermelha"}, pc.TEMAS["natal50"])
+    assert pc.serve_ao_tema({"titulo": "Caneca Cerâmica Vermelha"}, pc.TEMAS["natal50"])
+
+
+def test_presente_de_verdade_e_decoracao_separados():
+    n = pc.TEMAS["natal50"]
+    bom = {"titulo": "Perfume Feminino 100ml", "avaliacao": 4.8, "vendas": 900}
+    assert pc.serve_ao_tema(bom, n)
+    for ruim in ("Kit 100 Saquinho Organza", "Roupas para Boneca 30cm", "Bota de Papai Noel Decoração", "Bebê Reborn Boneca Realista", "Ventilador Luminária Led"):
+        assert not pc.serve_ao_tema({"titulo": ruim, "avaliacao": 4.9, "vendas": 900}, n), ruim
+    assert not pc.serve_ao_tema({"titulo": "Caneca Cerâmica", "avaliacao": 4.2, "vendas": 900}, n)     # nota baixa
+    assert not pc.serve_ao_tema({"titulo": "Caneca Cerâmica", "avaliacao": 4.8, "vendas": 10}, n)      # pouca venda
+    d = pc.TEMAS["natal_decor"]
+    assert pc.serve_ao_tema({"titulo": "Bota de Papai Noel Decoração de Natal", "avaliacao": 4.8, "vendas": 300}, d)
+    assert not pc.serve_ao_tema({"titulo": "Caneca de Natal", "avaliacao": 4.8, "vendas": 300}, d)       # presente, não decoração
