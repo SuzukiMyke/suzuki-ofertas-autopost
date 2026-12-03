@@ -5,34 +5,29 @@ from ofertas import usos
 
 
 def test_calendario_de_temas():
-    assert pc.tema_do_dia(date(2026, 12, 1)) is None               # terça: escolar ainda NÃO (só a partir de 20/12)
-    assert pc.tema_do_dia(date(2026, 12, 3)) is None               # quinta
-    assert pc.tema_do_dia(date(2026, 12, 8)) is None               # terça 08/12: escolar não entra em dezembro; réveillon só a partir do dia 10
-    assert pc.tema_do_dia(date(2026, 12, 10)) == "reveillon"       # quinta 10/12: começa o réveillon
-    assert pc.tema_do_dia(date(2026, 12, 22)) == "reveillon"       # terça depois do dia 15: réveillon
-    assert pc.tema_do_dia(date(2026, 12, 24)) == "reveillon"       # quinta
-    assert pc.tema_do_dia(date(2027, 1, 12)) == "escolar"          # janeiro
-    assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
-    assert pc.tema_do_dia(date(2026, 12, 4)) == "natal100"         # sexta de dezembro: presentes (semana ímpar: até R$ 100)
-    assert pc.tema_do_dia(date(2026, 12, 11)) == "natal50"         # semana seguinte: até R$ 50
-    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") is None            # esta sexta o das 10h fica livre (a decoração já saiu na quinta 03/12)
-    assert pc.tema_do_dia(date(2026, 12, 11), turno="10h") == "natal_decor"   # a partir da semana que vem: sexta 10h = decoração de Natal
-    assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
-    assert pc.tema_do_dia(date(2026, 12, 25)) == "reveillon"       # depois de 24/12 a sexta vira réveillon
-    assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
-    assert pc.tema_do_dia(date(2026, 11, 27)) == "combo200"
-    assert pc.tema_do_dia(date(2026, 12, 5)) is None               # sábado: normal
-    assert pc.tema_do_dia(date(2026, 12, 1), forcado="escolar") == "escolar" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
+    """Tema do dia às 10h (pico de audiência), achados comum às 18h (dono, 03/12/2026). Até 04/12 vale o desenho antigo (a prévia de 04/12 já foi aprovada)."""
+    d = pc.tema_do_dia
+    assert d(date(2026, 12, 4)) == "natal100" and d(date(2026, 12, 4), turno="10h") is None   # sexta 04/12: como já estava (tema às 18h)
+    assert d(date(2026, 12, 8), turno="10h") is None and d(date(2026, 12, 8)) is None          # terça 08/12: sem tema (réveillon só a partir do dia 10)
+    assert d(date(2026, 12, 9), turno="10h") == "ate30" and d(date(2026, 12, 9)) is None       # quarta: achados até R$ 30 às 10h
+    assert d(date(2026, 12, 10), turno="10h") == "reveillon" and d(date(2026, 12, 10)) is None   # quinta 10/12: começa o réveillon
+    assert d(date(2026, 12, 11), turno="10h") == "natal50" and d(date(2026, 12, 11)) == "natal_decor"   # sexta: presentes às 10h, decoração às 18h
+    assert d(date(2026, 12, 18), turno="10h") == "natal100" and d(date(2026, 12, 18)) == "natal_decor"   # última sexta de Natal
+    assert d(date(2026, 12, 24), turno="10h") == "reveillon"       # quinta 24/12: réveillon (não dá mais tempo de entregar o Natal)
+    assert d(date(2026, 12, 25), turno="10h") == "reveillon" and d(date(2026, 12, 25)) is None
+    assert d(date(2027, 1, 12), turno="10h") == "escolar"          # escolar só em janeiro/fevereiro
+    assert d(date(2026, 11, 27), turno="10h") == "combo200"        # sexta fora do Natal: combo às 10h
+    assert d(date(2026, 12, 5)) is None and d(date(2026, 12, 5), turno="10h") is None   # sábado: normal
+    assert d(date(2026, 12, 1), forcado="escolar") == "escolar" and d(date(2026, 12, 1), forcado="xx") is None
 
 
 def test_tabela_do_calendario_so_cita_temas_que_existem():
     for r in pc.CALENDARIO:
         assert r["turno"] in ("10h", "18h") and r["de"] <= r["ate"] and all(0 <= d <= 6 for d in r["dias"])
         for t in (r["tema"] if isinstance(r["tema"], tuple) else (r["tema"],)):
-            assert t in pc.TEMAS, t
-    assert pc.tema_do_dia(date(2026, 12, 18), turno="10h") == "natal_decor" and pc.tema_do_dia(date(2026, 12, 18)) == "natal100"
-    assert pc.tema_do_dia(date(2026, 12, 29)) == "reveillon" and pc.tema_do_dia(date(2027, 1, 14)) == "escolar"
-    assert pc.tema_do_dia(date(2026, 12, 7)) is None and pc.tema_do_dia(date(2026, 12, 6)) is None   # segunda e domingo: sem tema
+            assert t is None or t in pc.TEMAS, t
+        assert pc.tema_do_dia(date(2026, 12, 29), turno="10h") == "reveillon" and pc.tema_do_dia(date(2027, 1, 14), turno="10h") == "escolar"
+    assert pc.tema_do_dia(date(2026, 12, 7), turno="10h") is None and pc.tema_do_dia(date(2026, 12, 6), turno="10h") is None   # segunda e domingo: sem tema
 
 
 def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
