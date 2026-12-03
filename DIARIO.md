@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (frase final da capa de decoração)
+- Feito: a capa da decoração de Natal agora diz **"Coisas que não podem faltar na decoração de Natal"** (ideia do dono; ajustei "deve" para "podem"). Mesma arte: foto do Gemini, madeira encurtada, fonte Anton. É também o título da legenda.
+- Decidido (dono, 03/12): essa frase "impacta melhor".
+- Pendente: dono roda a regeneração das 10h (`--tema natal_decor`) e aprova a prévia.
+
 ## 2026-12-03 · local (capa final da decoração: Anton, frase nova, madeira encurtada)
 - Feito: o dono pediu a frase **"Pra você arrasar na decoração de Natal esse ano"** na capa. Comparei 3 fontes (Poppins, Anton, Playfair) e ele escolheu a **Anton** (condensada; Google Fonts, SIL OFL; `brand/fontes/Anton-Regular.ttf` + licença; a Poppins saiu do repositório). A faixa de madeira do fundo do Gemini foi encurtada para terminar logo abaixo da frase (`slide_capa_foto(madeira_ate=445, altura_madeira=330)`): a cena sobe, fica maior e sobra menos madeira. Texto pequeno (2 linhas, branca e dourada), sem tarja nem degradê. O Canva ficou só como amostra (efeito grande atrás da frase e fonte: reprovado).
 - Decidido (dono, 03/12): fonte B (Anton); encurtar a madeira até a frase.
