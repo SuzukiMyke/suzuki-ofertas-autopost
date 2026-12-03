@@ -13,8 +13,8 @@ def test_calendario_de_temas():
     assert d(date(2026, 12, 10), turno="10h") == "reveillon" and d(date(2026, 12, 10)) is None   # quinta 10/12: começa o réveillon
     assert d(date(2026, 12, 11), turno="10h") == "natal50" and d(date(2026, 12, 11)) == "natal_decor"   # sexta: presentes às 10h, decoração às 18h
     assert d(date(2026, 12, 18), turno="10h") == "natal100" and d(date(2026, 12, 18)) == "natal_decor"   # última sexta de Natal
-    assert d(date(2026, 12, 24), turno="10h") == "reveillon"       # quinta 24/12: réveillon (não dá mais tempo de entregar o Natal)
-    assert d(date(2026, 12, 25), turno="10h") == "reveillon" and d(date(2026, 12, 25)) is None
+    assert d(date(2026, 12, 22), turno="10h") == "reveillon" and d(date(2026, 12, 24), turno="10h") is None   # réveillon até 23/12; depois não dá tempo de chegar
+    assert d(date(2026, 12, 25), turno="10h") is None and d(date(2026, 12, 25)) is None
     assert d(date(2027, 1, 12), turno="10h") == "escolar"          # escolar só em janeiro/fevereiro
     assert d(date(2026, 11, 27), turno="10h") == "combo200"        # sexta fora do Natal: combo às 10h
     assert d(date(2026, 12, 5)) is None and d(date(2026, 12, 5), turno="10h") is None   # sábado: normal
@@ -26,7 +26,7 @@ def test_tabela_do_calendario_so_cita_temas_que_existem():
         assert r["turno"] in ("10h", "18h") and r["de"] <= r["ate"] and all(0 <= d <= 6 for d in r["dias"])
         for t in (r["tema"] if isinstance(r["tema"], tuple) else (r["tema"],)):
             assert t is None or t in pc.TEMAS, t
-        assert pc.tema_do_dia(date(2026, 12, 29), turno="10h") == "reveillon" and pc.tema_do_dia(date(2027, 1, 14), turno="10h") == "escolar"
+        assert pc.tema_do_dia(date(2026, 12, 29), turno="10h") is None and pc.tema_do_dia(date(2027, 1, 14), turno="10h") == "escolar"
     assert pc.tema_do_dia(date(2026, 12, 7), turno="10h") is None and pc.tema_do_dia(date(2026, 12, 6), turno="10h") is None   # segunda e domingo: sem tema
 
 
