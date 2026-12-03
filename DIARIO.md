@@ -15,6 +15,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (atualização de segurança conferida; imagens sem o PC)
+- Feito: o dono colou o log do `upgrade-seguranca`: rodou às 04h20 e terminou com sucesso (só o aviso padrão de "sessões com binários antigos"). Conferi pelo SSH: **sem `reboot-required`**, serviço `suzuki-autopost` ativo, uptime de 1 semana e 4 dias. Pendência de segurança fechada; falta só o endurecimento (SSH sem senha, ufw), com o dono presente.
+- Esclarecimento: o SSH do **Git Bash** (ferramenta Bash) não tem a chave e dá "Permission denied (publickey)"; o SSH que funciona é o do **PowerShell** num terminal aberto pela IA (`mcp__terminal__run_in_terminal`, IP da rede de casa, `BatchMode=yes`). A IA não digita no terminal que o dono abriu (só em abas dela).
+- Decidido (dono, 03/12): as 18h de hoje publicam mesmo (aprovado); o teste do CTA no celular ele faz depois; imagens do Gemini precisam funcionar **sem o PC dele por perto**.
+- Pendente: proposta de gerar os fundos pela API do Gemini no servidor (custo ~US$ 0,04 por imagem, chave só no servidor): espera o "ok" do dono (regra de custo).
+
 ## 2026-12-03 · local (CTA padrão = variante da pesquisa)
 - Feito: o dono escolheu a variante **"pesquisa"** como padrão do último slide: COMENTE “PALAVRA” / pra receber o link / etiqueta ATENÇÃO / segue o perfil ANTES de comentar pro link chegar certinho. A variante `dono` continua disponível (`variante="dono"`).
 - Decidido (dono, 03/12): variante da pesquisa.
