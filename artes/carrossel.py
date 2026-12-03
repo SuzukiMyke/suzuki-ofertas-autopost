@@ -130,6 +130,7 @@ def _cola(img, camada, cx, cy, graus):
 
 
 def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | None = None) -> Image.Image:
+    arvore = linhas is not None   # título próprio (ex.: decoração de Natal): árvore no lugar da caixa de presente
     """Capa de tema sazonal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva/temática e mensagem de impacto.
     capa = 'natal' | 'escolar'; kind = 'top' ("TOP 8", sem valor fixo) | 'ate' ("ATÉ R$ 50")."""
     import random
@@ -171,6 +172,12 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
     linhas = linhas or (("PRESENTES", "DE NATAL") if natal else ("MATERIAL", "ESCOLAR"))
     f1, f2 = fonte("Inter-Black.otf", 136), fonte("Inter-Black.otf", 124)
     sombra = (70, 0, 8) if natal else (1, 20, 60)
+    def _cabe(texto, f, tam):   # reduz a fonte até o texto caber com folga nas laterais
+        while d.textlength(texto, font=f) > W - 170 and tam > 60:
+            tam -= 4
+            f = fonte("Inter-Black.otf", tam)
+        return f
+    f1, f2 = _cabe(linhas[0], f1, 136), _cabe(linhas[1], f2, 124)
     for texto, f, y in ((linhas[0], f1, 390), (linhas[1], f2, 530)):
         d.text((cx + 5, y + 7), texto, font=f, fill=sombra, anchor="mm")
         d.text((cx, y), texto, font=f, fill="white", anchor="mm")
@@ -179,7 +186,14 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
     wb = d.textlength(tb, font=fb)
     d.rounded_rectangle([cx - wb / 2 - 70, 640, cx + wb / 2 + 70, 800], 80, fill=AMARELO)
     d.text((cx, 722), tb, font=fb, fill=(120, 0, 12) if natal else AZUL, anchor="mm")
-    if natal:   # caixa de presente verde com laço dourado
+    if natal and arvore:   # árvore de Natal (tema de decoração), abaixo do selo
+        for k, (larg, alt, linha) in enumerate([(370, 130, 1140), (290, 120, 1060), (210, 110, 980)]):
+            d.polygon([(cx, linha - alt), (cx - larg / 2, linha), (cx + larg / 2, linha)], fill=(0, 125 + k * 16, 70))
+        d.rectangle([cx - 34, 1138, cx + 34, 1180], fill=(120, 70, 20))
+        _estrela(d, cx, 850, 40, 18, 5, AMARELO)
+        for ox, oy, cor in [(-95, 1112, AMARELO), (80, 1118, (255, 255, 255)), (-50, 1040, (255, 255, 255)), (60, 1032, AMARELO), (0, 968, (246, 2, 19)), (-110, 1122, (246, 2, 19)), (120, 1108, (246, 2, 19))]:
+            d.ellipse([cx + ox - 14, oy - 14, cx + ox + 14, oy + 14], fill=cor)
+    elif natal:   # caixa de presente verde com laço dourado
         bx, by, bw, bh = cx - 190, 900, 380, 250
         d.rectangle([bx, by + 60, bx + bw, by + bh], fill=(0, 120, 70))
         d.rectangle([bx - 14, by + 30, bx + bw + 14, by + 90], fill=(0, 150, 88))
