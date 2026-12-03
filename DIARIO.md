@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (estudo de vídeos)
+- Feito: 1 vídeo novo lido (Reel "plano de 100 mil em 30 dias"): `conhecimento/2026-12-03-plano-100-mil-seguidores-em-30-dias.md`, UMA FONTE. Ideia a propor: medir 10 dias e repetir tema vencedor em outro formato (viral vira carrossel).
+- Pendente: dono decide se quer testar.
+
 ## 2026-12-03 · local (réveillon na segunda e quinta)
 - Feito: réveillon passa de terça/quinta para segunda/quinta (10h, 10 a 23/12), para dar mais espaço entre posts do mesmo tema. Decidido (dono).
 
