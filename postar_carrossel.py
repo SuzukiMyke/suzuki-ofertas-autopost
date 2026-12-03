@@ -132,8 +132,17 @@ TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": Tru
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
                     "titulos": [("top", "Top {n} de material escolar"), ("top", "Volta às aulas: {n} ofertas de material escolar")]}
-# weekday(): segunda=0 ... Natal: UMA vez por semana, na sexta (dia de maior público no Metricool, 02/12/2026), até 24/12; material escolar na terça e na quinta.
-TEMA_POR_DIA = {1: "escolar", 2: "ate30", 3: "escolar", 4: "combo200"}
+# CALENDÁRIO: ÚNICA fonte de verdade de "que tema sai em que dia" (dono, 03/12/2026). A primeira regra que casar vale; sem regra = carrossel normal (achados do dia).
+# dias: weekday() (segunda=0 ... domingo=6); de/ate: (mês, dia) inclusive; turno: "10h" ou "18h"; tema: nome em TEMAS, ou (tema_semana_ímpar, tema_semana_par) pela semana ISO.
+# Ver CALENDARIO.md para a tabela dia a dia.
+CALENDARIO = [
+    {"dias": (4,),      "de": (12, 8),  "ate": (12, 24), "turno": "10h", "tema": "natal_decor"},                 # sexta 10h: decoração de Natal (a de 04/12 não, já saiu na quinta 03/12)
+    {"dias": (4,),      "de": (12, 1),  "ate": (12, 24), "turno": "18h", "tema": ("natal100", "natal50")},      # sexta 18h: presentes, semanas alternadas
+    {"dias": (1, 3, 4), "de": (12, 10), "ate": (12, 31), "turno": "18h", "tema": "reveillon"},                  # réveillon: terça, quinta e sexta depois do Natal
+    {"dias": (1, 3),    "de": (1, 1),   "ate": (2, 29),  "turno": "18h", "tema": "escolar"},                    # material escolar: só janeiro e fevereiro
+    {"dias": (2,),      "de": (1, 1),   "ate": (12, 31), "turno": "18h", "tema": "ate30"},                      # quarta: achados até R$ 30
+    {"dias": (4,),      "de": (1, 1),   "ate": (12, 31), "turno": "18h", "tema": "combo200"},                   # sexta (fora do Natal): combo até R$ 200
+]
 
 
 def fundo_do_dia(cfg: dict, quando):
@@ -161,26 +170,12 @@ def linhas_do_titulo(titulo: str) -> tuple[str, str]:
 def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | None:
     if forcado:
         return forcado if forcado in TEMAS else None
-    natal = quando.weekday() == 4 and quando.month == 12 and quando.day <= 24   # sexta de dezembro, até a véspera de Natal
-    if turno:   # sexta, 10h: ideias de DECORAÇÃO de Natal, a partir da semana que vem (dono, 03/12/2026: a decoração já saiu na quinta 03/12)
-        return "natal_decor" if natal and quando.day >= 8 else None
-    if natal:   # sexta, 18h: presentes; semanas alternadas: até R$ 100 e até R$ 50
-        return "natal100" if quando.isocalendar()[1] % 2 else "natal50"
-    if _reveillon(quando) and quando.weekday() in (1, 3, 4):   # a partir do dia 10 (sexta fica no Natal até 24/12), terça/quinta/sexta: réveillon no lugar do escolar/combo
-        return "reveillon"
-    tema = TEMA_POR_DIA.get(quando.weekday())
-    if tema == "escolar" and not _escolar_liberado(quando):   # material escolar: só perto do fim do ano (dono, 02/12/2026)
-        return None
-    return tema
-
-
-def _escolar_liberado(quando) -> bool:
-    """Material escolar: preparado e testado, mas só entra no calendário em janeiro e fevereiro (dono, 03/12/2026: em dezembro só Natal e réveillon)."""
-    return quando.month in (1, 2)
-
-
-def _reveillon(quando) -> bool:
-    return quando.month == 12 and quando.day >= 10
+    hora = "10h" if turno else "18h"
+    for r in CALENDARIO:
+        if quando.weekday() in r["dias"] and r["turno"] == hora and r["de"] <= (quando.month, quando.day) <= r["ate"]:
+            t = r["tema"]
+            return t[1 - quando.isocalendar()[1] % 2] if isinstance(t, tuple) else t   # tupla: semana ímpar = 1º, par = 2º
+    return None
 
 
 def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
