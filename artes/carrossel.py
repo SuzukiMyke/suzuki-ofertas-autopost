@@ -110,6 +110,66 @@ def slide_capa_simples(titulo: str, n: int) -> Image.Image:
     return img.convert("RGB")
 
 
+def slide_capa_natal(teto: int, n: int) -> Image.Image:
+    """Capa de Natal (dono, 02/12/2026): sem produto nem preço de produto; imagem festiva e mensagem de impacto "PRESENTES DE NATAL / ATÉ R$ X"."""
+    import math
+    import random
+    rnd = random.Random(2412)
+    img = Image.new("RGBA", (W, H), (110, 0, 12, 255))
+    cam = Image.new("RGBA", (W, H))
+    dc = ImageDraw.Draw(cam)
+    for y in range(H):   # degradê vermelho: mais claro no centro-alto, escuro nas bordas
+        t = abs(y - 520) / 830
+        dc.line([(0, y), (W, y)], fill=(215, 20, 38, int(255 * (1 - 0.55 * t))))
+    img.alpha_composite(cam)
+    bok = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # luzinhas douradas desfocadas (bokeh)
+    db = ImageDraw.Draw(bok)
+    for _ in range(26):
+        r = rnd.randint(18, 70)
+        x, y = rnd.randint(0, W), rnd.randint(0, H)
+        db.ellipse([x - r, y - r, x + r, y + r], fill=(255, 205, 90, rnd.randint(40, 95)))
+    img.alpha_composite(bok.filter(ImageFilter.GaussianBlur(7)))
+    neve = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dn = ImageDraw.Draw(neve)
+    for _ in range(90):
+        r = rnd.choice([3, 4, 5, 7, 9])
+        x, y = rnd.randint(0, W), rnd.randint(0, H)
+        dn.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(150, 235)))
+    img.alpha_composite(neve)
+    d = ImageDraw.Draw(img)
+    # bolas de Natal penduradas no topo
+    for x, y, r, cor in [(150, 150, 70, (254, 198, 24)), (330, 100, 48, (255, 255, 255)), (760, 120, 58, (254, 198, 24)), (940, 190, 74, (255, 255, 255)), (570, 70, 34, (254, 198, 24))]:
+        d.line([(x, 0), (x, y - r)], fill=(255, 225, 150), width=3)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=cor)
+        d.ellipse([x - r * 0.55, y - r * 0.6, x - r * 0.15, y - r * 0.25], fill=(255, 255, 255, 255) if cor != (255, 255, 255) else (240, 240, 240))
+        d.rectangle([x - r * 0.28, y - r - 14, x + r * 0.28, y - r + 4], fill=(150, 110, 20))
+    cx = W / 2
+    f1 = fonte("Inter-Black.otf", 136)
+    f2 = fonte("Inter-Black.otf", 124)
+    for texto, f, y in (("PRESENTES", f1, 390), ("DE NATAL", f2, 530)):
+        d.text((cx + 5, y + 7), texto, font=f, fill=(70, 0, 8), anchor="mm")
+        d.text((cx, y), texto, font=f, fill="white", anchor="mm")
+    fb = fonte("Inter-Black.otf", 128)
+    tb = f"ATÉ R$ {teto}"
+    wb = d.textlength(tb, font=fb)
+    d.rounded_rectangle([cx - wb / 2 - 70, 640, cx + wb / 2 + 70, 800], 80, fill=AMARELO)
+    d.text((cx, 722), tb, font=fb, fill=(120, 0, 12), anchor="mm")
+    # caixa de presente verde com laço dourado
+    bx, by, bw, bh = cx - 190, 900, 380, 250
+    d.rectangle([bx, by + 60, bx + bw, by + bh], fill=(0, 120, 70))
+    d.rectangle([bx - 14, by + 30, bx + bw + 14, by + 90], fill=(0, 150, 88))
+    d.rectangle([cx - 36, by + 30, cx + 36, by + bh], fill=(254, 198, 24))
+    for lado in (-1, 1):   # laço
+        d.ellipse([cx + lado * 120 - 90, by - 70, cx + lado * 120 + 90, by + 40], outline=(254, 198, 24), width=26)
+    d.ellipse([cx - 34, by - 18, cx + 34, by + 50], fill=(254, 198, 24))
+    fa = fonte("Inter-Black.otf", 42)
+    ta = f"{n} IDEIAS  ·  ARRASTE  >"
+    wa = d.textlength(ta, font=fa)
+    d.rounded_rectangle([cx - wa / 2 - 44, 1195, cx + wa / 2 + 44, 1285], 45, fill=(0, 0, 0, 150) if False else (60, 0, 8))
+    d.text((cx, 1240), ta, font=fa, fill="white", anchor="mm")
+    return img.convert("RGB")
+
+
 def slide_final(palavra: str = "QUERO") -> Image.Image:
     """Último slide: só o convite e o 'COMENTE QUERO' (o dono não quer explicar a DM nem listar os canais na imagem)."""
     img = Image.new("RGBA", (W, H), (1, 36, 90, 255))

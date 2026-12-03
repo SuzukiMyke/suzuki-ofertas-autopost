@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-02 · local (tema de Natal e capa festiva)
+- Feito: a capa genérica foi reprovada pelo dono ("péssimo"). Novo tema de **presentes de Natal** até 24/12: carrossel principal `natal50` ("N presentes de Natal até R$ 50") e o das 10h `natal100` (R$ 40 a R$ 100); quarta (até R$ 30) e sexta (combo R$ 200) mantêm o tema do dia. Busca por palavras de presente na Shopee (não usa canal/Awin/Amazon nesse tema); palavra do "Comente" = PRESENTE; legenda "Ideias de presente de Natal" e hashtags `#presentedenatal #natal #ofertas` (sem "achado"). Capa festiva desenhada em código (`slide_capa_natal`): fundo vermelho com bolas e neve, "PRESENTES DE NATAL / ATÉ R$ 50", caixa de presente, sem produto na capa. Prévia real conferida no PC (8 produtos R$ 4,99 a R$ 33,99).
+- Decidido (dono, 02/12): capa com imagem que chame atenção e mensagem de impacto; Natal como tema (até R$ 50 ou R$ 100); produto caro nunca é "achado".
+- Pendente: se o dono quiser uma imagem de capa mais rica (feita pelo app do Gemini), pedir à sessão local; sem custo avisado nada pago foi usado. Depois de 24/12 volta o normal.
+
 ## 2026-12-02 · local (capa chamativa do carrossel, sem oferta)
 - Feito: a capa do carrossel não é mais o produto nº 1 com preço. Agora é sempre uma capa chamativa (`artes/carrossel.py` → `slide_capa_simples`): selo amarelo com o número de achados/ofertas, título grande, faixas discretas e botão "ARRASTE PARA O LADO". Os produtos começam na lâmina 2, como "1 / N". Conferi a imagem renderizada com 2 títulos reais.
 - Decidido (dono, 02/12): o carrossel não começa já com uma oferta; começa com uma capa chamativa.
