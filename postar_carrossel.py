@@ -9,6 +9,8 @@ import sys
 import time
 from pathlib import Path
 
+from PIL import Image
+
 import pipeline as pl
 import telegram_bot as tg
 from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
@@ -73,9 +75,35 @@ TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "buscas": BUSCAS_PRESENT
                      "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
                      "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 100"),
                                  ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
+# Variedade na decoração (dono, 02/12/2026: "itens diferentes"): cada produto cai numa categoria pelo título (a primeira que combinar) e o carrossel
+# limita quantos itens da mesma categoria entram (2; se faltar produto, sobe até 4).
+CATEGORIAS_DECOR = [
+    ("arvore", ["saia para", "saia de"]),
+    ("luzes", ["led", "luz", "luzes", "pisca", "cordão", "cordao", "fio de fada", "projetor", "cortina de", "lâmpada", "lampada"]),
+    ("flores", ["flor", "flores", "galho", "galhos", "bagas", "berry", "buquê", "buque", "ramo", "poinsétia", "poinsetia", "folhagem"]),
+    ("guirlanda", ["guirlanda", "festão", "festao", "grinalda"]),
+    ("vestir", ["gorro", "chapéu", "chapeu", "touca", "meia", "bota", "pantufa"]),
+    ("porta", ["capa de porta", "porta de", "tapete", "capacho", "adesivo", "painel", "cortina"]),
+    ("mesa", ["manta", "almofada", "toalha", "caminho de mesa", "jogo americano", "panetone", "centro de mesa", "vela", "castiçal", "castical", "prato", "xícara", "xicara", "copo"]),
+    ("miniatura", ["trem", "poste", "miniatura", "mini ", "vila", "casinha", "casa de", "globo", "caixa de música", "caixa musical"]),
+    ("arvore", ["saia", "pingente", "pendente", "bola", "bolas", "bolinha", "topo", "árvore", "arvore"]),
+    ("bonecos", ["papai noel", "boneco", "noel", "rena", "elfo", "duende", "urso", "anjo"]),
+]
+
+
+def categoria_decor(titulo: str) -> str:
+    t = " " + (titulo or "").lower() + " "
+    for nome, palavras in CATEGORIAS_DECOR:
+        if any(w in t for w in palavras):
+            return nome
+    return "outros"
+
+
 BUSCAS_DECOR = ["decoração de natal", "enfeite de natal", "guirlanda de natal", "pisca pisca natal", "árvore de natal", "bola de natal", "gorro papai noel",
-                "meia de natal", "bota papai noel", "luz de natal", "enfeite árvore de natal", "decoração natalina mesa"]
-TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "palavra": "DECORAR",
+                "meia de natal", "bota papai noel", "luz de natal", "enfeite árvore de natal", "decoração natalina mesa",
+                "tapete de natal", "capa de cadeira natal", "jogo americano natal", "vela natal", "caixa de música natal", "boneco de neve decoração",
+                "papai noel decoração", "adesivo parede natal", "enfeite de porta natal", "centro de mesa natal", "presépio", "cachecol natal casa"]
+TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_decor, "max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "palavra": "DECORAR",
                         "rotulo": "Ideias de decoração de Natal", "hashtags": ["#decoracaodenatal", "#natal", "#ofertas"],
                         "exige": DECOR_EXIGE, "evita": DECOR_EVITA, "nota_min": 4.5, "vendas_min": 50,
                         "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "decorativo", "decorativa", "enfeite", "enfeites", "papai", "noel", "festa", "família",
@@ -84,7 +112,7 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "max_preco": 100, "buscas": 
                                       "boneco", "bonecos", "bola", "bolas", "pisca", "natal®"],
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
-                        "titulos": [("foto", "Decoração de Natal? Olha isso.", ("Decoração de Natal?", "Olha isso."), None)]}
+                        "titulos": [("foto", "Itens que vão te surpreender na sua decoração de Natal", ("Itens que vão te surpreender", "na sua decoração de Natal"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -226,14 +254,19 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         cand = [o for o in cand if serve_ao_tema(o, t)]
         if t.get("ordem") == "vendas":   # "mais vendidos" (dono, 02/12/2026): a ordem vem do número de vendas informado pela loja
             cand = sorted(cand, key=lambda o: o.get("vendas") or 0, reverse=True)
-    boas = filtrar_fotos(cand[:60], lambda url: min(baixar_foto(url, cache).size))
+    boas = filtrar_fotos(cand[:(150 if (t and t.get("categorias")) else 60)], lambda url: min(baixar_foto(url, cache).size))
     if not (t and t.get("so_buscas")):   # a capa não usa mais foto de produto: no tema de presentes, fundo branco também vale (cartão da marca)
         boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
 
     genericas = set(t.get("genericas", ())) if t else set()   # palavras do próprio tema não contam como "tipo" (todo item de decoração tem "Natal")
 
+    categoria = t.get("categorias") if t else None
+    cap = {"v": 2}   # máximo de itens da mesma categoria (sobe se faltar produto)
+
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
+        if categoria and sum(1 for e in escolhidas if categoria(e["titulo"]) == categoria(o["titulo"])) >= cap["v"]:
+            return False
         if genericas:
             tipo = _tipo(o["titulo"]) - genericas
             return not any(_mesmo_produto(o, e) or (tipo & (_tipo(e["titulo"]) - genericas)) for e in escolhidas)
@@ -254,7 +287,9 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         return list(escolhidas)
 
     if t or not patamar:
-        montar(outras, boas)
+        for cap["v"] in ((2, 3, 4) if categoria else (99,)):   # primeiro tenta variedade máxima; se faltar produto, afrouxa
+            if len(montar(outras, boas)) >= n:
+                break
     else:   # sem tema: o carrossel inteiro fica no mesmo patamar (dono, 02/12/2026): 'achados' = barato, nunca com produto caro no meio
         minimo = min(4, n)
         for exige in (n, minimo):
@@ -319,7 +354,10 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
             o["uso"] = mapa_usos[o["id"]]
     palavra = palavra_do_post(quando, turno, barato, tema)
     # Capa chamativa SEM produto nem preço (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta; os produtos vêm nas lâminas seguintes.
-    if tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
+    pronta = TEMAS[tema].get("capa_pronta") if tema else None
+    if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
+        capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
+    elif tema and kind == "foto" and TEMAS[tema].get("fundo") and Path(TEMAS[tema]["fundo"]).exists():   # capa com foto de fundo (Gemini, sem texto) + frase curta
         capa = slide_capa_foto(TEMAS[tema]["fundo"], *linhas_capa)
     else:
         capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)

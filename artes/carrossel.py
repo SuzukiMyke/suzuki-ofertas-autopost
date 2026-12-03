@@ -231,34 +231,35 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
 
 
 def slide_capa_foto(fundo, linha1: str, linha2: str) -> Image.Image:
-    """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima, no terço de cima (dono, 02/12/2026: "mais simples").
-    O texto é escrito aqui (acentos e tamanho sob controle). Margens de 120 px nas laterais (recorte do grid)."""
+    """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima (dono, 02/12/2026: "mais simples", sem efeito que cubra a foto).
+    NENHUM degradê sobre a foto: o texto fica na parte escura natural do fundo (parede de madeira), com sombra suave. Margens de 150 px nas laterais."""
     bg = Image.open(fundo).convert("RGB")
     r = max(W / bg.width, H / bg.height)
     bg = bg.resize((int(bg.width * r) + 1, int(bg.height * r) + 1), Image.LANCZOS)
     x0, y0 = (bg.width - W) // 2, (bg.height - H) // 2
     img = bg.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
-    topo = Image.new("RGBA", (W, 560))   # degradê escuro suave no alto, para o texto ficar legível sobre qualquer fundo
-    dt = ImageDraw.Draw(topo)
-    for y in range(560):
-        dt.line([(0, y), (W, y)], fill=(20, 4, 4, int(150 * (1 - y / 560) ** 1.6)))
-    img.alpha_composite(topo, (0, 0))
     d = ImageDraw.Draw(img)
     cx = W / 2
-    f1 = fonte("Inter-Black.otf", 92)
-    while d.textlength(linha1, font=f1) > W - 240:
-        f1 = fonte("Inter-Black.otf", f1.size - 4)
-    d.text((cx + 3, 226), linha1, font=f1, fill=(40, 6, 6), anchor="mm")
-    d.text((cx, 220), linha1, font=f1, fill="white", anchor="mm")
-    f2 = fonte("Inter-Black.otf", 64)
+    tam = 76
+    f1 = fonte("Inter-Black.otf", tam)
+    while d.textlength(linha1, font=f1) > W - 300 and tam > 40:
+        tam -= 2
+        f1 = fonte("Inter-Black.otf", tam)
+    d.text((cx + 2, 190), linha1, font=f1, fill=(30, 6, 6), anchor="mm")
+    d.text((cx, 186), linha1, font=f1, fill="white", anchor="mm")
+    tam2 = 46
+    f2 = fonte("Inter-Black.otf", tam2)
+    while d.textlength(linha2, font=f2) > W - 330 and tam2 > 30:
+        tam2 -= 2
+        f2 = fonte("Inter-Black.otf", tam2)
     w2 = d.textlength(linha2, font=f2)
-    d.rounded_rectangle([cx - w2 / 2 - 44, 296, cx + w2 / 2 + 44, 390], 47, fill=AMARELO)
-    d.text((cx, 343), linha2, font=f2, fill=(120, 0, 12), anchor="mm")
-    fa = fonte("Inter-Black.otf", 34)
+    d.rounded_rectangle([cx - w2 / 2 - 40, 252, cx + w2 / 2 + 40, 332], 40, fill=AMARELO)
+    d.text((cx, 292), linha2, font=f2, fill=(120, 0, 12), anchor="mm")
+    fa = fonte("Inter-Black.otf", 30)
     ta = "ARRASTE  >"
     wa = d.textlength(ta, font=fa)
-    d.rounded_rectangle([W - 120 - wa - 56, H - 150, W - 120, H - 80], 35, fill=(120, 0, 12, 230))
-    d.text((W - 120 - wa / 2 - 28, H - 115), ta, font=fa, fill="white", anchor="mm")
+    d.rounded_rectangle([W - 110 - wa - 50, H - 140, W - 110, H - 80], 30, fill=(120, 0, 12, 235))
+    d.text((W - 110 - wa / 2 - 25, H - 110), ta, font=fa, fill="white", anchor="mm")
     return img.convert("RGB")
 
 
