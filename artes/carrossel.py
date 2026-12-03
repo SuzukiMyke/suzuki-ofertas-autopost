@@ -1,6 +1,8 @@
 """Lâminas do carrossel 1080x1350: capa (foto de um produto + título), produtos (foto original + preço) e
 último slide chamando para os canais. O 'Comente QUERO' aparece só no último slide."""
-from PIL import Image, ImageDraw, ImageFilter
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from artes.estudio import arte_estudio
 from artes.original import arte_original, tem_cenario
@@ -230,6 +232,17 @@ def slide_capa_tema(capa: str, kind: str, teto: int, n: int, linhas: tuple | Non
     return img.convert("RGB")
 
 
+FONTE_MARCA = Path(__file__).resolve().parent.parent / "brand" / "fontes" / "Poppins-ExtraBold.ttf"   # Poppins ExtraBold (SIL OFL), escolhida pelo dono em 02/12/2026
+
+
+def fonte_marca(tam: int):
+    """Fonte das capas: Poppins ExtraBold (no repositório, igual no PC e no servidor); se faltar, cai na Inter/Arial de sempre."""
+    try:
+        return ImageFont.truetype(str(FONTE_MARCA), tam)
+    except OSError:
+        return fonte("Inter-Black.otf", tam)
+
+
 def slide_capa_foto(fundo, linha1: str, linha2: str) -> Image.Image:
     """Capa com FOTO DE FUNDO feita pelo app do Gemini (sem texto) e frase curta por cima (dono, 02/12/2026: "mais simples", sem efeito que cubra a foto).
     NENHUM degradê sobre a foto: o texto fica na parte escura natural do fundo (parede de madeira), com sombra suave. Margens de 150 px nas laterais."""
@@ -241,21 +254,21 @@ def slide_capa_foto(fundo, linha1: str, linha2: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     cx = W / 2
     tam = 76
-    f1 = fonte("Inter-Black.otf", tam)
+    f1 = fonte_marca(tam)
     while d.textlength(linha1, font=f1) > W - 300 and tam > 40:
         tam -= 2
-        f1 = fonte("Inter-Black.otf", tam)
+        f1 = fonte_marca(tam)
     d.text((cx + 2, 190), linha1, font=f1, fill=(30, 6, 6), anchor="mm")
     d.text((cx, 186), linha1, font=f1, fill="white", anchor="mm")
     tam2 = 46
-    f2 = fonte("Inter-Black.otf", tam2)
+    f2 = fonte_marca(tam2)
     while d.textlength(linha2, font=f2) > W - 330 and tam2 > 30:
         tam2 -= 2
-        f2 = fonte("Inter-Black.otf", tam2)
+        f2 = fonte_marca(tam2)
     w2 = d.textlength(linha2, font=f2)
     d.rounded_rectangle([cx - w2 / 2 - 40, 252, cx + w2 / 2 + 40, 332], 40, fill=AMARELO)
     d.text((cx, 292), linha2, font=f2, fill=(120, 0, 12), anchor="mm")
-    fa = fonte("Inter-Black.otf", 30)
+    fa = fonte_marca(30)
     ta = "ARRASTE  >"
     wa = d.textlength(ta, font=fa)
     d.rounded_rectangle([W - 110 - wa - 50, H - 140, W - 110, H - 80], 30, fill=(120, 0, 12, 235))

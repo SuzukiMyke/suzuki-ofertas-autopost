@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (fonte Poppins nas capas)
+- Feito: o dono pediu para trocar a fonte das capas. Baixei a **Poppins ExtraBold** (Google Fonts, SIL OFL, 155 KB) para `brand/fontes/` com a licença (`Poppins-OFL.txt`); `artes/carrossel.py` → `fonte_marca()` usa essa fonte (igual no PC e no servidor) na capa com foto; se o arquivo faltar, cai na Inter/Arial. Só a capa com foto usa a Poppins por enquanto (os slides de produto e o último continuam com a Inter).
+- Decidido (dono, 02/12): trocar a fonte (aprovou baixar o arquivo).
+- Pendente: se a Poppins agradar, aplicar também nas outras capas (Natal, escolar) e no último slide.
+
 ## 2026-12-03 · local (decoração: variedade por categoria e capa sem efeito sobre a foto)
 - Feito: (1) **Variedade na decoração** (dono: "itens diferentes"): cada produto recebe uma categoria pelo título (luzes, flores, guirlanda, vestir, porta, mesa, miniatura, árvore, bonecos) e o carrossel aceita no máximo 2 da mesma (sobe até 4 só se faltar produto); mais buscas (tapete, presépio, vela, boneco de neve, caixa de música...) e janela maior do ranking (150). Prévia real: 16 produtos com no máximo 2 por categoria. (2) **Capa nova** com a frase do dono "Itens que vão te surpreender na sua decoração de Natal": foto do Gemini inteira, sem degradê por cima (o dono reclamou de "efeito cobrindo metade da foto"), texto na parte escura da parede. (3) Testei capas pelo Canva (duas versões); o dono não gostou (efeito escuro sobre a foto e fonte); o Canva serve como amostra, o servidor não o chama.
 - Decidido (dono, 02/12): frase da capa; itens diferentes; fonte menor.
