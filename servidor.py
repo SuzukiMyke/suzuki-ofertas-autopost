@@ -3,6 +3,8 @@
 - Ouve o Telegram (espera longa): ao tocar em Aprovar/Cancelar, registra e troca os botões na hora.
 - A cada minuto publica o que está APROVADO e cuja hora chegou (nunca sem aprovação; nunca republica).
 - Todo dia às 21h07 (Brasília) gera o carrossel e manda a prévia ao dono (`python3 postar_carrossel.py`).
+- A cada minuto executa 1 pedido da FILA do repositório (gerar prévia de carrossel; lista fechada) e a cada 5 min atualiza o código da `main`, reiniciando
+  sozinho se algum .py mudou (`automacao.py`): ninguém precisa rodar comando no servidor.
 - Links de vídeo mandados ao bot entram numa fila: o servidor assiste (videos.py), guarda um relatório pequeno e apaga o vídeo.
   Às 4h10 apaga os relatórios com mais de 14 dias.
 Segredos só por variável de ambiente (arquivo do systemd). Os logs NUNCA mostram segredos.
@@ -13,7 +15,9 @@ import sys
 import time
 
 import aprovar_e_publicar as ap
+import automacao
 import pipeline as pl
+import telegram_bot as tg
 import videos
 
 HORA_GERAR, MINUTO_GERAR = 21, 7
@@ -54,14 +58,20 @@ def deve_gerar(agora, ultimo_dia) -> bool:
 
 def main():
     log("servidor iniciado")
-    proxima_publicacao, ultimo_gerar, ultima_limpeza = 0.0, None, None
+    proxima_publicacao, ultimo_gerar, ultima_limpeza, proxima_atualizacao = 0.0, None, None, time.time() + 300
     videos.iniciar()
     while True:
         try:
             ap.registrar_cliques(espera=25, ao_receber_mensagens=videos.enfileirar)
             if time.time() >= proxima_publicacao:
                 ap.publicar_aprovados()
+                automacao.processar_fila(log, tg.avisar_dono)
                 proxima_publicacao = time.time() + 60
+            if time.time() >= proxima_atualizacao:
+                proxima_atualizacao = time.time() + 300
+                if automacao.atualizar_codigo(log, tg.avisar_dono):
+                    log("reiniciando para usar o código novo")
+                    automacao.reiniciar()
             agora = pl.agora_brt()
             if (agora.hour, agora.minute) >= (4, 10) and ultima_limpeza != agora.date():
                 ultima_limpeza = agora.date()

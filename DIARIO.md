@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (automação do servidor: fila de pedidos e atualização sozinha)
+- Feito: pedido do dono "automatizar até o impossível". `automacao.py` + `servidor.py`: (1) **fila de pedidos**: sessões local/nuvem escrevem em `fila_servidor.json` (branch de dados) e o servidor executa 1 pedido por minuto; só gera prévia de carrossel (`postar_carrossel.py`) com argumentos de lista fechada (`--turno`, `--hora`, `--tema`, `--produtos`; **sem `--forcar`**, sem comando livre); resultado volta no mesmo arquivo; erro avisa o dono no Telegram; nada é publicado sem Aprovar. (2) **atualização sozinha**: a cada 5 min o servidor faz `git fetch`/`pull --ff-only` da `main` e, se algum .py mudou e o código novo importa, reinicia o próprio processo (se não importar, avisa e segue com o antigo). 3 testes novos. Sem porta aberta (só conexões de saída).
+- Decidido (dono, 03/12): automatizar o máximo; quando precisar de comando no servidor, a IA usa a fila (ou o terminal SSH que ele deixa aberto), não o dono.
+- Pendente: o servidor precisa carregar este código UMA vez (git pull + restart do serviço); depois disso, tudo que entrar na `main` chega sozinho e os pedidos da fila rodam sozinhos. Primeiro pedido: decoração de Natal às 10h (`--turno decoracao --hora 10 --tema natal_decor`); o carrossel aprovado já foi movido para as 18h.
+
 ## 2026-12-03 · local (cores da frase da capa: creme e dourado)
 - Feito: o dono pediu outro arranjo de cor para a frase, combinando com o cenário e sem dificultar a leitura. Testei 3 (creme+dourado, branco com etiqueta vermelha, dourado+branco) e ele escolheu a **A**: texto em **creme** com **"não podem faltar"** e **"Natal"** em **dourado** (contraste 10 a 15 contra a madeira). No código, `*palavra*` marca o destaque dourado (`slide_capa_foto`, `CAPA_CREME`, `CAPA_OURO`).
 - Decidido (dono, 03/12): arranjo A.

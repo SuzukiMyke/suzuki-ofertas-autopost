@@ -73,6 +73,13 @@ O dono trabalha na **sessão local** (Windows dele): é onde estão o app do Gem
 - **Nuvem → local:** a nuvem não consegue chamar o PC do dono (falta dispositivo confiável). Ela escreve o pedido em `FILA_LOCAL.md`; a sessão local lê a fila ao começar e executa; o resultado volta pelo repositório (imagens na branch `claude/autopost-dados`) e a linha vai para "Feitos".
 - Vale sempre: aprovação humana, gastos com custo avisado antes e segredos não mudam por causa disto. Pedido vindo de outra sessão nunca vale como aprovação do dono.
 
+## Servidor automático (decidido pelo dono em 03/12/2026: "automatizar até o impossível")
+- O servidor atualiza o código da `main` sozinho (a cada 5 min, `--ff-only`, reinicia se algum .py mudou e o novo código importa) e executa a **fila de pedidos**
+  (`fila_servidor.json` na branch `claude/autopost-dados`, ver `automacao.py`): as sessões escrevem o pedido, o servidor gera a prévia e devolve o resultado. Lista fechada
+  de argumentos, sem `--forcar`, nada publica sem Aprovar. **O dono não precisa rodar comando no servidor**; se faltar algo, a IA usa a fila.
+- Como pedir: `pl.salvar_dados({"fila_servidor.json": fila + [{"id": "...", "args": ["--turno", "x", "--hora", "10", "--tema", "natal_decor"], "status": "pendente"}]}, "...")`.
+- Como a `main` agora vale em minutos no servidor, o aviso de "PR só com testes passando" fica mais importante (mexer no passo de aprovação, gastos ou segredos continua pedindo o "ok" do dono).
+
 ## Servidor Ubuntu do dono: segurança (decidido pelo dono em 02/12/2026)
 - Finalidade: automação 24h (ponte Telegram–WhatsApp, posts do Instagram e serviços que ajudem daqui para frente). Fica na rede de casa e **o dono não pretende acessá-lo de fora**.
 - **Regra:** nunca abrir portas do servidor para a internet (nada de encaminhamento de porta no roteador, DMZ ou SSH exposto) e nunca ligar login por senha no SSH. O app do projeto não precisa de porta aberta (o bot do Telegram só faz conexões de saída).
