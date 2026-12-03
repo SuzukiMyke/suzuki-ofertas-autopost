@@ -64,6 +64,11 @@ Use SOMENTE os dados que eu der (nome, preço, desconto). Não invente caracter�
 Sem #publi e sem link na legenda; o pedido é "Comente PALAVRA que eu te envio o link". Todos os produtos de um conjunto ficam no mesmo patamar de preço.
 ```
 
+## Fundos de capa feitos no app do Gemini (03/12/2026, sem custo)
+- Sempre **conversa nova** (ao editar a imagem anterior ele mantém o texto) e pedir **"sem nenhum texto, letra, número, selo ou logotipo"**, com o **terço superior limpo e escuro** para a frase.
+- **Varie de verdade entre os pedidos** (o dono notou que saíam parecidos: lareira, árvore e madeira nos dois): troque a **paleta** (vermelho e dourado / azul e prata / verde-floresta), o **cenário** (sala, mesa de ceia, mesa de embrulho, janela com neve), o **ângulo** (de frente, de cima) e o **material** (madeira, parede lisa, mármore). Escreva também o que NÃO pode ter ("sem lareira, sem madeira") quando quiser fugir do padrão anterior.
+- Guardar em `brand/capas/` e acrescentar em `fundos` do tema em `postar_carrossel.py`; o código alterna por data (`fundo_do_dia`). Quem escreve a frase é o código (fonte Anton), não o Gemini.
+
 ## Checklist antes de entregar
 1. A palavra combina com o preço (achado = barato; acima de R$ 100 = oferta)?
 2. Todos os produtos do conjunto estão no mesmo patamar (até 5x)?
@@ -75,6 +80,7 @@ Sem #publi e sem link na legenda; o pedido é "Comente PALAVRA que eu te envio o
 8. Valores por extenso na voz?
 
 ## Registro de erros reprovados pelo dono (acrescente um a cada reprovação)
+- **03/12/2026 · fundos de capa parecidos:** dois pedidos ao Gemini saíram com a mesma lareira, árvore e madeira. Regra: variar paleta, cenário e ângulo no prompt (seção "Fundos de capa").
 - **02/12/2026 · carrossel de achados com produto caro no meio:** o carrossel sem tema misturava baratos e caros (ex.: cadeira de R$ 427 com lápis de R$ 8). Regra: carrossel de achados/achadinhos é tudo barato (até R$ 100); se faltar produto barato, fica no mesmo patamar (até 5x). `postar_carrossel.py` → `FAIXAS_CARROSSEL`.
 - **02/12/2026 · Reel mini-listão:** 2 produtos baratos + 1 celular de R$ 4.000; gancho "até R$ 4.200". Regra: mesmo patamar de preço; o gancho recusa o desparelhado.
 - **02/12/2026 · "achados" para valores altos:** achado é coisa barata. Regra: acima de R$ 100 a palavra é "ofertas".

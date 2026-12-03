@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (fundos variados; alternância por data)
+- Feito: o dono notou que os fundos do Gemini saíam parecidos. Novo fundo **azul e prata** (sala moderna, árvore branca flocada, janela com neve, parede azul-marinho; sem lareira nem madeira): `brand/capas/natal-azul-prata.jpg`. `fundo_do_dia()` alterna por data entre os fundos de cada tema (decoração: sala com lareira e azul-prata; presentes: por enquanto 1). Regra de prompts variados na skill `contexto-redes`.
+- Decidido (dono, 03/12): prompts distintos para o Gemini gerar cenas diferentes.
+- Pendente: mais fundos (mesa de ceia verde-floresta, mesa de embrulho kraft, escolar, achados) quando a janela "Salvar como" for cancelada: ela ficou aberta sobre o Gemini e a IA não consegue clicar nela (o dono cancela). Cuidado: ao ler a área de transferência pode haver conteúdo pessoal do dono; usar só o link do Gemini.
+
 ## 2026-12-03 · local (biblioteca de fundos sem custo; capa dos presentes)
 - Feito: o dono não quer gasto agora (API do Gemini só quando o canal evoluir) e precisa que funcione sem ele no PC. Solução **grátis**: gerar os fundos de capa no app do Gemini (sem texto) **uma vez, com o PC dele ligado**, guardar em `brand/capas/` e reaproveitar; o servidor escreve a frase por cima. Fundos prontos: `natal-sala-sem-texto.jpg` (decoração) e `natal-presentes-sem-texto.jpg` (presentes). Capas dos presentes (natal50/natal100) agora usam a foto: "Ideias de presente de Natal / até R$ X" e "Ainda não comprou / o presente de Natal?" (alternam por data).
 - Como extrair a imagem do Gemini (app): Nova conversa → pedido sem texto → compartilhar → link público (na área de transferência) → abrir no navegador do app → `canvas` + `<a download>` → o arquivo aparece em `AppData/Local/Claude-Data/*/downloads-under-way/` (abre como PNG) → salvar em `brand/capas/`. Envio para `127.0.0.1` pela página do Gemini é bloqueado; o Chrome pede aprovação por domínio. Cada extração deixa uma janela "Salvar como" aberta no app (só cosmético).
