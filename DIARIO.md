@@ -15,6 +15,9 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (réveillon na segunda e quinta)
+- Feito: réveillon passa de terça/quinta para segunda/quinta (10h, 10 a 23/12), para dar mais espaço entre posts do mesmo tema. Decidido (dono).
+
 ## 2026-12-03 · local (réveillon só até 23/12)
 - Feito: réveillon vai de 10/12 a 23/12 (terça/quinta, 10h); de 24 a 31/12 só achados comum. Decidido (dono): não dá tempo de chegar.
 
