@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (servidor endurecido)
+- Conferido e feito com o dono presente: senha do SSH já desligada, `ufw` ativo (SSH só da rede interna), Docker 29.10.0 -> 29.10.1 e `libtiff6` atualizados; ponte e `suzuki-mobile-worker` voltaram sozinhos, autopost ativo. O contêiner antigo `media-b3-a2` (só `sleep`) não voltou: sem uso.
+- Decidido (dono): calendário mês a mês (feito em `CALENDARIO.md`, PR #91). Próximo: conferir o calendário de dezembro com o dono.
+
 ## 2026-12-03 · local (calendário numa tabela só)
 - Feito: regras de dia/tema saíram do código solto e viraram a lista `CALENDARIO` em `postar_carrossel.py` (mesmo resultado, conferido dia a dia de nov/2026 a mar/2027); `CALENDARIO.md` na raiz com a tabela de dezembro e resumo de janeiro; teste confere a tabela.
 - Decidido (dono): regras de 03/12 (escolar só jan/fev, réveillon ter/qui desde 10/12 e sex 25/12, Natal nas sextas até 18/12).
