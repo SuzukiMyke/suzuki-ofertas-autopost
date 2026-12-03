@@ -14,6 +14,8 @@ def test_calendario_de_temas():
     assert pc.tema_do_dia(date(2026, 12, 4)) == "natal100"         # sexta de dezembro: presentes (semana ímpar: até R$ 100)
     assert pc.tema_do_dia(date(2026, 12, 11)) == "natal50"         # semana seguinte: até R$ 50
     assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") == "natal_decor"   # sexta 10h: ideias de decoração de Natal
+    assert pc.tema_do_dia(date(2026, 12, 4), turno="12h") == "natal_decor2"  # parte 2 da decoração, mesma sexta
+    assert pc.tema_do_dia(date(2026, 12, 3), turno="12h") is None
     assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
     assert pc.tema_do_dia(date(2026, 12, 25)) == "combo200"        # depois de 24/12 a sexta volta ao combo
     assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
@@ -30,7 +32,7 @@ def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
     leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
     assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
-    for nome in ("natal50", "natal100", "natal_decor", "escolar"):
+    for nome in ("natal50", "natal100", "natal_decor", "natal_decor2", "escolar"):
         for kind, modelo, *_ in pc.TEMAS[nome]["titulos"]:
             assert kind in ("top", "ate", "frase", "foto") and "achad" not in modelo.lower()
 

@@ -34,7 +34,8 @@ def log(msg: str):
 
 # Dois carrosséis por dia (decisão do dono, 30/11 a 01/12): o das 18h (principal, com o tema do dia) e o das 10h do dia seguinte.
 # Rodam um depois do outro: o segundo já enxerga o histórico do primeiro e não repete produto.
-EXECUCOES = [("carrossel 18h", []), ("carrossel 10h", ["--turno", "10h", "--hora", "10"])]
+EXECUCOES = [("carrossel 18h", []), ("carrossel 10h", ["--turno", "10h", "--hora", "10"]),
+             ("carrossel 12h (só se houver tema)", ["--turno", "12h", "--hora", "12", "--so-tema"])]   # 12h: parte 2 da decoração de Natal (sextas até 24/12)
 
 
 def gerar_do_dia() -> None:
