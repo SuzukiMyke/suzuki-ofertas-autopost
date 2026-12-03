@@ -127,4 +127,4 @@ def test_servidor_gera_os_dois_carrosseis_do_dia(monkeypatch):
     monkeypatch.setattr(servidor, "log", lambda msg: None)
     servidor.gerar_do_dia()
     gerar = [c for c in chamadas if "postar_carrossel.py" in c]
-    assert len(gerar) == 2 and gerar[0][-1] == "postar_carrossel.py" and gerar[1][-4:] == ["--turno", "10h", "--hora", "10"]
+    assert len(gerar) == 3 and gerar[0][-1] == "postar_carrossel.py" and gerar[1][-4:] == ["--turno", "10h", "--hora", "10"] and gerar[2][-1] == "--so-tema"
