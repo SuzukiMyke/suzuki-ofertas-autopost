@@ -13,7 +13,8 @@ def test_calendario_de_temas():
     assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
     assert pc.tema_do_dia(date(2026, 12, 4)) == "natal100"         # sexta de dezembro: presentes (semana ímpar: até R$ 100)
     assert pc.tema_do_dia(date(2026, 12, 11)) == "natal50"         # semana seguinte: até R$ 50
-    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") == "natal_decor"   # sexta 10h: ideias de decoração de Natal
+    assert pc.tema_do_dia(date(2026, 12, 4), turno="10h") is None            # esta sexta o das 10h fica livre (a decoração já saiu na quinta 03/12)
+    assert pc.tema_do_dia(date(2026, 12, 11), turno="10h") == "natal_decor"   # a partir da semana que vem: sexta 10h = decoração de Natal
     assert pc.tema_do_dia(date(2026, 12, 3), turno="10h") is None  # nos outros dias o das 10h fica livre
     assert pc.tema_do_dia(date(2026, 12, 25)) == "combo200"        # depois de 24/12 a sexta volta ao combo
     assert pc.tema_do_dia(date(2026, 12, 25), turno="10h") is None
