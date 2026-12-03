@@ -1,0 +1,16 @@
+[
+ {
+  "id": "decoracao-natal-10h-2026-12-03",
+  "args": [
+   "--turno",
+   "decoracao",
+   "--hora",
+   "10",
+   "--tema",
+   "natal_decor"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-03",
+  "pedido_por": "sessao local, a pedido do dono"
+ }
+]
