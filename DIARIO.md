@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (último slide novo, estilo A "marca")
+- Feito: o dono achou o último slide (CTA) "fraquinho" e o logo pequeno. Criei 3 estilos (`slide_final_forte`: marca, amarelo, foto de Natal) e ele escolheu o **A (azul da marca)**: logo grande (400 px, anel branco e sombra), "QUER RECEBER AS OFERTAS?" em Anton, botão amarelo enorme "COMENTE ___", "e eu te envio no direct", "SALVE PARA COMPRAR DEPOIS" e @suzukiofertas. `slide_final()` (usado por todos os carrosséis) agora devolve esse estilo; os estilos amarelo e foto ficam prontos para usar depois.
+- Decidido (dono, 03/12): último slide estilo A para todos os carrosséis.
+- Pendente: nada. O servidor se atualiza sozinho: vale já no carrossel que ele gera às 21h07.
+
 ## 2026-12-03 · local (decoração só semana que vem; 18h revisto)
 - Feito: o dono revisou o carrossel aprovado das 18h de hoje ("8 presentes de Natal até R$ 100", imagem reenviada a ele) e decidiu que a decoração de Natal NÃO se repete nesta sexta (já saiu hoje às 10h): `natal_decor` só a partir de 08/12 (sexta 11/12 em diante). Sexta 04/12: 10h = carrossel normal de achados, 18h = presentes até R$ 100. Diário enxugado (entradas antigas para `conhecimento/diario-ANTIGO.md`).
 - Decidido (dono, 03/12): decoração só da semana que vem; o lembrete das 9h (atualização de segurança) ele faz sozinho; "fora do fluxo" (Reel mini-listão, sessão 02, endurecimento do servidor) fica de lado por enquanto.

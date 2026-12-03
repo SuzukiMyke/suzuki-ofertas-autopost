@@ -298,24 +298,86 @@ def slide_capa_foto(fundo, linha1: str, linha2: str, madeira_ate: int | None = N
     return img.convert("RGB")
 
 
-def slide_final(palavra: str = "QUERO") -> Image.Image:
-    """Último slide: só o convite e o 'COMENTE QUERO' (o dono não quer explicar a DM nem listar os canais na imagem)."""
-    img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
-    _gradiente(img, 0, H, (3, 78, 231), 120)
+def _ajusta(d, texto: str, tam: int, largura: int, minimo: int = 40):
+    """Fonte da marca (Anton) no maior tamanho, até `tam`, em que o texto cabe em `largura`."""
+    f = fonte_marca(tam)
+    while d.textlength(texto, font=f) > largura and tam > minimo:
+        tam -= 2
+        f = fonte_marca(tam)
+    return f
+
+
+def _logo_grande(img, cx: int, cy: int, lado: int, anel: int = 10):
+    """Logo da marca em círculo grande, com anel branco e sombra (o dono achou o logo pequeno demais no último slide)."""
+    sombra = Image.new("RGBA", (lado + 80, lado + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).ellipse([40, 54, 40 + lado, 54 + lado], fill=(0, 0, 0, 120))
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(14)), (cx - lado // 2 - 40, cy - lado // 2 - 40))
+    ImageDraw.Draw(img).ellipse([cx - lado // 2 - anel, cy - lado // 2 - anel, cx + lado // 2 + anel, cy + lado // 2 + anel], fill=(255, 255, 255, 255))
+    _logo(img, cx - lado // 2, cy - lado // 2, lado)
+
+
+def slide_final_forte(palavra: str = "QUERO", estilo: str = "marca", fundo=None, madeira_ate: int | None = None) -> Image.Image:
+    """Último slide mais forte (dono, 03/12/2026: "muito fraquinho, logo pequenininho"): logo GRANDE, pergunta em letras grandes (Anton) e o
+    'COMENTE ___' num botão enorme. estilo: 'marca' (azul da marca com faixas), 'amarelo' (fundo amarelo, alto contraste), 'foto' (foto de Natal como na capa)."""
+    cx = W // 2
+    if estilo == "foto" and fundo:
+        bg = Image.open(fundo).convert("RGB")
+        r = max(W / bg.width, H / bg.height)
+        bg = bg.resize((int(bg.width * r) + 1, int(bg.height * r) + 1), Image.LANCZOS)
+        x0, y0 = (bg.width - W) // 2, (bg.height - H) // 2
+        img = bg.crop((x0, y0, x0 + W, y0 + H)).convert("RGBA")
+        if madeira_ate and madeira_ate > 330:   # mesma madeira curta da capa
+            topo, cena = img.crop((0, 0, W, 330)), img.crop((0, madeira_ate, W, H))
+            s = (H - 330) / cena.height
+            cena = cena.resize((int(W * s) + 1, H - 330), Image.LANCZOS)
+            cena = cena.crop((cena.width - W, 0, cena.width, cena.height))
+            img = Image.new("RGBA", (W, H))
+            img.paste(topo, (0, 0))
+            img.paste(cena, (0, 330))
+        d = ImageDraw.Draw(img)
+        for txt, y, cor in (("Quer receber", 150, CAPA_CREME), ("mais ideias assim?", 244, CAPA_OURO)):
+            f = _ajusta(d, txt, 76, W - 260)
+            d.text((cx + 2, y + 3), txt, font=f, fill=(25, 5, 5), anchor="mm")
+            d.text((cx, y), txt, font=f, fill=cor, anchor="mm")
+        _logo_grande(img, 215, 1150, 250)
+        txt = f"COMENTE {palavra}"
+        f = _ajusta(d, txt, 92, 540)
+        wt = d.textlength(txt, font=f)
+        d.rounded_rectangle([385, 1085, 385 + wt + 90, 1215], 65, fill=(200, 25, 40))
+        d.text((385 + 45 + wt / 2, 1152), txt, font=f, fill="white", anchor="mm")
+        d.text((385 + 45 + wt / 2, 1262), "e salve para ver depois", font=fonte_marca(40), fill=CAPA_CREME, anchor="mm")
+        return img.convert("RGB")
+    amarelo = estilo == "amarelo"
+    img = Image.new("RGBA", (W, H), (254, 198, 24, 255) if amarelo else (1, 36, 90, 255))
+    if not amarelo:
+        _gradiente(img, 0, H, (3, 78, 231), 150)
+    faixas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    df = ImageDraw.Draw(faixas)
+    for k in range(-2, 6):
+        x = k * 300
+        df.polygon([(x, H), (x + 80, H), (x + 530, 0), (x + 450, 0)], fill=(246, 2, 19, 55) if amarelo else (254, 198, 24, 38))
+    img.alpha_composite(faixas)
     d = ImageDraw.Draw(img)
-    _logo(img, (W - 220) // 2, 250, 220)
-    f = fonte("Inter-Black.otf", 100)
-    for i, l in enumerate(("Quer não perder", "ofertas assim?")):
-        d.text((W / 2, 640 + i * 116), l, font=f, fill="white", anchor="mm")
-    d.rectangle([W / 2 - 100, 870, W / 2 + 100, 878], fill=AMARELO)
-    fc = fonte("Inter-Black.otf", 80)
-    t = f"COMENTE {palavra}"
-    wt = d.textlength(t, font=fc)
-    d.rounded_rectangle([W / 2 - wt / 2 - 56, 940, W / 2 + wt / 2 + 56, 1070], 65, fill=VERMELHO)
-    d.text((W / 2, 1005), t, font=fc, fill="white", anchor="mm")
-    d.text((W / 2, 1150), "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 40), fill=AMARELO, anchor="mm")
-    d.text((W / 2, H - 60), "@suzukiofertas", font=fonte("Inter-Medium.otf", 32), fill=(190, 208, 245), anchor="mm")
+    _logo_grande(img, cx, 260, 400)
+    cor_texto, cor_dest = ((1, 45, 107), (246, 2, 19)) if amarelo else ("white", AMARELO)
+    for txt, y, cor in (("QUER RECEBER", 570, cor_texto), ("AS OFERTAS?", 690, cor_dest)):
+        f = _ajusta(d, txt, 130, W - 200)
+        d.text((cx + 4, y + 6), txt, font=f, fill=(0, 0, 0, 90) if not amarelo else (120, 90, 0), anchor="mm")
+        d.text((cx, y), txt, font=f, fill=cor, anchor="mm")
+    txt = f"COMENTE {palavra}"
+    f = _ajusta(d, txt, 110, W - 260)
+    wt = d.textlength(txt, font=f)
+    d.rounded_rectangle([cx - wt / 2 - 60, 800, cx + wt / 2 + 60, 960], 80, fill=(246, 2, 19) if amarelo else AMARELO)
+    d.text((cx, 884), txt, font=f, fill="white" if amarelo else (1, 45, 107), anchor="mm")
+    d.text((cx, 1050), "e eu te envio no direct", font=fonte_marca(54), fill=cor_texto, anchor="mm")
+    d.text((cx, 1150), "SALVE PARA COMPRAR DEPOIS", font=fonte_marca(46), fill=cor_dest, anchor="mm")
+    d.text((cx, H - 70), "@suzukiofertas", font=fonte_marca(40), fill=(190, 208, 245) if not amarelo else (1, 45, 107), anchor="mm")
     return img.convert("RGB")
+
+
+def slide_final(palavra: str = "QUERO") -> Image.Image:
+    """Último slide de todos os carrosséis: o estilo 'marca' (azul da marca, logo grande, pergunta e botão 'COMENTE ___'), escolhido pelo dono em 03/12/2026."""
+    return slide_final_forte(palavra, "marca")
 
 
 def resumo(slides: list[Image.Image], colunas: int = 5, largura_mini: int = 300) -> Image.Image:
