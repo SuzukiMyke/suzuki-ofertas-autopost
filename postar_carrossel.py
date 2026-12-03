@@ -113,7 +113,7 @@ TEMAS["natal_decor"] = {"n": 16, "ordem": "vendas", "categorias": categoria_deco
                         "arvore": True,
                         "arvore": True, "fundo": "brand/capas/natal-sala-sem-texto.jpg",
                         "fundo_madeira": 445,
-                        "titulos": [("foto", "Pra você arrasar na decoração de Natal esse ano", ("Pra você arrasar na decoração", "de Natal esse ano"), None)]}
+                        "titulos": [("foto", "Coisas que não podem faltar na decoração de Natal", ("Coisas que não podem faltar", "na decoração de Natal"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
