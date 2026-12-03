@@ -66,18 +66,22 @@ DECOR_EVITA = ["saco", "saquinho", "organza", "embalagem", "roupa", "boneca", "a
 TEMAS["natal50"] = {"min_preco": 15, "max_preco": 50, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                     "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                     "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                    "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 50")]}
+                    "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 50"),
+                                ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
 TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "buscas": BUSCAS_PRESENTE, "so_buscas": True, "capa": "natal", "palavra": "PRESENTE",
                      "rotulo": "Ideias de presente de Natal", "hashtags": ["#presentedenatal", "#natal", "#ofertas"],
                      "exige": NATAL_EXIGE, "evita": NATAL_EVITA, "nota_min": 4.6, "vendas_min": 100,
-                     "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 100")]}
+                     "titulos": [("top", "Top {n} presentes de Natal"), ("ate", "{n} presentes de Natal até R$ 100"),
+                                 ("frase", "Ainda não comprou o presente de Natal? Olha essas ideias", ("AINDA NÃO COMPROU", "O PRESENTE?"), "OLHA ESSAS IDEIAS")]}
 BUSCAS_DECOR = ["decoração de natal", "enfeite de natal", "guirlanda de natal", "pisca pisca natal", "árvore de natal", "bola de natal", "gorro papai noel",
                 "meia de natal", "bota papai noel", "luz de natal", "enfeite árvore de natal", "decoração natalina mesa"]
-TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "linhas": ("DECORAÇÃO", "DE NATAL"), "palavra": "DECORAR",
+TEMAS["natal_decor"] = {"max_preco": 100, "buscas": BUSCAS_DECOR, "so_buscas": True, "capa": "natal", "palavra": "DECORAR",
                         "rotulo": "Ideias de decoração de Natal", "hashtags": ["#decoracaodenatal", "#natal", "#ofertas"],
                         "exige": DECOR_EXIGE, "evita": DECOR_EVITA, "nota_min": 4.5, "vendas_min": 50,
                         "genericas": ["natal", "natalino", "natalina", "decoração", "decoracao", "enfeite", "papai", "noel", "decorativo", "decorativa", "festa", "família", "feliz", "artificial", "luxo"],
-                        "titulos": [("top", "Top {n} ideias de decoração de Natal"), ("top", "{n} ideias para decorar a casa no Natal")]}
+                        "arvore": True,
+                        "titulos": [("frase", "Pra quem ainda não montou a decoração de Natal: olha isso aqui", ("AINDA NÃO MONTOU", "A DECORAÇÃO?"), "OLHA ISSO AQUI"),
+                                    ("frase", "Falta decorar a casa pro Natal? Olha essas ideias", ("FALTA DECORAR", "PRO NATAL?"), "OLHA ESSAS IDEIAS")]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
@@ -295,10 +299,12 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     if tema:
         cfg = TEMAS[tema]
         if cfg.get("titulos"):
-            kind, modelo = cfg["titulos"][quando.toordinal() % len(cfg["titulos"])]
+            kind, modelo, *extra = cfg["titulos"][quando.toordinal() % len(cfg["titulos"])]
+            linhas_capa, selo_capa = (extra + [None, None])[:2] if extra else (None, None)
             estilo_titulo = f"tema-{tema}-{kind}"
         else:
             kind, estilo_titulo, modelo = "ate", f"tema-{tema}", cfg["titulo"]
+            linhas_capa = selo_capa = None
     titulo = modelo.format(n=n)
     mapa_usos = usos.para_que_serve(ofertas)   # 'para que serve' (só a partir do título da loja; filtrado; falha = sem frase)
     for o in ofertas:
@@ -306,7 +312,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
             o["uso"] = mapa_usos[o["id"]]
     palavra = palavra_do_post(quando, turno, barato, tema)
     # Capa chamativa SEM produto nem preço (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta; os produtos vêm nas lâminas seguintes.
-    lam = [slide_capa_tema(TEMAS[tema]["capa"], kind, TEMAS[tema]["max_preco"], n, TEMAS[tema].get("linhas")) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
+    lam = [slide_capa_tema(TEMAS[tema]["capa"], kind, TEMAS[tema]["max_preco"], n, linhas_capa or TEMAS[tema].get("linhas"), selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
     desloca = 1
     lam.append(slide_final(palavra))
     TMP.mkdir(parents=True, exist_ok=True)

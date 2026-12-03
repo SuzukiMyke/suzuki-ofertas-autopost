@@ -31,8 +31,8 @@ def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
     leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
     assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
     for nome in ("natal50", "natal100", "natal_decor", "escolar"):
-        for kind, modelo in pc.TEMAS[nome]["titulos"]:
-            assert kind in ("top", "ate") and "achad" not in modelo.lower()
+        for kind, modelo, *_ in pc.TEMAS[nome]["titulos"]:
+            assert kind in ("top", "ate", "frase") and "achad" not in modelo.lower()
 
 
 def test_combo_respeita_o_teto_somado_e_o_numero_de_produtos():
