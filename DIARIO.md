@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (decoração: variedade por categoria e capa sem efeito sobre a foto)
+- Feito: (1) **Variedade na decoração** (dono: "itens diferentes"): cada produto recebe uma categoria pelo título (luzes, flores, guirlanda, vestir, porta, mesa, miniatura, árvore, bonecos) e o carrossel aceita no máximo 2 da mesma (sobe até 4 só se faltar produto); mais buscas (tapete, presépio, vela, boneco de neve, caixa de música...) e janela maior do ranking (150). Prévia real: 16 produtos com no máximo 2 por categoria. (2) **Capa nova** com a frase do dono "Itens que vão te surpreender na sua decoração de Natal": foto do Gemini inteira, sem degradê por cima (o dono reclamou de "efeito cobrindo metade da foto"), texto na parte escura da parede. (3) Testei capas pelo Canva (duas versões); o dono não gostou (efeito escuro sobre a foto e fonte); o Canva serve como amostra, o servidor não o chama.
+- Decidido (dono, 02/12): frase da capa; itens diferentes; fonte menor.
+- Pendente: a fonte. No servidor vale a Inter Black; no PC do dono é a Arial Black (plano B). Se a fonte ainda não agradar, o dono escolhe um estilo e adicionamos o arquivo da fonte livre ao repositório (precisa do OK dele para baixar). Dono roda a regeneração das 10h de 03/12 (`--tema natal_decor`) e aprova.
+
 ## 2026-12-03 · local (decoração de Natal: 16 mais vendidos num post só; limite da API é 20)
 - Feito: **correção minha:** eu disse que a API do Instagram aceita 10 imagens por carrossel (busca com página antiga). A documentação oficial da Meta (conferida em 02/12/2026) diz **até 20** ("Carousels are limited to 20 images, videos, or a mix"). O dono estava certo (perfis postam mais de 10). Revertida a parte 2 (PR #69). `instagram.publicar_carrossel` agora aceita 2 a 20 (antes travava em 10: um carrossel de 18 falharia ao publicar). Tema `natal_decor`: 16 produtos (capa + 16 + último slide = 18), ordenados pelas **vendas** informadas pela loja; regra de "mesmo tipo" afrouxada nesse tema (palavras como LED/Natal não contam). Prévia real no PC: 16 produtos.
 - Decidido (dono, 02/12): dobro de itens na decoração; mais vendidos.
