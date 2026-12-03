@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pipeline as pl
 import telegram_bot as tg
-from artes.carrossel import resumo, slide_capa_simples, slide_final, slide_produto
+from artes.carrossel import resumo, slide_capa_natal, slide_capa_simples, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
@@ -42,13 +42,22 @@ TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje", "{n} ofertas com 
 # Quarta: tudo até R$ 30. Sexta: combo que cabe em R$ 200. Sem oferta suficiente (mínimo 4), o carrossel sai normal.
 TEMAS = {"ate30": {"max_preco": 30, "titulo": "{n} achados até R$ 30"},
          "combo200": {"max_preco": 90, "orcamento": 200, "titulo": "{n} achados que cabem em R$ 200"}}
+# Natal (dono, 02/12/2026): "presentes de Natal até R$ 50 / R$ 100". Só busca por palavras de presente (não mistura o canal/Awin/Amazon, que não são curados
+# como presente) e aceita foto de fundo branco (a capa não usa foto de produto). 'presentes', não 'achados': a palavra é do tema, não do preço.
+BUSCAS_PRESENTE = ["presente de natal", "kit presente", "presente criativo", "caneca", "pelúcia", "perfume", "luminária", "porta retrato",
+                   "meias", "kit maquiagem", "carteira", "garrafa térmica", "chaveiro", "kit skincare"]
+TEMAS["natal50"] = {"max_preco": 50, "titulo": "{n} presentes de Natal até R$ 50", "buscas": BUSCAS_PRESENTE, "so_buscas": True, "natal": True}
+TEMAS["natal100"] = {"min_preco": 40, "max_preco": 100, "titulo": "{n} presentes de Natal até R$ 100", "buscas": BUSCAS_PRESENTE, "so_buscas": True, "natal": True}
 TEMA_POR_DIA = {2: "ate30", 4: "combo200"}   # weekday(): segunda=0 ... quarta=2, sexta=4
 
 
 def tema_do_dia(quando, turno: str = "", forcado: str | None = None) -> str | None:
     if forcado:
         return forcado if forcado in TEMAS else None
-    return None if turno else TEMA_POR_DIA.get(quando.weekday())
+    natal = quando.month == 12 and quando.day <= 24   # até a véspera de Natal (dono, 02/12/2026): carrosséis de presentes
+    if turno:
+        return "natal100" if natal else None
+    return TEMA_POR_DIA.get(quando.weekday()) or ("natal50" if natal else None)
 
 
 def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
@@ -61,18 +70,22 @@ def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
     return saida
 
 
-def palavra_do_post(quando, turno: str = "", barato: bool = True) -> str:
-    """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte."""
+def palavra_do_post(quando, turno: str = "", barato: bool = True, tema: str | None = None) -> str:
+    """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte. Tema de Natal: PRESENTE."""
+    if tema and TEMAS.get(tema, {}).get("natal"):
+        return "PRESENTE"
     p = PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
     return p if barato or p != "ACHADO" else "QUERO"   # "ACHADO" só em conjunto barato
 
 
-def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", total: float | None = None) -> str:
+def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", total: float | None = None, tema: str | None = None) -> str:
     barato = all(o["preco"] <= TETO_ATE for o in ofertas if "preco" in o)
-    hashtags = [h for h in HASHTAGS if barato or h != "#achadinhos"] + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
+    natal = bool(tema and TEMAS.get(tema, {}).get("natal"))
+    hashtags = (["#presentedenatal", "#natal", "#ofertas"] if natal else [h for h in HASHTAGS if barato or h != "#achadinhos"]) + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") for i, o in enumerate(ofertas, 1))
     lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
-    busca = f"{'Achadinhos e ofertas' if barato else 'Ofertas'} de hoje: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
+    rotulo = "Ideias de presente de Natal" if natal else ("Achadinhos e ofertas de hoje" if barato else "Ofertas de hoje")
+    busca = f"{rotulo}: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             "Salve este post para comprar depois 🔖\n"
@@ -104,11 +117,11 @@ BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "
                "beleza", "pet", "ferramentas", "garrafa térmica"]   # variedade para montar os temas baratos
 
 
-def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, min_desconto: float) -> list[dict]:
+def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, min_desconto: float, buscas: list[str] | None = None) -> list[dict]:
     ofertas = shopee.buscar_ofertas()
     if tema_ativo:   # tema barato: a lista dos mais vendidos quase não tem produto barato, então busca por categoria
         vistos = {o["id"] for o in ofertas}
-        for kw in BUSCAS_TEMA:
+        for kw in (buscas or BUSCAS_TEMA):
             extra = []
             for tentativa in range(3):   # a Shopee falha de vez em quando ('System Error'); tenta de novo
                 try:
@@ -126,19 +139,23 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     cache = Path("saida/fotos")
     t = TEMAS.get(tema or "")
     teto = t["max_preco"] if t else None
-    cand = _candidatas(bool(t), historico, recentes, teto, 10)
+    buscas = t.get("buscas") if t else None
+    cand = _candidatas(bool(t), historico, recentes, teto, 10, buscas)
     if t and len(cand) < 8:   # pouca coisa com desconto de 10%: afrouxa o desconto para achar mais itens
-        cand = _candidatas(True, historico, recentes, teto, 0)
+        cand = _candidatas(True, historico, recentes, teto, 0, buscas)
     if not t and patamar:   # sem tema: a lista geral tem pouca coisa barata; completa com a busca por categoria (só até R$ 100)
         vistos = {o["id"] for o in cand}
         cand += [o for o in _candidatas(True, historico, recentes, TETO_ATE, 10) if o["id"] not in vistos]
+    if t and t.get("min_preco"):
+        cand = [o for o in cand if o["preco"] >= t["min_preco"]]
     boas = filtrar_fotos(cand[:60], lambda url: min(baixar_foto(url, cache).size))
-    boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
+    if not (t and t.get("so_buscas")):   # a capa não usa mais foto de produto: no tema de presentes, fundo branco também vale (cartão da marca)
+        boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
     escolhidas: list[dict] = []
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
         return not any(mesmo_tipo(o, e) for e in escolhidas)
-    outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
+    outras = [] if (t and t.get("so_buscas")) else [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
 
     def montar(pool_outras: list[dict], pool_boas: list[dict]) -> list[dict]:
         escolhidas.clear()
@@ -205,9 +222,9 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     for o in ofertas:
         if o["id"] in mapa_usos:
             o["uso"] = mapa_usos[o["id"]]
-    palavra = palavra_do_post(quando, turno, barato)
+    palavra = palavra_do_post(quando, turno, barato, tema)
     # Capa chamativa SEM produto nem preço (pedido do dono, 02/12/2026): o carrossel não começa já com uma oferta; os produtos vêm nas lâminas seguintes.
-    lam = [slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
+    lam = [slide_capa_natal(TEMAS[tema]["max_preco"], n) if tema and TEMAS[tema].get("natal") else slide_capa_simples(titulo, n)] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
     desloca = 1
     lam.append(slide_final(palavra))
     TMP.mkdir(parents=True, exist_ok=True)
@@ -222,10 +239,10 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     resumo(lam).save(resumo_img, quality=88)
     if prever:
         print(f"PRÉVIA {resumo_img} | {n} produtos | tema: {tema or 'nenhum'} | " + "; ".join(o["id"] for o in ofertas))
-        print("LEGENDA:\n" + legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None))
+        print("LEGENDA:\n" + legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None, tema))
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
-          "legenda": legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None),
+          "legenda": legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None, tema),
           "estilo_titulo": estilo_titulo, "tema": tema, "palavra": palavra, "ofertas": ofertas,
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}

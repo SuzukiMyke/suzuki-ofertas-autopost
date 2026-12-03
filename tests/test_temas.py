@@ -4,12 +4,21 @@ import postar_carrossel as pc
 from ofertas import usos
 
 
-def test_tema_so_na_quarta_e_na_sexta_e_so_no_carrossel_principal():
+def test_temas_do_dia_e_natal_ate_a_vespera():
     assert pc.tema_do_dia(date(2026, 12, 2)) == "ate30"            # quarta
     assert pc.tema_do_dia(date(2026, 12, 4)) == "combo200"         # sexta
-    assert pc.tema_do_dia(date(2026, 12, 1)) is None               # terça
-    assert pc.tema_do_dia(date(2026, 12, 2), turno="10h") is None  # o das 10h fica livre
+    assert pc.tema_do_dia(date(2026, 12, 1)) == "natal50"          # terça, em dezembro: presentes de Natal (dono, 02/12/2026)
+    assert pc.tema_do_dia(date(2026, 12, 2), turno="10h") == "natal100"   # o das 10h: presentes até R$ 100
+    assert pc.tema_do_dia(date(2026, 12, 26)) is None and pc.tema_do_dia(date(2026, 12, 26), turno="10h") is None   # depois do Natal volta ao normal
+    assert pc.tema_do_dia(date(2026, 11, 30)) is None and pc.tema_do_dia(date(2026, 11, 30), turno="10h") is None
     assert pc.tema_do_dia(date(2026, 12, 1), forcado="combo200") == "combo200" and pc.tema_do_dia(date(2026, 12, 1), forcado="xx") is None
+
+
+def test_natal_palavra_e_legenda_de_presente():
+    assert pc.palavra_do_post(date(2026, 12, 3), tema="natal50") == "PRESENTE"
+    ofs = [{"id": "1", "titulo": "Caneca", "preco": 20.0, "loja": "Loja A"}]
+    leg = pc.legenda_carrossel(ofs, "1 presentes de Natal até R$ 50", "PRESENTE", None, "natal50")
+    assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
 
 
 def test_combo_respeita_o_teto_somado_e_o_numero_de_produtos():
