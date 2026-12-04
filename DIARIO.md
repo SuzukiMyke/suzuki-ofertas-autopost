@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-04 · local (arte do convite aprovada pelo dono)
+- Feito: convite "Qual produto você procura?" para status do WhatsApp e canal do Telegram. Estilo aprovado pelo dono: arte inteira pedida ao Gemini com foto real de banco de imagens (Pexels) e texto exato; registrado em `contexto-redes`. O dono posta sozinho.
+- Decidido (dono): texto final é o dele ("comenta o que você precisa" / "Que procuramos para você"). Hoje o Canva estourou a cota de geração; Paint e arte em código (Pillow) reprovados.
+
 ## 2026-12-04 · local (convite 'Quer pedir um produto?'; estilo de arte)
 - Feito: duas artes de convite (status do WhatsApp 1080x1920 e canal do Telegram 1080x1350) com o logo novo (redondo). Dono reprovou o estilo das duas: "parece imagem montada no Paint" (amadora). Registrado em `contexto-redes` (regra: acabamento de designer; usar Canva ou arte pronta do Gemini; pedir exemplos ao dono). O Paint NÃO deve ser usado (um registro anterior dizia o contrário por mal-entendido; corrigido).
 - **Pendente:** refazer a arte (Canva), com exemplos do dono; ele ainda não aprovou postar. Decidir se o logo novo substitui o antigo nos carrosséis.
