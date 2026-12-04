@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (cursos do dono passam para o Codex)
+- Feito: `conhecimento/INSTRUCOES-CODEX-CURSOS.md` com o roteiro para o Codex estudar os cursos do dono no PC e gravar notas em `conhecimento/`.
+- Decidido (dono): os cursos serão estudados pelo Codex porque os tokens do Claude só voltam no sábado após as 15h.
+- Pendente: dono abre o Codex na pasta do projeto, manda ler esse arquivo e informa o caminho da pasta dos cursos.
+
 ## 2026-12-03 · local (teste de vídeo por IA no PC: descartado)
 - Testado: Gemini grátis (vídeo exige R$ 24,99/mês), Dreamina no CapCut (créditos 0; 10 s = 1.790) e **Wan2.2 5B local** (Pinokio, GTX 1070: ~22 min por clipe de 2 s, qualidade só razoável; foto de anúncio com texto vira lixo, foto limpa funciona).
 - Decidido (dono): **não compensa gerar vídeo no PC dele** (demora e resultado insatisfatório). Wan parado; 24 GB em `C:\pinokiopi\wan.git` podem ser apagados (aguarda OK).
