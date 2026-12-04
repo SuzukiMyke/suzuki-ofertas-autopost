@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-04 · local (terceiro lote de cursos)
+- Feito. Quatorze aulas transcritas localmente. Três notas registram o método orgânico do Low Ticket, o cronograma de Instagram e as tarefas reutilizáveis do Claude.
+- Decidido pelo dono. CONFIRMADO exige vídeos distintos. Táticas de automação em massa de interações e compra de seguidores ficam fora do estudo aplicável.
+- Pendente. O dono decide se quer testar o calendário de uma semana, um gancho orgânico ou uma tarefa avulsa de pesquisa e rascunho.
+
 ## 2026-12-03 · local (segundo lote de cursos)
 - Feito. Doze aulas transcritas localmente. A nota de Instagram agora cobre o módulo 4 inteiro do Método Venda no Automático. Master Criativos ganhou uma nota sobre headlines e storytelling de quatro atos.
 - Decidido pelo dono. CONFIRMADO exige vídeos distintos. Mudanças de carrossel, legenda e Reel ficam como propostas.
