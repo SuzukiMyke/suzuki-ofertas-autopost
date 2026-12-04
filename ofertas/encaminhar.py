@@ -65,6 +65,20 @@ def titulo_do_texto(texto: str) -> str | None:
     return None
 
 
+_CUPOM = re.compile(r"\bcupo[mn]s?\b|\bc[oó]digo\b", re.I)
+
+
+def cupom_do_texto(texto: str) -> str | None:
+    """Linhas do post que falam de cupom/código (ex.: "use o código MUNDOINFANTIL"). Não dá para validar o cupom
+    (só no carrinho, logado): o texto é copiado para o post e o dono confere antes do SIM (decisão do dono em 04/12/2026)."""
+    achadas = []
+    for linha in (texto or "").splitlines():
+        limpa = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ.!)]+$", "", linha).strip()
+        if _CUPOM.search(limpa) and "http" not in limpa and not linha.rstrip().endswith(":") and len(limpa) <= 200:
+            achadas.append(limpa)
+    return " ".join(achadas[:2]) or None
+
+
 def texto_canal(o: dict) -> str:
     """Formato do canal Suzuki Ofertas (o mesmo que o dono usa nos posts dele)."""
     linhas = [f"🛍️ {o['titulo']}", ""]
@@ -73,6 +87,8 @@ def texto_canal(o: dict) -> str:
     linhas.append(f"Por {reais(o['preco'])}" + (" no Pix" if o.get("pix") else ""))
     if o.get("preco_outros"):
         linhas.append(f"💳 {reais(o['preco_outros'])} em outros meios de pagamento")
+    if o.get("cupom"):
+        linhas.append(f"⚠️ {o['cupom']}")
     linhas += ["", "🛒 Aproveite a oferta:", o["link_afiliado"]]
     return "\n".join(linhas)
 
@@ -124,6 +140,7 @@ def processar(m: dict) -> str:
         return f"erro: {e}"
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
+    o["cupom"] = cupom_do_texto(texto)
     aviso_link = "" if o.get("link_curto_ok", True) else "\n(link longo: a sessão da SiteStripe caiu; renove AMAZON_SITESTRIPE_COOKIE)"
     if o.get("preco") is None:
         if por_post is None:
@@ -131,6 +148,12 @@ def processar(m: dict) -> str:
             return "sem preço"
         o["preco"], o["preco_original"] = por_post, de_post
         motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
+    elif o["cupom"] and por_post is not None and o["preco"] - por_post > TOLERANCIA:
+        # preço do post é com cupom: não há como validar o cupom, então a prévia usa o valor do post e o dono confere
+        motivo = (f"O post usa cupom. Com cupom, segundo o post: {reais(por_post)}. Sem cupom, na loja agora: "
+                  f"{reais(o['preco'])}. Confira se o cupom ainda vale.")
+        o.update({"preco": por_post, "preco_outros": None, "pix": "pix" in texto.lower()})
+        o["preco_original"] = o.get("preco_original") or de_post
     elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
     else:

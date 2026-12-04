@@ -158,3 +158,38 @@ def test_mensagem_com_link_de_loja_vai_ao_conversor_e_o_resto_aos_videos(monkeyp
     monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: ups if "allowed_updates" in dados else [])
     cliques, mensagens, ofertas = tb.ler_novidades()
     assert mensagens == ["https://youtube.com/watch?v=1"] and [o["caption"] for o in ofertas] == ["oferta"]
+
+
+POST_CUPOM = """O TRENÓ GANHOU CONCORRÊNCIA DE QUATRO RODAS
+
+Quadriciclo elétrico infantil ATV motorizado, com 4 rodas
+
+De R$ 2.500 por R$ 573 no Pix 💥
+Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL pra chegar no desconto ⚠️
+
+Loja oficial no ML:
+https://meli.la/2Aik7Q6"""
+
+
+def test_linha_do_cupom_e_copiada_sem_links():
+    assert encaminhar.cupom_do_texto(POST_CUPOM) == (
+        "Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL pra chegar no desconto")
+    assert encaminhar.cupom_do_texto("🏷️Resgate todos os cupons disponíveis antes de comprar:\nhttps://s.shopee.com.br/x") is None
+    assert encaminhar.cupom_do_texto(POST_ML) is None
+
+
+def test_post_com_cupom_pergunta_com_o_preco_do_post_e_copia_o_cupom(bot, monkeypatch):
+    _loja(monkeypatch, 619.32)
+    assert encaminhar.processar({"text": POST_CUPOM}) == "aguardando SIM/NÃO"
+    texto, chave = bot["sim_nao"][0]
+    assert "Com cupom, segundo o post: R$ 573,00. Sem cupom, na loja agora: R$ 619,32" in texto
+    encaminhar.decidir("fs", chave, "c1", 5, None)
+    post = bot["canal"][0][1]
+    assert "Por R$ 573,00 no Pix\n⚠️ Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL" in post
+    assert "https://meli.la/NOSSO" in post and "2Aik7Q6" not in post
+
+
+def test_cupom_com_preco_que_ja_confere_posta_direto_com_a_linha_do_cupom(bot, monkeypatch):
+    _loja(monkeypatch, 573.40)
+    assert encaminhar.processar({"text": POST_CUPOM}) == "postado"
+    assert "⚠️ Aplique o cupom" in bot["canal"][0][1]
