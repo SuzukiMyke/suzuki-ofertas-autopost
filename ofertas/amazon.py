@@ -156,7 +156,8 @@ def converter(url: str) -> dict:
         raise ValueError("a Amazon não devolveu esse produto (indisponível ou sem estoque novo)")
     curto = link_curto(o["link_afiliado"])
     o["link_curto_ok"] = bool(curto)
-    o["link_afiliado"] = curto or o["link_afiliado"]
+    # sem a sessão da SiteStripe: link limpo do produto com a nossa tag (metade do tamanho e não depende de sessão)
+    o["link_afiliado"] = curto or f"https://www.amazon.com.br/dp/{m.group(1)}?tag={os.environ['AMAZON_PARTNER_TAG']}"
     return o
 
 

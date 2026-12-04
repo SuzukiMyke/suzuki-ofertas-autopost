@@ -141,7 +141,7 @@ def processar(m: dict) -> str:
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto)
-    aviso_link = "" if o.get("link_curto_ok", True) else "\n(link longo: a sessão da SiteStripe caiu; renove AMAZON_SITESTRIPE_COOKIE)"
+    aviso_link = "" if o.get("link_curto_ok", True) else "\n(link sem encurtar: a sessão da Amazon caiu; renove AMAZON_SITESTRIPE_COOKIE)"
     if o.get("preco") is None:
         if por_post is None:
             _avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")

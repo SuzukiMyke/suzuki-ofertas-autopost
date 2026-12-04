@@ -217,3 +217,14 @@ def test_link_curto_da_amazon_sempre_leva_a_nossa_tag(monkeypatch):
     monkeypatch.setattr(amazon.requests, "get", get)
     assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-21&th=1") == "https://amzn.to/abc"
     assert pedidos[-1] == "https://www.amazon.com.br/dp/B09VLGXSKS?th=1&tag=nossa-20"
+
+
+def test_amazon_sem_sessao_usa_link_limpo_com_a_tag(monkeypatch):
+    monkeypatch.setenv("AMAZON_CREATORS_CREDENTIAL_ID", "a")
+    monkeypatch.setenv("AMAZON_CREATORS_CREDENTIAL_SECRET", "b")
+    monkeypatch.setenv("AMAZON_PARTNER_TAG", "nossa-20")
+    monkeypatch.setattr(amazon, "buscar_por_asin", lambda asin: {
+        "titulo": "Cooktop", "preco": 365.0, "link_afiliado": f"https://www.amazon.com.br/dp/{asin}?tag=nossa-20&linkCode=ogi&th=1&psc=1"})
+    monkeypatch.setattr(amazon, "link_curto", lambda url: None)
+    o = amazon.converter("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-20")
+    assert o["link_afiliado"] == "https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20" and o["link_curto_ok"] is False
