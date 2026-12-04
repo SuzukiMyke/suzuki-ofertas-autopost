@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (teste de vídeo por IA no PC: descartado)
+- Testado: Gemini grátis (vídeo exige R$ 24,99/mês), Dreamina no CapCut (créditos 0; 10 s = 1.790) e **Wan2.2 5B local** (Pinokio, GTX 1070: ~22 min por clipe de 2 s, qualidade só razoável; foto de anúncio com texto vira lixo, foto limpa funciona).
+- Decidido (dono): **não compensa gerar vídeo no PC dele** (demora e resultado insatisfatório). Wan parado; 24 GB em `C:\pinokiopi\wan.git` podem ser apagados (aguarda OK).
+- Mantido: o Reel que ele quer é mão usando o produto, não panfleto (regra em `reel-listao`). **Pendente:** como produzir isso sem o PC dele (IA paga quando o canal crescer, ou outro caminho); nada pago sem aviso de custo. Material do teste em `saida/reel-teste/` (local, não vai ao git).
+
 ## 2026-12-03 · local (CapCut conectado; novo estilo de Reel)
 - Feito: CapCut instalado pelo dono e operado por computer use (projeto aberto, Reel de teste mudo importado). Pro custa R$ 6,50 só no 1º mês e depois R$ 65,90/mês: seguimos no grátis.
 - Decidido (dono): o Reel NÃO é panfleto (foto + preço, igual ao carrossel). Ele quer vídeo de **mão usando/mostrando o produto** ("olha o que eu achei"). Regra gravada em `reel-listao`. **Pendente:** escolher como produzir (IA a partir da foto real, ou filmar de verdade) e custo.
