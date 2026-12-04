@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (primeiro lote de cursos)
+- Feito. Quatro aulas transcritas localmente, com duas notas em `conhecimento/` sobre POV e Instagram orgânico.
+- Decidido pelo dono. Produto e foto reais da loja, sem rosto ou voz de pessoa real. Mudanças de conteúdo e gastos só como proposta.
+- Pendente. O dono escolhe a próxima leva de aulas de Instagram do Método Venda no Automático e Master Criativos.
+
 ## 2026-12-03 · local (cursos do dono passam para o Codex)
 - Feito: `conhecimento/INSTRUCOES-CODEX-CURSOS.md` com o roteiro para o Codex estudar os cursos do dono no PC e gravar notas em `conhecimento/`.
 - Decidido (dono): os cursos serão estudados pelo Codex porque os tokens do Claude só voltam no sábado após as 15h.
