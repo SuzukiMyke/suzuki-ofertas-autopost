@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-04 · local (cursos de acabamento de Reel e carrossel)
+- Feito. Duas aulas transcritas localmente e resumidas em notas sobre ritmo, legenda, enquadramento e destaque de produto e preço.
+- Decidido pelo dono. Aproveitar o método como proposta para Pillow e FFmpeg. Business Model Canvas fica fora.
+- Pendente. Novo lote só com aval do dono, com FM2S e ChatGPT Complete restritos a prompts, marketing e imagens.
+
 ## 2026-12-04 · local (arte do convite aprovada pelo dono)
 - Feito: convite "Qual produto você procura?" para status do WhatsApp e canal do Telegram. Estilo aprovado pelo dono: arte inteira pedida ao Gemini com foto real de banco de imagens (Pexels) e texto exato; registrado em `contexto-redes`. O dono posta sozinho.
 - Decidido (dono): texto final é o dele ("comenta o que você precisa" / "Que procuramos para você"). Hoje o Canva estourou a cota de geração; Paint e arte em código (Pillow) reprovados.
