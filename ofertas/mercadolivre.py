@@ -46,7 +46,7 @@ def ler_pagina(html: str) -> dict:
     """Nome, foto, preços e link do produto a partir da página /social/ do meli.la (sem rede: recebe o HTML)."""
     import html as h
     og = h.unescape(_meta(html, "og:title") or "")
-    m = re.search(r"^(.*?)\s+-\s+R\$\s*([\d.]+,\d{2})\s*$", og)
+    m = re.search(r"^(.*?)\s+-\s+R\$\s*(\d[\d.]*(?:,\d{1,2})?)\s*$", og)   # "R$ 85" vem sem centavos
     if not m:
         raise ValueError("página do Mercado Livre sem nome/preço (o link leva a um produto?)")
     titulo, preco = m.group(1).strip(), _valor_br(m.group(2))
