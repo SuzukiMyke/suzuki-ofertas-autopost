@@ -111,18 +111,36 @@ def buscar_por_asin(asin: str) -> dict | None:
 def link_curto(url_longa: str) -> str | None:
     """Link curto oficial (o mesmo do botão 'Texto' da SiteStripe), feito com a sessão da conta de associado
     (AMAZON_SITESTRIPE_COOKIE). Sem a sessão, ou se ela caiu, devolve None e quem chamou usa o link da API."""
-    cookie = os.environ.get("AMAZON_SITESTRIPE_COOKIE")
-    if not cookie:
+    cookie, tag = os.environ.get("AMAZON_SITESTRIPE_COOKIE"), os.environ.get("AMAZON_PARTNER_TAG", "")
+    if not cookie or not tag:
         return None
+    if f"tag={tag}" not in url_longa:   # o link curto guarda a URL como veio: sem a tag, sairia sem comissão
+        url_longa = re.sub(r"([?&])tag=[^&]*&?", r"\1", url_longa).rstrip("?&")
+        url_longa += ("&" if "?" in url_longa else "?") + f"tag={tag}"
+    for tentativa in range(3):   # a Amazon às vezes responde 503 "Algo deu errado": tenta de novo
+        if tentativa:
+            time.sleep(2)
+        try:
+            r = requests.get(SITESTRIPE, timeout=30, allow_redirects=False,
+                             params={"longUrl": url_longa, "marketplaceId": "526970"},
+                             headers={"Cookie": cookie, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                                      "Referer": "https://www.amazon.com.br/", "User-Agent": NAVEGADOR})
+            curto = r.json().get("shortUrl") if r.status_code == 200 else None
+        except (requests.RequestException, ValueError):   # sessão caída: a Amazon devolve a página de login
+            curto = None
+        if isinstance(curto, str) and curto.startswith("https://") and _leva_a_tag(curto, tag):
+            return curto
+    return None
+
+
+def _leva_a_tag(curto: str, tag: str) -> bool:
+    """Confere que o link curto abre o produto com a NOSSA tag (sem ela não há comissão)."""
     try:
-        r = requests.get(SITESTRIPE, timeout=30, allow_redirects=False,
-                         params={"longUrl": url_longa, "marketplaceId": "526970"},
-                         headers={"Cookie": cookie, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
-                                  "Referer": "https://www.amazon.com.br/", "User-Agent": NAVEGADOR})
-        curto = r.json().get("shortUrl") if r.status_code == 200 else None
-    except (requests.RequestException, ValueError):   # sessão caída: a Amazon devolve a página de login
-        curto = None
-    return curto if isinstance(curto, str) and curto.startswith("https://") else None
+        r = requests.get(curto, allow_redirects=False, stream=True, timeout=20, headers={"User-Agent": NAVEGADOR})
+        r.close()
+        return f"tag={tag}" in (r.headers.get("Location") or "")
+    except requests.RequestException:
+        return False
 
 
 def converter(url: str) -> dict:

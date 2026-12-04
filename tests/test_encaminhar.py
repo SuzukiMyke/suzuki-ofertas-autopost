@@ -193,3 +193,27 @@ def test_cupom_com_preco_que_ja_confere_posta_direto_com_a_linha_do_cupom(bot, m
     _loja(monkeypatch, 573.40)
     assert encaminhar.processar({"text": POST_CUPOM}) == "postado"
     assert "⚠️ Aplique o cupom" in bot["canal"][0][1]
+
+
+def test_link_curto_da_amazon_sempre_leva_a_nossa_tag(monkeypatch):
+    monkeypatch.setenv("AMAZON_SITESTRIPE_COOKIE", "x")
+    monkeypatch.setenv("AMAZON_PARTNER_TAG", "nossa-20")
+    monkeypatch.setattr(amazon.time, "sleep", lambda s: None)
+    pedidos = []
+
+    class R:
+        def __init__(self, status, corpo=None, local=None):
+            self.status_code, self._c, self.headers = status, corpo, {"Location": local} if local else {}
+        def json(self):
+            return self._c
+        def close(self):
+            pass
+
+    def get(url, params=None, **kw):
+        if params:   # pedido à SiteStripe: a primeira vez falha (503), a segunda dá certo
+            pedidos.append(params["longUrl"])
+            return R(503) if len(pedidos) == 1 else R(200, {"shortUrl": "https://amzn.to/abc"})
+        return R(301, local="https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20")
+    monkeypatch.setattr(amazon.requests, "get", get)
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-21&th=1") == "https://amzn.to/abc"
+    assert pedidos[-1] == "https://www.amazon.com.br/dp/B09VLGXSKS?th=1&tag=nossa-20"
