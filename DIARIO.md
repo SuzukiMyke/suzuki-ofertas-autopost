@@ -16,8 +16,8 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 ---
 
 ## 2026-12-04 · local (convite 'Quer pedir um produto?'; estilo de arte)
-- Feito: duas artes de convite (status do WhatsApp 1080x1920 e canal do Telegram 1080x1350), com o logo novo (redondo). Dono reprovou o estilo das duas (fonte, balões) e pediu para **mudar totalmente**: arte avulsa agora é montada no Paint. Registrado em `contexto-redes`.
-- **Pendente:** montar a arte no Paint; dono ainda não aprovou postar. Decidir se o logo novo substitui o antigo nos carrosséis (hoje usa o antigo).
+- Feito: duas artes de convite (status do WhatsApp 1080x1920 e canal do Telegram 1080x1350) com o logo novo (redondo). Dono reprovou o estilo das duas: "parece imagem montada no Paint" (amadora). Registrado em `contexto-redes` (regra: acabamento de designer; usar Canva ou arte pronta do Gemini; pedir exemplos ao dono). O Paint NÃO deve ser usado (um registro anterior dizia o contrário por mal-entendido; corrigido).
+- **Pendente:** refazer a arte (Canva), com exemplos do dono; ele ainda não aprovou postar. Decidir se o logo novo substitui o antigo nos carrosséis.
 
 ## 2026-12-04 · local (terceiro lote de cursos)
 - Feito. Quatorze aulas transcritas localmente. Três notas registram o método orgânico do Low Ticket, o cronograma de Instagram e as tarefas reutilizáveis do Claude.
