@@ -11,9 +11,12 @@ Regras do programa de Associados: usar o link que a API devolve sem alterar par�
 no momento, com o aviso "Preço sujeito a alteração"; o link vai só na DM/canal, nunca na legenda.
 """
 import os
+import re
 import time
 
 import requests
+
+from ofertas.links import NAVEGADOR
 
 MARKETPLACE = "www.amazon.com.br"
 API = "https://creatorsapi.amazon/catalog/v1/searchItems"
@@ -85,6 +88,58 @@ def normalizar(item: dict) -> dict | None:
         "preco": preco, "preco_original": base if base > preco else None, "desconto_pct": pct,
         "link_produto": item["detailPageURL"], "link_afiliado": item["detailPageURL"],   # o link da API já leva a tag: não editar
     }
+
+
+_ASIN = re.compile(r"/(?:dp|gp/product|gp/aw/d|d)/([A-Z0-9]{10})(?:[/?#]|$)")
+SITESTRIPE = "https://www.amazon.com.br/associates/sitestripe/getShortUrl"
+
+
+def buscar_por_asin(asin: str) -> dict | None:
+    """Preço, título e foto atuais de um produto (getItems da Creators API)."""
+    corpo = {"itemIds": [asin], "itemIdType": "ASIN", "marketplace": MARKETPLACE,
+             "partnerTag": os.environ["AMAZON_PARTNER_TAG"], "resources": RECURSOS}
+    try:
+        r = requests.post(API.replace("searchItems", "getItems"), timeout=30, json=corpo, headers={
+            "Authorization": f"Bearer {_pegar_token()}", "Content-Type": "application/json", "x-marketplace": MARKETPLACE})
+        r.raise_for_status()
+        itens = (r.json().get("itemsResult") or {}).get("items") or []
+    except (requests.RequestException, ValueError) as e:
+        raise RuntimeError(f"Amazon: falha ao consultar o produto ({type(e).__name__})") from None
+    return normalizar(itens[0]) if itens else None
+
+
+def link_curto(url_longa: str) -> str | None:
+    """Link curto oficial (o mesmo do botão 'Texto' da SiteStripe), feito com a sessão da conta de associado
+    (AMAZON_SITESTRIPE_COOKIE). Sem a sessão, ou se ela caiu, devolve None e quem chamou usa o link da API."""
+    cookie = os.environ.get("AMAZON_SITESTRIPE_COOKIE")
+    if not cookie:
+        return None
+    try:
+        r = requests.get(SITESTRIPE, timeout=30, allow_redirects=False,
+                         params={"longUrl": url_longa, "marketplaceId": "526970"},
+                         headers={"Cookie": cookie, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                                  "Referer": "https://www.amazon.com.br/", "User-Agent": NAVEGADOR})
+        curto = r.json().get("shortUrl") if r.status_code == 200 else None
+    except (requests.RequestException, ValueError):   # sessão caída: a Amazon devolve a página de login
+        curto = None
+    return curto if isinstance(curto, str) and curto.startswith("https://") else None
+
+
+def converter(url: str) -> dict:
+    """Link de outra pessoa (amzn.to, link.amazon ou longo) -> produto com o NOSSO link (curto quando possível)."""
+    from ofertas.links import seguir
+    m = _ASIN.search(url) or _ASIN.search(seguir(url))
+    if not m:
+        raise ValueError("não achei o código do produto (ASIN) nesse link da Amazon")
+    if not configurada():
+        raise RuntimeError("Amazon: faltam as chaves da Creators API no servidor")
+    o = buscar_por_asin(m.group(1))
+    if not o:
+        raise ValueError("a Amazon não devolveu esse produto (indisponível ou sem estoque novo)")
+    curto = link_curto(o["link_afiliado"])
+    o["link_curto_ok"] = bool(curto)
+    o["link_afiliado"] = curto or o["link_afiliado"]
+    return o
 
 
 def buscar_ofertas(buscas: list[str] | None = None, min_desconto: int = 15, dormir=time.sleep) -> list[dict]:

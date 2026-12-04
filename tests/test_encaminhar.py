@@ -1,0 +1,155 @@
+"""Conversor de ofertas encaminhadas: links, preço do post, formato do canal e o SIM/NÃO."""
+import pytest
+
+import telegram_bot as tb
+from ofertas import amazon, encaminhar, mercadolivre, shopee
+from ofertas.links import links_da_mensagem, links_de_loja, loja
+
+POST_ML = """🛍️ Árvore De Natal Pinheiro Canadense Luxo 1,80m
+
+De R$ 374,88
+Por R$ 147,81 no Pix
+💳 R$ 169,90 em outros meios de pagamento
+
+🛒 Aproveite a oferta:
+https://meli.la/33jKEhT"""
+
+
+def test_acha_links_no_texto_em_palavras_e_em_botoes():
+    m = {"caption": "Fone top 🔥 https://s.shopee.com.br/abc.\nCompre aqui",
+         "caption_entities": [{"type": "text_link", "offset": 0, "length": 4, "url": "https://amzn.to/3xyz"}],
+         "reply_markup": {"inline_keyboard": [[{"text": "Comprar", "url": "https://meli.la/1KfYSNk"}]]}}
+    assert links_da_mensagem(m) == ["https://s.shopee.com.br/abc", "https://amzn.to/3xyz", "https://meli.la/1KfYSNk"]
+    assert [loja(u) for u in links_de_loja(m)] == ["shopee", "amazon", "mercadolivre"]
+
+
+def test_link_que_nao_e_de_loja_fica_de_fora():
+    m = {"text": "olha https://t.me/canal e https://youtube.com/x e https://www.amazon.com.br/dp/B0F1N79TYM"}
+    assert links_de_loja(m) == ["https://www.amazon.com.br/dp/B0F1N79TYM"]
+    assert loja("https://link.amazon/B0ixT9K3s") == "amazon" and loja("https://mercadolivre.com/sec/1") == "mercadolivre"
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    (POST_ML, (374.88, 147.81)),
+    ("🛍️ Nicho\n\nPor R$ 95,00\n\n🏷️ cupom de R$ 10 acima de R$ 50", (None, 95.0)),
+    ("Fone\n~R$ 199,90~ R$ 89,90 ou 10x de R$ 8,99", (199.9, 89.9)),
+    ("TV 50\" de R$ 2.499,00 por R$ 1.899,00 🔥", (2499.0, 1899.0)),
+    ("Monitor\nDe R$ 719,00\nPor R$ 557,11 no Pix\n💳 R$ 619,00 em outros meios de pagamento", (719.0, 557.11)),
+    ("Só o link https://amzn.to/x", (None, None)),
+])
+def test_precos_do_post(texto, esperado):
+    assert encaminhar.precos_do_texto(texto) == esperado
+
+
+def test_formato_do_canal():
+    o = {"titulo": "Tanquinho Colormaq 10kg", "preco": 407.91, "preco_original": 653.0, "pix": True,
+         "preco_outros": 479.9, "link_afiliado": "https://meli.la/NOSSO"}
+    assert encaminhar.texto_canal(o) == ("🛍️ Tanquinho Colormaq 10kg\n\nDe R$ 653,00\nPor R$ 407,91 no Pix\n"
+                                          "💳 R$ 479,90 em outros meios de pagamento\n\n🛒 Aproveite a oferta:\nhttps://meli.la/NOSSO")
+    sem_de = encaminhar.texto_canal({**o, "preco_original": None, "pix": False, "preco_outros": None})
+    assert "De R$" not in sem_de and "Por R$ 407,91\n" in sem_de
+
+
+def test_ids_da_shopee_em_todos_os_formatos():
+    assert shopee.ids_do_link("https://shopee.com.br/opaanlp/395166866/44464548182?__mobile__=1") == ("395166866", "44464548182")
+    assert shopee.ids_do_link("https://shopee.com.br/Fone-Bluetooth-i.123.456?sp_atk=x") == ("123", "456")
+    assert shopee.ids_do_link("https://shopee.com.br/product/123/456") == ("123", "456")
+    assert shopee.ids_do_link("https://shopee.com.br/m/cupom-de-desconto?utm_source=an_1") is None
+
+
+def test_asin_da_amazon():
+    for u in ("https://www.amazon.com.br/dp/B0F1N79TYM?th=1&tag=outro-20", "https://www.amazon.com.br/Monitor-Dell/dp/B0F1N79TYM/ref=x",
+              "https://www.amazon.com.br/gp/product/B0F1N79TYM"):
+        assert amazon._ASIN.search(u).group(1) == "B0F1N79TYM"
+
+
+PAGINA_ML = ('<meta property="og:title" content="Tanquinho Colormaq Lcs 10kg - R$ 407,91"/>'
+             '<meta property="og:image" content="https://http2.mlstatic.com/D_NQ_NP_1-MLA2-P.webp"/>'
+             '"id":"card-featured","x":{"wid":"MLB1","url":"www.mercadolivre.com.br\\u002Ftanquinho-colormaq\\u002Fp\\u002FMLB14815389?x=1"}'
+             '{"type":"price","id":"price","column":1,"price":{"previous_price":{"value":653},"current_price":{"value":407.91},'
+             '"discount_label":{"text":"37% OFF no Pix"},"installments":{"text":"ou {price_total} em outros meios",'
+             '"values":[{"key":"price_total","type":"price","price":{"value":479.9}}]}}}'
+             '"url":"https://www.mercadolivre.com.br/outro-produto/p/MLB999"'
+             '{"type":"price","id":"price","price":{"current_price":{"value":99.9}}}')
+
+
+def test_pagina_do_meli_la():
+    o = mercadolivre.ler_pagina(PAGINA_ML)
+    assert (o["titulo"], o["preco"], o["preco_original"], o["pix"], o["preco_outros"]) == (
+        "Tanquinho Colormaq Lcs 10kg", 407.91, 653.0, True, 479.9)
+    assert o["foto"] == "https://http2.mlstatic.com/D_NQ_NP_1-MLA2-O.jpg"   # .webp não vale como foto no Telegram
+    assert o["link_produto"] == "https://www.mercadolivre.com.br/tanquinho-colormaq/p/MLB14815389"
+
+
+def test_pagina_sem_produto_e_recusada():
+    with pytest.raises(ValueError):
+        mercadolivre.ler_pagina('<meta property="og:title" content="Suzuki Ofertas | Perfil Social"/>')
+
+
+@pytest.fixture
+def bot(monkeypatch, tmp_path):
+    feito = {"canal": [], "sim_nao": [], "avisos": [], "cliques": [], "fechados": []}
+    monkeypatch.setenv("ENCAMINHADAS_ARQ", str(tmp_path / "pendentes.json"))
+    monkeypatch.setattr(tb, "publicar_texto_canal", lambda canal, texto, foto=None: feito["canal"].append((canal, texto, foto)) or {"message_id": 9})
+    monkeypatch.setattr(tb, "pedir_sim_nao", lambda texto, foto, chave: feito["sim_nao"].append((texto, chave)))
+    monkeypatch.setattr(tb, "avisar_dono", lambda texto: feito["avisos"].append(texto))
+    monkeypatch.setattr(tb, "responder_clique", lambda i, t: feito["cliques"].append(t))
+    monkeypatch.setattr(tb, "fechar_botoes", lambda msg, rotulo, teclado=None: feito["fechados"].append(rotulo))
+    return feito
+
+
+def _loja(monkeypatch, preco):
+    o = {"fonte": "mercadolivre", "titulo": "Árvore De Natal", "foto": "https://f/1.jpg", "preco": preco,
+         "preco_original": 374.88, "pix": True, "preco_outros": None, "link_afiliado": "https://meli.la/NOSSO"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "mercadolivre", lambda url: dict(o))
+
+
+def test_preco_igual_posta_direto_com_o_nosso_link(bot, monkeypatch):
+    _loja(monkeypatch, 148.50)   # R$ 0,69 de diferença: dentro da tolerância
+    assert encaminhar.processar({"text": POST_ML}) == "postado"
+    canal, texto, foto = bot["canal"][0]
+    assert canal == encaminhar.CANAL and "https://meli.la/NOSSO" in texto and "33jKEhT" not in texto
+    assert "Por R$ 148,50 no Pix" in texto and foto == "https://f/1.jpg"
+    assert bot["sim_nao"] == [] and bot["avisos"][0].startswith("✅ Postado")
+
+
+def test_preco_diferente_pergunta_e_sim_posta_com_preco_novo(bot, monkeypatch):
+    _loja(monkeypatch, 159.90)
+    assert encaminhar.processar({"text": POST_ML}) == "aguardando SIM/NÃO"
+    assert bot["canal"] == []
+    texto, chave = bot["sim_nao"][0]
+    assert "no post R$ 147,81, na loja agora R$ 159,90" in texto
+    encaminhar.decidir("fs", chave, "c1", 5, None)
+    assert "Por R$ 159,90 no Pix" in bot["canal"][0][1] and bot["fechados"][-1] == "✅ Postada"
+    encaminhar.decidir("fs", chave, "c2", 5, None)   # segundo toque no mesmo botão não posta de novo
+    assert len(bot["canal"]) == 1 and bot["fechados"][-1] == "Já decidida"
+
+
+def test_nao_descarta(bot, monkeypatch):
+    _loja(monkeypatch, 99.0)
+    encaminhar.processar({"text": POST_ML})
+    encaminhar.decidir("fn", bot["sim_nao"][0][1], "c1", 5, None)
+    assert bot["canal"] == [] and bot["fechados"][-1] == "❌ Não postada"
+
+
+def test_link_de_cupom_e_pulado_e_erro_avisa_o_dono(bot, monkeypatch):
+    def so_produto(url):
+        if "cupom" in url:
+            raise ValueError("cupom")
+        return {"titulo": "Nicho", "foto": None, "preco": 95.0, "preco_original": None, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", so_produto)
+    assert encaminhar.processar({"text": "Nicho\nPor R$ 95,00\nhttps://s.shopee.com.br/cupom1\nhttps://s.shopee.com.br/prod"}) == "postado"
+    monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", lambda url: (_ for _ in ()).throw(RuntimeError("API fora")))
+    assert encaminhar.processar({"text": "x https://s.shopee.com.br/prod"}).startswith("erro")
+    assert "API fora" in bot["avisos"][-1]
+
+
+def test_mensagem_com_link_de_loja_vai_ao_conversor_e_o_resto_aos_videos(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_DONO_CHAT_ID", "42")
+    ups = [{"update_id": 1, "message": {"chat": {"id": 42}, "text": "https://youtube.com/watch?v=1"}},
+           {"update_id": 2, "message": {"chat": {"id": 42}, "caption": "oferta", "photo": [{}],
+                                        "caption_entities": [{"type": "text_link", "url": "https://meli.la/x"}]}},
+           {"update_id": 3, "message": {"chat": {"id": 7}, "text": "https://meli.la/de-outra-pessoa"}}]
+    monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: ups if "allowed_updates" in dados else [])
+    cliques, mensagens, ofertas = tb.ler_novidades()
+    assert mensagens == ["https://youtube.com/watch?v=1"] and [o["caption"] for o in ofertas] == ["oferta"]

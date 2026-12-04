@@ -1,0 +1,175 @@
+"""Conversor de ofertas encaminhadas (decidido pelo dono em 04/12/2026).
+
+O dono encaminha ao bot (@SzkResposta_bot, chat privado) uma oferta de outro canal. O bot:
+1. acha o link de loja (Shopee, Mercado Livre ou Amazon), inclusive escondido em palavra ou botão;
+2. troca pelo NOSSO link (Shopee pela API; ML pelo gerador do portal; Amazon pela API + link curto da SiteStripe);
+3. confere o preço atual na loja: igual ao do post (até R$ 1,00 de diferença) -> posta direto no canal, no formato do canal;
+   diferente, ou sem como conferir -> manda a prévia com o preço atual e os botões SIM / NÃO. SIM posta já com o preço novo.
+"Se estou encaminhando é porque quero que poste" (dono): por isso não há aprovação quando o preço confere.
+"""
+import json
+import os
+import re
+import secrets
+import time
+from pathlib import Path
+
+import telegram_bot as tg
+from ofertas import amazon, mercadolivre, shopee
+from ofertas.links import links_de_loja, loja
+
+CANAL = os.environ.get("CANAL_ENCAMINHADAS", "@SuzukiLab")   # teste; o real (@SuzukiOfertas) depois do ok do dono
+TOLERANCIA = 1.00   # R$
+CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
+_VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
+_IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
+
+
+def _arquivo() -> Path:
+    return Path(os.environ.get("ENCAMINHADAS_ARQ", str(Path.home() / ".suzuki-encaminhadas.json")))
+
+
+def reais(v: float) -> str:
+    return tg.reais(v)
+
+
+def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
+    """(De, Por) escritos no post. Ignora cupom, frete, parcelas e o valor 'em outros meios'."""
+    de = por = None
+    soltos = []
+    for m in _VALOR.finditer(texto or ""):
+        inicio, fim = texto.rfind("\n", 0, m.start()) + 1, texto.find("\n", m.end())
+        antes = texto[inicio:m.start()].lower()                       # só a mesma linha
+        depois = texto[m.end():fim if fim >= 0 else len(texto)].lower()
+        if _IGNORAR_ANTES.search(antes) or re.match(r"\s*(off|de desconto)", depois) or "outros meios" in depois:
+            continue
+        v = float(m.group(1).replace(".", "").replace(",", "."))
+        if re.search(r"\bpor\s*:?\s*$", antes):
+            por = por or v
+        elif re.search(r"\bde\s*:?\s*$", antes):
+            de = de or v
+        else:
+            soltos.append(v)
+    if por is None and soltos:
+        por = min(soltos)
+    if de is None and len(soltos) > 1 and max(soltos) > (por or 0):
+        de = max(soltos)
+    return de, por
+
+
+def titulo_do_texto(texto: str) -> str | None:
+    for linha in (texto or "").splitlines():
+        limpo = re.sub(r"^[^\wÀ-ÿ]+", "", linha).strip()
+        if len(limpo) >= 4 and "http" not in limpo and "R$" not in limpo:
+            return limpo
+    return None
+
+
+def texto_canal(o: dict) -> str:
+    """Formato do canal Suzuki Ofertas (o mesmo que o dono usa nos posts dele)."""
+    linhas = [f"🛍️ {o['titulo']}", ""]
+    if o.get("preco_original") and o["preco_original"] > o["preco"]:
+        linhas.append(f"De {reais(o['preco_original'])}")
+    linhas.append(f"Por {reais(o['preco'])}" + (" no Pix" if o.get("pix") else ""))
+    if o.get("preco_outros"):
+        linhas.append(f"💳 {reais(o['preco_outros'])} em outros meios de pagamento")
+    linhas += ["", "🛒 Aproveite a oferta:", o["link_afiliado"]]
+    return "\n".join(linhas)
+
+
+def _ler_pendentes() -> dict:
+    try:
+        return json.loads(_arquivo().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _gravar_pendentes(p: dict) -> None:
+    recentes = dict(sorted(p.items(), key=lambda kv: kv[1]["criado"])[-50:])   # guarda só as 50 mais novas
+    _arquivo().write_text(json.dumps(recentes, ensure_ascii=False), encoding="utf-8")
+
+
+def _publicar(o: dict) -> str:
+    r = tg.publicar_texto_canal(CANAL, texto_canal(o), o.get("foto"))
+    return f"https://t.me/{CANAL.lstrip('@')}/{r['message_id']}" if CANAL.startswith("@") else "no canal"
+
+
+def _avisar(texto: str) -> None:
+    try:
+        tg.avisar_dono(texto)
+    except Exception:
+        pass
+
+
+def _converter(links: list[str]) -> dict:
+    motivo = None
+    for u in links:
+        try:
+            return CONVERSORES[loja(u)](u)
+        except ValueError as e:   # link que não é de produto (cupom, loja, Prime...): tenta o próximo
+            motivo = e
+    raise ValueError(f"não achei um produto nos links do post ({motivo})")
+
+
+def processar(m: dict) -> str:
+    """Uma mensagem encaminhada pelo dono. Devolve o que aconteceu (para o log)."""
+    texto = m.get("text") or m.get("caption") or ""
+    links = links_de_loja(m)
+    if not links:
+        return "sem link de loja"
+    try:
+        o = _converter(links)
+    except Exception as e:
+        _avisar(f"❌ Não consegui converter essa oferta: {e}")
+        return f"erro: {e}"
+    de_post, por_post = precos_do_texto(texto)
+    o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
+    aviso_link = "" if o.get("link_curto_ok", True) else "\n(link longo: a sessão da SiteStripe caiu; renove AMAZON_SITESTRIPE_COOKIE)"
+    if o.get("preco") is None:
+        if por_post is None:
+            _avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")
+            return "sem preço"
+        o["preco"], o["preco_original"] = por_post, de_post
+        motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
+    elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
+        motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
+    else:
+        try:
+            onde = _publicar(o)
+        except Exception as e:
+            _avisar(f"❌ Converti, mas falhou ao postar no canal: {e}")
+            return f"erro ao postar: {e}"
+        _avisar(f"✅ Postado: {onde}{aviso_link}")
+        return "postado"
+    pendentes = _ler_pendentes()
+    chave = secrets.token_hex(4)
+    pendentes[chave] = {"criado": time.time(), "oferta": o}
+    _gravar_pendentes(pendentes)
+    tg.pedir_sim_nao(f"⚠️ {motivo}{aviso_link}\n\nPrévia:\n{texto_canal(o)}\n\nPostar assim?", o.get("foto"), chave)
+    return "aguardando SIM/NÃO"
+
+
+def decidir(acao: str, chave: str, id_clique: str, msg_id: int, teclado) -> None:
+    """Toque do dono em SIM (fs) ou NÃO (fn) na prévia de preço diferente."""
+    pendentes = _ler_pendentes()
+    item = pendentes.pop(chave, None)
+    if not item:
+        tg.responder_clique(id_clique, "Essa oferta já foi decidida.")
+        tg.fechar_botoes(msg_id, "Já decidida", teclado)
+        return
+    _gravar_pendentes(pendentes)
+    if acao == "fn":
+        tg.responder_clique(id_clique, "Descartada ❌")
+        tg.fechar_botoes(msg_id, "❌ Não postada", teclado)
+        return
+    tg.fechar_botoes(msg_id, "⏳ Postando…", teclado)
+    try:
+        onde = _publicar(item["oferta"])
+    except Exception as e:
+        tg.responder_clique(id_clique, "Falhou ao postar")
+        tg.fechar_botoes(msg_id, "⚠️ Falhou ao postar", teclado)
+        _avisar(f"❌ Falhou ao postar no canal: {e}")
+        return
+    tg.responder_clique(id_clique, "Postado ✅")
+    tg.fechar_botoes(msg_id, "✅ Postada", teclado)
+    _avisar(f"✅ Postado: {onde}")

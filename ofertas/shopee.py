@@ -5,6 +5,7 @@ Credenciais vêm de variáveis de ambiente: SHOPEE_APP_ID e SHOPEE_SECRET.
 import hashlib
 import json
 import os
+import re
 import time
 
 import requests
@@ -101,3 +102,31 @@ def buscar_por_id(item_id: str | int) -> dict | None:
         if str(n["itemId"]) == str(item_id).split(":")[-1]:
             return normalizar(n)
     return None
+
+
+_IDS = (re.compile(r"-i\.(\d+)\.(\d+)"), re.compile(r"/product/(\d+)/(\d+)"),
+        re.compile(r"shopee\.com\.br/[^/?#]+/(\d+)/(\d+)"))
+
+
+def ids_do_link(url: str) -> tuple[str, str] | None:
+    """(id da loja, id do produto) de um link de produto Shopee já aberto; None para cupom, loja, busca..."""
+    for padrao in _IDS:
+        m = padrao.search(url)
+        if m:
+            return m.group(1), m.group(2)
+    return None
+
+
+def converter(url: str) -> dict:
+    """Link de outra pessoa (curto ou longo) -> produto com o NOSSO link. Preço e foto vêm da API."""
+    from ofertas.links import seguir
+    ids = ids_do_link(url) or ids_do_link(seguir(url))
+    if not ids:
+        raise ValueError("o link da Shopee não leva a um produto (cupom ou loja?)")
+    o = buscar_por_id(ids[1])
+    if o:
+        return o
+    # fora da vitrine de afiliados: dá para gerar o link, mas não há preço/foto oficiais para conferir
+    link = link_curto(f"https://shopee.com.br/product/{ids[0]}/{ids[1]}", ["telegram"])
+    return {"fonte": "shopee", "id": f"shopee:{ids[1]}", "titulo": None, "foto": None, "preco": None,
+            "preco_original": None, "link_afiliado": link}
