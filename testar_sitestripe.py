@@ -37,7 +37,27 @@ def main(asin):
         except ValueError:
             titulo = re.search(r"<title>(.*?)</title>", r.text, re.S)
             print("não é JSON. título da página:", (titulo.group(1).strip()[:80] if titulo else "-"), "| início:", json.dumps(r.text[:80]))
-    print("\nlink curto pela função do bot:", amazon.link_curto(f"https://www.amazon.com.br/dp/{asin}"))
+    tag = os.environ.get("AMAZON_PARTNER_TAG", "")
+    print("\ntag configurada:", tag or "(vazia!)")
+    longa = f"https://www.amazon.com.br/dp/{asin}?tag={tag}&linkCode=ogi&th=1&psc=1"
+    for i in range(3):
+        r = requests.get(amazon.SITESTRIPE, timeout=30, allow_redirects=False,
+                         params={"longUrl": longa, "marketplaceId": "526970"},
+                         headers={"Cookie": cookie, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                                  "Referer": "https://www.amazon.com.br/", "User-Agent": NAVEGADOR})
+        try:
+            curto = r.json().get("shortUrl")
+        except ValueError:
+            curto = None
+        print(f"tentativa {i + 1}: HTTP {r.status_code} | shortUrl: {curto}")
+        if curto:
+            d = requests.get(curto, allow_redirects=False, timeout=20, headers={"User-Agent": NAVEGADOR})
+            local = d.headers.get("Location") or ""
+            print("   abre:", local.split("?")[0], "| tem a nossa tag:", f"tag={tag}" in local, "| HTTP", d.status_code)
+            break
+        import time
+        time.sleep(2)
+    print("\nlink curto pela função do bot:", amazon.link_curto(longa))
 
 
 if __name__ == "__main__":
