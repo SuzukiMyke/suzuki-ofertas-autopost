@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-03 · local (segundo lote de cursos)
+- Feito. Doze aulas transcritas localmente. A nota de Instagram agora cobre o módulo 4 inteiro do Método Venda no Automático. Master Criativos ganhou uma nota sobre headlines e storytelling de quatro atos.
+- Decidido pelo dono. CONFIRMADO exige vídeos distintos. Mudanças de carrossel, legenda e Reel ficam como propostas.
+- Pendente. O dono decide se quer testar os ganchos ou a demonstração curta sugeridos nas notas.
+
 ## 2026-12-03 · local (primeiro lote de cursos)
 - Feito. Quatro aulas transcritas localmente, com duas notas em `conhecimento/` sobre POV e Instagram orgânico.
 - Decidido pelo dono. Produto e foto reais da loja, sem rosto ou voz de pessoa real. Mudanças de conteúdo e gastos só como proposta.
