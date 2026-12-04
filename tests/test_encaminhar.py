@@ -81,6 +81,11 @@ def test_pagina_do_meli_la():
     assert o["link_produto"] == "https://www.mercadolivre.com.br/tanquinho-colormaq/p/MLB14815389"
 
 
+def test_preco_redondo_sem_centavos():
+    o = mercadolivre.ler_pagina('<meta property="og:title" content="Trem elétrico Sr Toys | Natal 48 cm - R$ 1.085"/>')
+    assert (o["titulo"], o["preco"]) == ("Trem elétrico Sr Toys | Natal 48 cm", 1085.0)
+
+
 def test_pagina_sem_produto_e_recusada():
     with pytest.raises(ValueError):
         mercadolivre.ler_pagina('<meta property="og:title" content="Suzuki Ofertas | Perfil Social"/>')
