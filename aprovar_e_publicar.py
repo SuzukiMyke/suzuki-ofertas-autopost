@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import instagram
 import pipeline as pl
 import telegram_bot as tg
+from ofertas import encaminhar
 
 
 def _hora(ag):
@@ -14,10 +15,18 @@ def _hora(ag):
 
 
 def registrar_cliques(espera=0, ao_receber_mensagens=None):
-    cliques, mensagens = tg.ler_novidades(espera)
+    cliques, mensagens, ofertas = tg.ler_novidades(espera)
     if mensagens and ao_receber_mensagens:
         ao_receber_mensagens(mensagens)
+    for m in ofertas:   # oferta encaminhada pelo dono: converte o link e posta no canal (ofertas/encaminhar.py)
+        try:
+            print(f"[encaminhada] {encaminhar.processar(m)}", flush=True)
+        except Exception as e:
+            print(f"[encaminhada] erro: {type(e).__name__}: {e}", flush=True)
     for acao, id_post, id_clique, msg, teclado in cliques:
+        if acao in ("fs", "fn"):   # SIM/NÃO de oferta encaminhada com preço diferente
+            encaminhar.decidir(acao, id_post, id_clique, msg, teclado)
+            continue
         ag = pl.ler_dados(pl.caminho_agenda(id_post))
         if not ag:
             tg.responder_clique(id_clique, "Post não encontrado.")

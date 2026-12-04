@@ -134,23 +134,29 @@ def enviar_video(caminho, legenda=""):
 
 
 def ler_novidades(espera=0):
-    """Lê o Telegram uma vez (espera longa se `espera`>0) e devolve (cliques, mensagens), só do dono.
-    cliques: [(acao 'ap'|'rj', id_do_post, id_do_clique, message_id, teclado_atual)]; mensagens: [texto].
+    """Lê o Telegram uma vez (espera longa se `espera`>0) e devolve (cliques, mensagens, ofertas), só do dono.
+    cliques: [(acao 'ap'|'rj'|'fs'|'fn', id, id_do_clique, message_id, teclado_atual)]; mensagens: [texto] (vão para a fila de
+    vídeos); ofertas: [mensagem inteira] que trazem link de Shopee/Mercado Livre/Amazon (vão para o conversor).
     Confirma o que foi lido (offset) para não repetir."""
+    from ofertas.links import links_de_loja
     dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
     ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query", "message"]), "timeout": espera})
-    cliques, mensagens = [], []
+    cliques, mensagens, ofertas = [], [], []
     for u in ups:
         c = u.get("callback_query")
         if c and str(c["from"]["id"]) == dono and ":" in c.get("data", ""):
             acao, dia = c["data"].split(":", 1)
             cliques.append((acao, dia, c["id"], c["message"]["message_id"], c["message"].get("reply_markup")))
         m = u.get("message")
-        if m and str(m.get("chat", {}).get("id")) == dono and m.get("text"):
+        if not m or str(m.get("chat", {}).get("id")) != dono:
+            continue
+        if links_de_loja(m):
+            ofertas.append(m)
+        elif m.get("text"):
             mensagens.append(m["text"])
     if ups:
         _chamar("getUpdates", {"offset": ups[-1]["update_id"] + 1, "limit": 1})
-    return cliques, mensagens
+    return cliques, mensagens, ofertas
 
 
 def ler_cliques(espera=0):
@@ -162,7 +168,7 @@ def fechar_botoes(message_id, rotulo, teclado=None):
     """Depois da decisão do dono, troca ✅ Aprovar / ❌ Cancelar por um único rótulo sem ação (ex.: '✅ Aprovado').
     Mantém os outros botões (como 'Copiar DM'). Nunca derruba o programa se o Telegram recusar."""
     linhas = [r for r in (teclado or {}).get("inline_keyboard", [])
-              if not any(str(b.get("callback_data", "")).startswith(("ap:", "rj:")) for b in r)]
+              if not any(str(b.get("callback_data", "")).startswith(("ap:", "rj:", "fs:", "fn:")) for b in r)]
     novo = {"inline_keyboard": [[{"text": rotulo, "callback_data": "nop"}]] + linhas}
     try:
         _chamar("editMessageReplyMarkup", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "message_id": message_id,
@@ -187,6 +193,29 @@ def publicar_canal(oferta, imagem=None):
         with open(imagem, "rb") as f:
             return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto}, {"photo": f})
     return _chamar("sendMessage", {"chat_id": CANAL, "text": texto})
+
+
+def publicar_texto_canal(canal, texto, foto=None):
+    """Post pronto (conversor de ofertas encaminhadas). Foto por URL da loja; se o Telegram recusar a foto, vai só o texto."""
+    if foto and len(texto) <= 1024:
+        try:
+            return _chamar("sendPhoto", {"chat_id": canal, "caption": texto, "photo": foto})
+        except RuntimeError:
+            pass
+    return _chamar("sendMessage", {"chat_id": canal, "text": texto, "disable_web_page_preview": "true"})
+
+
+def pedir_sim_nao(texto, foto, chave):
+    """Prévia ao dono quando o preço da oferta encaminhada mudou: botões SIM (posta) e NÃO (descarta)."""
+    botoes = json.dumps({"inline_keyboard": [[{"text": "✅ SIM, postar", "callback_data": f"fs:{chave}"},
+                                              {"text": "❌ NÃO", "callback_data": f"fn:{chave}"}]]})
+    dados = {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "reply_markup": botoes}
+    if foto and len(texto) <= 1024:
+        try:
+            return _chamar("sendPhoto", {**dados, "caption": texto, "photo": foto})
+        except RuntimeError:
+            pass
+    return _chamar("sendMessage", {**dados, "text": texto, "disable_web_page_preview": "true"})
 
 
 def teste():

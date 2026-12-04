@@ -15,6 +15,12 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-04 · local (conversor de ofertas encaminhadas)
+- Feito: `ofertas/encaminhar.py` (+ `links.py`, `mercadolivre.py`, `converter` em `shopee.py`/`amazon.py`). O dono encaminha a oferta ao `@SzkResposta_bot`; o servidor troca o link pelo nosso, confere o preço e posta no canal no formato dele. Link de loja vai ao conversor; os outros links continuam na fila de vídeos.
+- Decidido (dono): substitui o projeto `SuzukiOfertas-AgenteAutomatico`, que travava nas próprias regras. Encaminhar = quer postar. Preço diferente gera prévia com SIM/NÃO, e o SIM posta com o preço novo. Amazon com link curto da SiteStripe. Mesmo bot do autopost.
+- Decidido (IA, padrão avisado): tolerância de R$ 1,00. Canal `@SuzukiLab` até o dono aprovar o resultado.
+- Pendente (dono): pôr `ML_COOKIE`, `ML_ETIQUETA` e `AMAZON_SITESTRIPE_COOKIE` no `~/.suzuki.env`, testar encaminhando ofertas reais.
+
 ## 2026-12-04 · local (cursos de acabamento de Reel e carrossel)
 - Feito. Duas aulas transcritas localmente e resumidas em notas sobre ritmo, legenda, enquadramento e destaque de produto e preço.
 - Decidido pelo dono. Aproveitar o método como proposta para Pillow e FFmpeg. Business Model Canvas fica fora.

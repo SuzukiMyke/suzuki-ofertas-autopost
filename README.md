@@ -35,6 +35,24 @@ mesmo com erro; relatórios com mais de 14 dias saem às 4h10. O bot avisa "✅ 
 em `conhecimento/` (ou uma skill).
 Programas no servidor: `ffmpeg` (apt) e, no venv, `yt-dlp` e `faster-whisper`.
 
+## Converter ofertas encaminhadas (link no bot)
+
+O dono **encaminha** ao `@SzkResposta_bot` uma oferta de outro canal (ou cola o link). O servidor (`ofertas/encaminhar.py`) acha o link
+de Shopee, Mercado Livre ou Amazon (também escondido em palavra ou botão), troca pelo **nosso** link e confere o preço atual na loja:
+- preço igual ao do post (até R$ 1,00 de diferença) → posta direto no canal, no formato do canal (🛍️ nome / De / Por / 🛒 link);
+- preço diferente, ou sem como conferir → manda a prévia com o preço atual e os botões **SIM** (posta com o preço novo) / **NÃO**.
+Canal: `CANAL_ENCAMINHADAS` no código (hoje `@SuzukiLab`, teste). Links de cupom e de loja são pulados; vale o primeiro link de produto.
+- **Shopee:** abre o link curto, acha o produto e pega preço, foto e o nosso link pela API de afiliados.
+- **Mercado Livre** (sem API de afiliado): gera o `meli.la` pelo mesmo gerador do portal, com a sessão logada da conta, e lê nome,
+  preço, Pix e foto da página pública do nosso link. Quando a sessão expira, o bot avisa: é só copiar o Cookie de novo.
+- **Amazon:** preço e foto pela Creators API; o link curto (`link.amazon`/`amzn.to`) sai pela SiteStripe com a sessão da conta de
+  associado. Sem a sessão, posta com o link da API e avisa.
+
+**Como copiar o Cookie** (Chrome, logado na conta): abra a página (ML: `mercadolivre.com.br/afiliados/linkbuilder`;
+Amazon: qualquer produto em `amazon.com.br` com a barra SiteStripe), aperte F12 → aba **Rede** (Network) → recarregue → clique na
+primeira linha → **Cabeçalhos de solicitação** → copie o valor inteiro de `cookie`. Cole no `~/.suzuki.env` do servidor entre aspas
+e reinicie o serviço. O Cookie é a sessão da conta: nunca mandar por chat nem pôr no git.
+
 ## Peças do sistema
 
 | O quê | Para quê |
@@ -49,6 +67,7 @@ Programas no servidor: `ffmpeg` (apt) e, no venv, `yt-dlp` e `faster-whisper`.
 | `telegram_bot.py` | prévia com botões, botões que somem, cola, avisos, post no canal |
 | `pipeline.py` | regras (horários, tolerância, repetição) e estado na branch de dados |
 | `ofertas/` | cliente da Shopee Affiliate API e ranking (desconto, comissão, vendas, avaliação; sem repetir; sem marca de terceiros) |
+| `ofertas/encaminhar.py`, `links.py`, `mercadolivre.py` | conversor de ofertas encaminhadas (links, preço, SIM/NÃO, post no canal) |
 | `servidor/suzuki-autopost.service` | modelo do serviço do systemd |
 | `.github/workflows/` | `publicar.yml` (**desligado**, reserva), `gerar*.yml` e `conferir.yml` (só disparo manual de teste) |
 
@@ -62,6 +81,8 @@ Programas no servidor: `ffmpeg` (apt) e, no venv, `yt-dlp` e `faster-whisper`.
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_DONO_CHAT_ID` | servidor (`~/.suzuki.env`, permissão 600) e Secrets do GitHub |
 | `INSTAGRAM_TOKEN`, `INSTAGRAM_USER_ID` | servidor e Secrets do GitHub (token de usuário do sistema; não expira) |
 | `SHOPEE_APP_ID`, `SHOPEE_SECRET` | servidor e Secrets do GitHub |
+| `ML_COOKIE`, `ML_ETIQUETA` | servidor: sessão da conta de afiliado do ML e a etiqueta em uso (conversor de encaminhadas) |
+| `AMAZON_SITESTRIPE_COOKIE` | servidor: sessão da conta de associado (link curto da Amazon); sem ela, link da API |
 | `TELEGRAM_CANAL` (opcional) | ambiente; padrão `@SuzukiLab` (**canal de teste**, mantido por decisão do dono) |
 
 O servidor acessa o GitHub por uma **deploy key** (escrita só neste repositório). Os logs do servidor nunca mostram segredos.
