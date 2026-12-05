@@ -95,6 +95,7 @@ def test_pagina_sem_produto_e_recusada():
 def bot(monkeypatch, tmp_path):
     feito = {"canal": [], "sim_nao": [], "avisos": [], "cliques": [], "fechados": []}
     monkeypatch.setenv("ENCAMINHADAS_ARQ", str(tmp_path / "pendentes.json"))
+    monkeypatch.setenv("MONITOR_ESTADO_ARQ", str(tmp_path / "estado.json"))
     monkeypatch.setattr(tb, "publicar_texto_canal", lambda canal, texto, foto=None: feito["canal"].append((canal, texto, foto)) or {"message_id": 9})
     monkeypatch.setattr(tb, "pedir_sim_nao", lambda texto, foto, chave: feito["sim_nao"].append((texto, chave)))
     monkeypatch.setattr(tb, "avisar_dono", lambda texto: feito["avisos"].append(texto))

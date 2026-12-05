@@ -16,12 +16,14 @@ import time
 
 import aprovar_e_publicar as ap
 import automacao
+import monitor
 import pipeline as pl
 import telegram_bot as tg
 import videos
 
 HORA_GERAR, MINUTO_GERAR = 21, 7
-SEGREDOS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_DONO_CHAT_ID", "INSTAGRAM_TOKEN", "INSTAGRAM_USER_ID", "SHOPEE_SECRET")
+SEGREDOS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_DONO_CHAT_ID", "INSTAGRAM_TOKEN", "INSTAGRAM_USER_ID", "SHOPEE_SECRET",
+            "ML_COOKIE", "AMAZON_SITESTRIPE_COOKIE", "TG_API_HASH")
 
 
 def limpar(texto: str) -> str:
@@ -60,6 +62,7 @@ def main():
     log("servidor iniciado")
     proxima_publicacao, ultimo_gerar, ultima_limpeza, proxima_atualizacao = 0.0, None, None, time.time() + 300
     videos.iniciar()
+    monitor.iniciar(log)   # monitor de canais (thread); desligado até ter conta, login e canais
     while True:
         try:
             ap.registrar_cliques(espera=25, ao_receber_mensagens=videos.enfileirar)

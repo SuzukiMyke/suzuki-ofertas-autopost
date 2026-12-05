@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (monitor de canais em tempo real)
+- Feito: `monitor.py` (thread no servidor, telethon) e `entrar_monitor.py` (login uma vez). O post capturado vai ao conversor em modo automático: sem avisos, sem repetidos, com filtro de desconto e limite por hora (`monitor_canais.json`). Também: Pix da Amazon lido da página pública (#116) e cupom de código postado direto, confiando no post (#117).
+- Decidido (dono): replicar canais escolhidos em tempo real, porque cada minuto conta. A conta do monitor é um número do trabalho dele, que ele controla, com verificação em duas etapas e uso só para leitura.
+- Pendente (dono): criar a conta, entrar nos canais, gravar `TG_API_ID`/`TG_API_HASH`, `pip install telethon`, rodar `entrar_monitor.py` e mandar a lista de canais. O monitor está desligado até lá (lista vazia).
+
 ## 2026-12-04 · local (conversor: testes reais, cupom, Pix e Amazon)
 - Feito: ML testado de ponta a ponta no @SuzukiLab (SIM/NÃO e post). Preço sem centavos (#108), cupom copiado do post (#109), link curto da Amazon conferido com a tag, retry no 503 e link limpo `/dp/ASIN?tag=` de reserva (#112, #114), regra do Pix (este PR).
 - Decidido (dono): cupom e Pix não dá para validar, então a prévia usa o preço do post, mostra os dois valores e o dono confere no SIM. A sessão da Amazon pode cair: renovar com o cookie da linha `getShortUrl`.

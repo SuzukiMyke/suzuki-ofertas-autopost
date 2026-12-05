@@ -1,0 +1,106 @@
+"""Monitor de canais (decidido pelo dono em 04/12/2026): replica em tempo real as ofertas de canais escolhidos.
+
+Uma conta própria do Telegram (número só para isso, com verificação em duas etapas) fica "ouvindo" os canais de
+`monitor_canais.json`. Post novo com link de Shopee/Mercado Livre/Amazon -> o mesmo conversor das encaminhadas
+(`ofertas/encaminhar.py`, modo automático): troca o link pelo nosso, confere o preço e posta no canal; só manda SIM/NÃO
+ao dono quando a loja mostra outro preço. Sem repetir produto, com filtro de desconto e limite por hora.
+
+Roda como uma thread dentro do servidor.py (reinicia junto quando o código atualiza). Fica DESLIGADO enquanto faltar:
+TG_API_ID/TG_API_HASH no ~/.suzuki.env, o login feito com `entrar_monitor.py`, a lista de canais e a biblioteca telethon.
+Só lê os canais: não posta nada com essa conta, não baixa mídia e não guarda o texto dos posts.
+"""
+import asyncio
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+from ofertas import encaminhar
+from ofertas.links import links_de_loja
+
+SESSAO = Path(os.environ.get("MONITOR_SESSAO", str(Path.home() / ".suzuki-monitor")))   # o telethon acrescenta .session
+
+
+def carregar_env(arq: Path = Path.home() / ".suzuki.env") -> None:
+    """Para rodar no terminal: lê o ~/.suzuki.env (o serviço já recebe as variáveis do systemd)."""
+    if not arq.exists():
+        return
+    for linha in arq.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$", linha)
+        if m:
+            os.environ.setdefault(m.group(1), m.group(2).strip().strip('"').strip("'"))
+
+
+def motivo_desligado() -> str | None:
+    if not (os.environ.get("TG_API_ID") and os.environ.get("TG_API_HASH")):
+        return "faltam TG_API_ID e TG_API_HASH no ~/.suzuki.env"
+    if not SESSAO.with_suffix(".session").exists():
+        return "falta o login da conta do monitor (rode entrar_monitor.py)"
+    if not encaminhar._config_monitor()["canais"]:
+        return "nenhum canal em monitor_canais.json"
+    try:
+        import telethon  # noqa: F401
+    except ImportError:
+        return "falta instalar o telethon (.venv/bin/pip install telethon)"
+    return None
+
+
+def mensagem_para_dict(msg) -> dict:
+    """Mensagem do telethon -> o formato do Bot API que o conversor já entende (texto, links escondidos e botões)."""
+    entidades = [{"type": "text_link", "url": e.url} for e in (getattr(msg, "entities", None) or [])
+                 if isinstance(getattr(e, "url", None), str)]
+    botoes = [{"url": b.url} for linha in (getattr(getattr(msg, "reply_markup", None), "rows", None) or [])
+              for b in getattr(linha, "buttons", []) if isinstance(getattr(b, "url", None), str)]
+    return {"text": getattr(msg, "message", None) or "", "entities": entidades,
+            "reply_markup": {"inline_keyboard": [botoes]} if botoes else {}}
+
+
+def _rodar(log) -> None:
+    from telethon import TelegramClient, events
+
+    async def principal():
+        cliente = TelegramClient(str(SESSAO), int(os.environ["TG_API_ID"]), os.environ["TG_API_HASH"])
+        await cliente.connect()
+        if not await cliente.is_user_authorized():
+            log("monitor: a conta não está logada; rode entrar_monitor.py no servidor")
+            return False
+        alvos = []
+        for c in encaminhar._config_monitor()["canais"]:
+            try:
+                alvos.append(await cliente.get_input_entity(c))
+            except Exception as e:   # canal errado ou a conta não é membro: segue com os outros
+                log(f"monitor: não consegui abrir o canal {c} ({type(e).__name__})")
+        if not alvos:
+            log("monitor: nenhum canal válido; desligado")
+            return False
+
+        async def nova(evento):
+            m = mensagem_para_dict(evento.message)
+            if not links_de_loja(m):
+                return
+            r = await asyncio.get_running_loop().run_in_executor(None, encaminhar.processar, m, True)
+            log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: {r}")
+
+        cliente.add_event_handler(nova, events.NewMessage(chats=alvos))
+        log(f"monitor: ouvindo {len(alvos)} canal(is)")
+        await cliente.run_until_disconnected()
+        return True
+
+    while True:   # queda de rede: o telethon reconecta sozinho; se cair de vez, tenta de novo em 1 min
+        try:
+            if asyncio.run(principal()) is False:
+                return
+        except Exception as e:
+            log(f"monitor: erro {type(e).__name__}: {e}; nova tentativa em 60 s")
+        time.sleep(60)
+
+
+def iniciar(log=print) -> threading.Thread | None:
+    motivo = motivo_desligado()
+    if motivo:
+        log(f"monitor de canais desligado: {motivo}")
+        return None
+    t = threading.Thread(target=_rodar, args=(log,), daemon=True, name="monitor")
+    t.start()
+    return t
