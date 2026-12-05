@@ -48,3 +48,36 @@ def test_erro_no_automatico_nao_incomoda_o_dono(bot, monkeypatch):
     monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", lambda url: (_ for _ in ()).throw(ValueError("cupom")))
     assert encaminhar.processar({"text": "x https://s.shopee.com.br/c"}, automatico=True).startswith("erro")
     assert bot["avisos"] == []
+
+
+BIKE = ("Bicicleta Eletrica Dobravel TOP-A 400W\n\nPor apenas: R$1.829,93😍\nou R$1.989,05 em até 10x💳\n\n"
+        "🛒 Link de compra:\nhttps://s.shopee.com.br/AKcgk9R0vI")
+
+
+def _shopee(monkeypatch, preco):
+    o = {"id": "shopee:58273296466", "titulo": "Bicicleta Eletrica Dobravel TOP-A 400W", "foto": None, "preco": preco,
+         "preco_original": 3315.95, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", lambda url: dict(o))
+
+
+def test_monitor_confia_no_preco_do_post(bot, monkeypatch):
+    _shopee(monkeypatch, 2089.05)   # API sem Pix/cupom
+    assert encaminhar.processar({"text": BIKE}, automatico=True) == "postado"
+    post = bot["canal"][0][1]
+    assert "Por R$ 1.829,93\n" in post and "De R$ 3.315,95" in post and bot["sim_nao"] == []
+
+
+def test_monitor_loja_mais_barata_vale_a_loja(bot, monkeypatch):
+    _shopee(monkeypatch, 1700.0)
+    assert encaminhar.processar({"text": BIKE}, automatico=True) == "postado"
+    assert "Por R$ 1.700,00" in bot["canal"][0][1]
+
+
+def test_monitor_diferenca_absurda_pergunta(bot, monkeypatch):
+    _shopee(monkeypatch, 5000.0)
+    assert encaminhar.processar({"text": BIKE}, automatico=True) == "aguardando SIM/NÃO"
+
+
+def test_encaminhado_manual_continua_perguntando(bot, monkeypatch):
+    _shopee(monkeypatch, 2089.05)
+    assert encaminhar.processar({"text": BIKE}) == "aguardando SIM/NÃO"

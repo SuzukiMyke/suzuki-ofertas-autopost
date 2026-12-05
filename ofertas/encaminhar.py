@@ -74,7 +74,7 @@ def reais(v: float) -> str:
 def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
     """(De, Por) escritos no post. Ignora cupom, frete, parcelas e o valor 'em outros meios'."""
     de = por = None
-    soltos = []
+    soltos, parcelados = [], []
     for m in _VALOR.finditer(texto or ""):
         inicio, fim = texto.rfind("\n", 0, m.start()) + 1, texto.find("\n", m.end())
         antes = texto[inicio:m.start()].lower()                       # só a mesma linha
@@ -82,6 +82,9 @@ def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
         if _IGNORAR_ANTES.search(antes) or re.match(r"\s*(off|de desconto)", depois) or "outros meios" in depois:
             continue
         v = float(m.group(1).replace(".", "").replace(",", "."))
+        if re.match(r"\s*(em (até )?\d+\s*x|parcelad|no cart)", depois):   # "R$ 1.989 em até 10x": total parcelado, não é "De"
+            parcelados.append(v)
+            continue
         if re.search(r"\bpor\s*:?\s*$", antes):
             por = por or v
         elif re.search(r"\bde\s*:?\s*$", antes):
@@ -90,6 +93,8 @@ def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
             soltos.append(v)
     if por is None and soltos:
         por = min(soltos)
+    if por is None and parcelados:   # o post só traz o valor parcelado (ex.: "R$ 969 em 10x")
+        por = min(parcelados)
     if de is None and len(soltos) > 1 and max(soltos) > (por or 0):
         de = max(soltos)
     return de, por
@@ -221,6 +226,18 @@ def _processar(m: dict, automatico: bool) -> str:
             return "sem preço"
         o["preco"], o["preco_original"] = por_post, de_post
         motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
+    elif automatico and por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
+        # monitor em tempo real: o post acabou de sair, então o preço dele é o do momento, com Pix/cupom que a API da
+        # Shopee não mostra (decisão do dono, 05/12/2026). Loja mais barata que o post: vale a loja.
+        if por_post > o["preco"]:
+            motivo = None
+        elif por_post >= CUPOM_MAX * o["preco"]:
+            o.update({"preco": por_post, "preco_outros": None,
+                      "pix": bool(re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I))})
+            o["preco_original"] = de_post or o.get("preco_original")
+            motivo = None
+        else:
+            motivo = f"Diferença grande demais: no post {reais(por_post)}, na loja {reais(o['preco'])}. Confira."
     elif o["cupom"] and por_post is not None and o["preco"] - por_post > TOLERANCIA:
         # cupom de código só vale no carrinho: confiamos no post (decisão do dono, 04/12/2026) e postamos com o preço do
         # post + a linha do cupom. Diferença grande demais para um cupom (> 40%) ainda pergunta.
