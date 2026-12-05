@@ -10,9 +10,12 @@ AMAZON_CREATORS_VERSION (padrão 3.1) e AMAZON_PARTNER_TAG. Sem elas o módulo f
 Regras do programa de Associados: usar o link que a API devolve sem alterar parâmetros (detailPageURL); preço sempre da API
 no momento, com o aviso "Preço sujeito a alteração"; o link vai só na DM/canal, nunca na legenda.
 """
+import hashlib
+import json
 import os
 import re
 import time
+from pathlib import Path
 
 import requests
 
@@ -108,23 +111,68 @@ def buscar_por_asin(asin: str) -> dict | None:
     return normalizar(itens[0]) if itens else None
 
 
+def _arquivo_sessao() -> Path:
+    return Path(os.environ.get("AMAZON_SESSAO_ARQ", str(Path.home() / ".suzuki-amazon-sessao.json")))
+
+
+def _sessao_siteStripe() -> requests.Session:
+    """Sessão da conta de associado. A Amazon troca os cookies de login a cada uso (Set-Cookie); se ficarmos com o
+    cookie antigo, a sessão cai em horas. Por isso o frasco de cookies é guardado em arquivo (permissão 600) e
+    atualizado depois de cada chamada. Quando o dono cola um cookie novo no ~/.suzuki.env, a sessão guardada é trocada."""
+    env = os.environ.get("AMAZON_SITESTRIPE_COOKIE", "")
+    origem = hashlib.sha256(env.encode()).hexdigest()
+    cookies = {}
+    try:
+        guardado = json.loads(_arquivo_sessao().read_text(encoding="utf-8"))
+        if guardado.get("origem") == origem:
+            cookies = guardado.get("cookies") or {}
+    except (OSError, ValueError):
+        pass
+    if not cookies:
+        for parte in env.split(";"):
+            nome, sep, valor = parte.strip().partition("=")
+            if sep:
+                cookies[nome.strip()] = valor.strip()
+    s = requests.Session()
+    s.headers.update({"User-Agent": NAVEGADOR, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                      "Referer": "https://www.amazon.com.br/"})
+    for nome, valor in cookies.items():
+        s.cookies.set(nome, valor, domain=".amazon.com.br", path="/")
+    s._origem = origem
+    return s
+
+
+def _guardar_sessao(s: requests.Session) -> None:
+    atuais = {c.name: c.value for c in s.cookies}
+    if "at-acbbr" not in atuais:   # sem o marcador de login não é uma sessão logada: não sobrescreve a guardada
+        return
+    arq = _arquivo_sessao()
+    arq.write_text(json.dumps({"origem": s._origem, "cookies": atuais}), encoding="utf-8")
+    try:
+        arq.chmod(0o600)
+    except OSError:
+        pass
+
+
 def link_curto(url_longa: str) -> str | None:
     """Link curto oficial (o mesmo do botão 'Texto' da SiteStripe), feito com a sessão da conta de associado
-    (AMAZON_SITESTRIPE_COOKIE). Sem a sessão, ou se ela caiu, devolve None e quem chamou usa o link da API."""
-    cookie, tag = os.environ.get("AMAZON_SITESTRIPE_COOKIE"), os.environ.get("AMAZON_PARTNER_TAG", "")
-    if not cookie or not tag:
+    (AMAZON_SITESTRIPE_COOKIE, renovada sozinha a cada uso). Sem a sessão, ou se ela caiu, devolve None e quem chamou
+    usa o link limpo com a nossa tag."""
+    tag = os.environ.get("AMAZON_PARTNER_TAG", "")
+    if not os.environ.get("AMAZON_SITESTRIPE_COOKIE") or not tag:
         return None
     if f"tag={tag}" not in url_longa:   # o link curto guarda a URL como veio: sem a tag, sairia sem comissão
         url_longa = re.sub(r"([?&])tag=[^&]*&?", r"\1", url_longa).rstrip("?&")
         url_longa += ("&" if "?" in url_longa else "?") + f"tag={tag}"
+    s = _sessao_siteStripe()
     for tentativa in range(3):   # a Amazon às vezes responde 503 "Algo deu errado": tenta de novo
         if tentativa:
             time.sleep(2)
         try:
-            r = requests.get(SITESTRIPE, timeout=30, allow_redirects=False,
-                             params={"longUrl": url_longa, "marketplaceId": "526970"},
-                             headers={"Cookie": cookie, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
-                                      "Referer": "https://www.amazon.com.br/", "User-Agent": NAVEGADOR})
+            r = s.get(SITESTRIPE, timeout=30, allow_redirects=False,
+                      params={"longUrl": url_longa, "marketplaceId": "526970"})
+            if r.status_code == 200:
+                _guardar_sessao(s)   # cookies novos da Amazon: a sessão se renova
             curto = r.json().get("shortUrl") if r.status_code == 200 else None
         except (requests.RequestException, ValueError):   # sessão caída: a Amazon devolve a página de login
             curto = None

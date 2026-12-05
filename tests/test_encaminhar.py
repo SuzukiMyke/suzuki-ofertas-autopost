@@ -1,4 +1,6 @@
 """Conversor de ofertas encaminhadas: links, preço do post, formato do canal e o SIM/NÃO."""
+import json
+
 import pytest
 
 import telegram_bot as tb
@@ -201,28 +203,50 @@ def test_cupom_com_preco_que_ja_confere_posta_direto_com_a_linha_do_cupom(bot, m
     assert "⚠️ Aplique o cupom" in bot["canal"][0][1]
 
 
-def test_link_curto_da_amazon_sempre_leva_a_nossa_tag(monkeypatch):
-    monkeypatch.setenv("AMAZON_SITESTRIPE_COOKIE", "x")
+class _R:
+    def __init__(self, status, corpo=None, local=None):
+        self.status_code, self._c, self.headers = status, corpo, {"Location": local} if local else {}
+
+    def json(self):
+        return self._c
+
+    def close(self):
+        pass
+
+
+def _amazon_falsa(monkeypatch, tmp_path, respostas):
+    """SiteStripe falsa: `respostas` é a lista de respostas, na ordem; devolve os pedidos feitos e a sessão usada."""
+    monkeypatch.setenv("AMAZON_SITESTRIPE_COOKIE", "at-acbbr=VELHO; session-id=1")
     monkeypatch.setenv("AMAZON_PARTNER_TAG", "nossa-20")
+    monkeypatch.setenv("AMAZON_SESSAO_ARQ", str(tmp_path / "sessao.json"))
     monkeypatch.setattr(amazon.time, "sleep", lambda s: None)
     pedidos = []
 
-    class R:
-        def __init__(self, status, corpo=None, local=None):
-            self.status_code, self._c, self.headers = status, corpo, {"Location": local} if local else {}
-        def json(self):
-            return self._c
-        def close(self):
-            pass
+    def get_sessao(self, url, params=None, **kw):
+        pedidos.append(params["longUrl"])
+        r = respostas.pop(0)
+        if r.status_code == 200:   # a Amazon troca o cookie de login a cada uso
+            self.cookies.set("at-acbbr", "NOVO", domain=".amazon.com.br", path="/")
+        return r
+    monkeypatch.setattr(amazon.requests.Session, "get", get_sessao)
+    monkeypatch.setattr(amazon.requests, "get", lambda url, **kw: _R(301, local="https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20"))
+    return pedidos
 
-    def get(url, params=None, **kw):
-        if params:   # pedido à SiteStripe: a primeira vez falha (503), a segunda dá certo
-            pedidos.append(params["longUrl"])
-            return R(503) if len(pedidos) == 1 else R(200, {"shortUrl": "https://amzn.to/abc"})
-        return R(301, local="https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20")
-    monkeypatch.setattr(amazon.requests, "get", get)
+
+def test_link_curto_da_amazon_sempre_leva_a_nossa_tag(monkeypatch, tmp_path):
+    pedidos = _amazon_falsa(monkeypatch, tmp_path, [_R(503), _R(200, {"shortUrl": "https://amzn.to/abc"})])
     assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-21&th=1") == "https://amzn.to/abc"
     assert pedidos[-1] == "https://www.amazon.com.br/dp/B09VLGXSKS?th=1&tag=nossa-20"
+
+
+def test_sessao_da_amazon_se_renova_com_os_cookies_novos(monkeypatch, tmp_path):
+    _amazon_falsa(monkeypatch, tmp_path, [_R(200, {"shortUrl": "https://amzn.to/1"}), _R(200, {"shortUrl": "https://amzn.to/2"})])
+    amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS")
+    guardada = json.loads((tmp_path / "sessao.json").read_text(encoding="utf-8"))
+    assert guardada["cookies"]["at-acbbr"] == "NOVO"            # cookie novo da Amazon ficou guardado
+    assert amazon._sessao_siteStripe().cookies.get("at-acbbr") == "NOVO"   # e é ele que a próxima chamada usa
+    monkeypatch.setenv("AMAZON_SITESTRIPE_COOKIE", "at-acbbr=COLADO-PELO-DONO; session-id=2")   # dono cola cookie novo
+    assert amazon._sessao_siteStripe().cookies.get("at-acbbr") == "COLADO-PELO-DONO"
 
 
 def test_amazon_sem_sessao_usa_link_limpo_com_a_tag(monkeypatch):
