@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (posts de cupom: lista do ML, cupons da Shopee e cupom esgotado)
+- Feito: `ofertas/cupons.py`. Lista de cupons do ML vira post do dono (arte do canal dele + link da lista dele); cupons da Shopee viram post com os 2 links de resgate dele (que tambem entram em todo post de produto da Shopee); "cupom esgotado" e avisado como resposta ao post original, so para cupons que o canal postou. Post de produto do ML com cupom sai no formato do dono. Testado nos ~3200 posts dos 4 canais.
+- Decidido (dono): trocar os links de lista por um link so (a lista dele). Os links "Valido na lista" dos outros afiliados nao podem ser convertidos: abrem o perfil social e a lista do outro afiliado, com a tag dele. Avisar esgotado, ja que a operacao e automatica.
+- Pendente (dono): sem imagem para os posts de cupom da Shopee (saem so com texto); a lista dele no ML precisa ter produtos validos para os cupons postados.
+
 ## 2026-12-05 · local (mais lojas: Awin, Netshoes, Magalu; encurtadores)
 - Feito: `ofertas/parceiros.py` converte Awin (Nike, Kabum, adidas, Polishop, LG, Mizuno, Fut Fanatics), Netshoes (Rakuten) e Magalu (Magazine Voce `magazinemykesuzuki`). O bot agora abre encurtadores dos canais (tinyurl, is.gd, tidd.ly, ofertou.ai, pobres.com.br, meli.promo), que antes eram ignorados. Titulo pula manchete em maiusculas.
 - Decidido (dono): Nike aprovada na Awin; Netshoes liberada na Rakuten, com cupom nominal `SUZUKI` no lugar do cupom do canal de origem. O SUZUKI e so da Netshoes e so entra quando o canal de origem publicou o cupom nominal dele (codigo na linha); nem toda oferta aceita (10% ate R$ 50, ja subiu para R$ 100; nao vale em produtos com selo Selecao). Nessas lojas nao ha como conferir preco: vale o preco do post.

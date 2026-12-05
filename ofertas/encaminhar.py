@@ -7,6 +7,7 @@ O dono encaminha ao bot (@SzkResposta_bot, chat privado) uma oferta de outro can
    diferente, ou sem como conferir -> manda a prévia com o preço atual e os botões SIM / NÃO. SIM posta já com o preço novo.
 "Se estou encaminhando é porque quero que poste" (dono): por isso não há aprovação quando o preço confere.
 """
+import hashlib
 import json
 import os
 import re
@@ -16,7 +17,7 @@ import time
 from pathlib import Path
 
 import telegram_bot as tg
-from ofertas import amazon, imagem_post, mercadolivre, parceiros, shopee
+from ofertas import amazon, cupons, imagem_post, mercadolivre, parceiros, shopee
 from ofertas.links import cadeia, links_de_loja, loja, melhor_da_cadeia
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
@@ -171,7 +172,14 @@ def texto_canal(o: dict) -> str:
     if o.get("preco_outros"):
         linhas.append(f"💳 {reais(o['preco_outros'])} em outros meios de pagamento")
     if o.get("cupom"):
-        linhas.append(f"⚠️ {o['cupom']}")
+        codigos = cupons.codigos_do_texto(o["cupom"])
+        if o.get("fonte") == "mercadolivre" and codigos:   # formato do canal do dono nos posts do ML com cupom
+            linhas.append(f"🎟️ CUPOM: {codigos[0]}")
+            linhas.append("⚠️ Preço" + (" no Pix" if o.get("pix") else "") + " com cupom. Consulte os cupons disponíveis no anúncio e verifique as condições.")
+        else:
+            linhas.append(f"⚠️ {o['cupom']}")
+    if o.get("fonte") == "shopee":   # o dono põe os links de resgate de cupom em todo post da Shopee
+        linhas += ["", cupons.texto_resgate_shopee()]
     linhas += ["", "🛒 Aproveite a oferta:", o["link_afiliado"]]
     return "\n".join(linhas)
 
@@ -205,13 +213,81 @@ def _foto_do_post(m: dict) -> str | None:
     return None
 
 
-def _publicar(o: dict) -> str:
-    r = tg.publicar_texto_canal(CANAL, texto_canal(o), _fotos(o))
+def _link_do_post(r: dict) -> str:
     if CANAL.startswith("@"):
         return f"https://t.me/{CANAL.lstrip('@')}/{r['message_id']}"
     if CANAL.startswith("-100"):   # canal privado: link que abre para quem é membro
         return f"https://t.me/c/{CANAL[4:]}/{r['message_id']}"
     return "no canal"
+
+
+def _publicar(o: dict) -> str:
+    r = tg.publicar_texto_canal(CANAL, texto_canal(o), _fotos(o))
+    codigos = [c for c in cupons.codigos_do_texto(o.get("cupom") or "") if c != CUPOM_PROPRIO]
+    if codigos:   # guarda o post, para avisar "esgotado" como resposta a ele
+        cupons.registrar(codigos, r.get("message_id"))
+    return _link_do_post(r)
+
+
+def _shopee_so_cupons(links: list[str]) -> bool:
+    """Todos os links são da Shopee e nenhum leva a um produto (levam às páginas de cupom /m/...)."""
+    if not links or any(loja(u) != "shopee" for u in links):
+        return False
+    for u in links:
+        final = u if "shopee.com.br/m/" in u else cadeia(u)[-1]
+        if shopee.ids_do_link(final) or "shopee.com.br/m/" not in final:
+            return False
+    return True
+
+
+def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> str | None:
+    """Posts só de cupom. Devolve o que aconteceu, ou None se não for post de cupom (segue o fluxo de produto)."""
+    avisar = (lambda t: None) if automatico else _avisar
+    esgotados = cupons.codigos_esgotados(texto)
+    if esgotados:   # "❌ CUPOM X ESGOTADO ❌": só avisa dos cupons que o próprio canal postou
+        feitos = []
+        for codigo in esgotados:
+            reg = cupons.postagem_do_cupom(codigo)
+            if not reg:
+                continue
+            try:
+                tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(codigo), None, responder_a=reg.get("msg_id"))
+            except Exception as e:
+                avisar(f"❌ Não consegui avisar que o cupom {codigo} esgotou: {e}")
+                return f"erro ao avisar esgotado: {e}"
+            cupons.marcar_esgotado(codigo)
+            feitos.append(codigo)
+        if feitos:
+            avisar(f"✅ Avisei que esgotou: {', '.join(feitos)}")
+            return "esgotado avisado"
+        return "esgotado de cupom que não postamos"
+    lista = cupons.cupons_ml(texto)
+    if lista:   # lista de cupons do ML: imagem e link da lista do dono; só os cupons que ainda não saíram
+        novos = cupons.so_novos(lista)
+        if not novos:
+            return "cupons repetidos"
+        try:
+            r = tg.publicar_texto_canal(CANAL, cupons.texto_lista_ml(novos), [str(cupons.IMAGEM_ML)])
+        except Exception as e:
+            avisar(f"❌ Converti os cupons, mas falhou ao postar no canal: {e}")
+            return f"erro ao postar cupons: {e}"
+        cupons.registrar([c["codigo"] for c in novos], r.get("message_id"))
+        avisar(f"✅ Cupons postados: {_link_do_post(r)}")
+        return "cupons postados"
+    if not cupons.e_produto(texto) and _shopee_so_cupons(links):   # cupons da Shopee: os links de resgate do dono
+        texto_novo = cupons.texto_cupons_shopee(texto)
+        chave = "shopee:" + hashlib.sha1(texto_novo.encode()).hexdigest()[:10]
+        if not cupons.so_novos([{"codigo": chave}]):
+            return "cupons da Shopee repetidos"
+        try:
+            r = tg.publicar_texto_canal(CANAL, texto_novo, None)
+        except Exception as e:
+            avisar(f"❌ Falhou ao postar os cupons da Shopee: {e}")
+            return f"erro ao postar cupons da Shopee: {e}"
+        cupons.registrar([chave], r.get("message_id"))
+        avisar(f"✅ Cupons da Shopee postados: {_link_do_post(r)}")
+        return "cupons da Shopee postados"
+    return None
 
 
 def _avisar(texto: str) -> None:
@@ -248,6 +324,9 @@ def _processar(m: dict, automatico: bool) -> str:
     avisar = (lambda t: None) if automatico else _avisar
     texto = m.get("text") or m.get("caption") or ""
     links = links_de_loja(m)
+    feito = _tratar_cupons(m, texto, links, automatico)
+    if feito:
+        return feito
     if not links:
         return "sem link de loja"
     try:
