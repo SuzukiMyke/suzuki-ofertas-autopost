@@ -19,6 +19,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 - Feito: 1 vídeo novo lido (Reel "skill autopilot" no Claude Code): `conhecimento/2026-12-05-skill-autopilot-fluxo-de-desenvolvimento.md`, UMA FONTE.
 - Pendente: dono decide se quer uma skill curta `/entregar` (testes, PR, merge, diário, limpeza de branch/worktree); nada criado.
 
+## 2026-12-05 · local (imagem do post de origem)
+- Feito: `ofertas/imagem_post.py`. A imagem que vem no post (encaminhado ou do monitor) é conferida pelo Claude do servidor (haiku, sem custo extra, ~8 s). Se estiver LIMPA, entra no post, com a foto da loja de reserva. Com logo, @ ou marca d'água de outro canal, ou com preço escrito na imagem, usa a foto da loja.
+- Decidido (dono): reaproveitar as imagens editadas por IA dos canais de origem, porque costumam ser melhores que a do anúncio, exceto quando têm o logo do canal. É uma exceção à regra de ouro 3 (foto da loja), só para o conversor e o monitor.
+- Pendente: validar com posts reais. A checagem foi testada no PC com uma foto limpa e outra com @.
+
 ## 2026-12-05 · local (monitor de canais em tempo real)
 - Feito: `monitor.py` (thread no servidor, telethon) e `entrar_monitor.py` (login uma vez). O post capturado vai ao conversor em modo automático: sem avisos, sem repetidos, com filtro de desconto e limite por hora (`monitor_canais.json`). Também: Pix da Amazon lido da página pública (#116) e cupom de código postado direto, confiando no post (#117).
 - Decidido (dono): replicar canais escolhidos em tempo real, porque cada minuto conta. A conta do monitor é um número do trabalho dele, que ele controla, com verificação em duas etapas e uso só para leitura.

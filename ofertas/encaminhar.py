@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 import telegram_bot as tg
-from ofertas import amazon, mercadolivre, shopee
+from ofertas import amazon, imagem_post, mercadolivre, shopee
 from ofertas.links import links_de_loja, loja
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS", "@SuzukiLab")   # teste; o real (@SuzukiOfertas) depois do ok do dono
@@ -143,8 +143,25 @@ def _gravar_pendentes(p: dict) -> None:
     _arquivo().write_text(json.dumps(recentes, ensure_ascii=False), encoding="utf-8")
 
 
+def _fotos(o: dict):
+    return o.get("fotos") or o.get("foto")
+
+
+def _foto_do_post(m: dict) -> str | None:
+    """Imagem que veio no post (o monitor já baixa; a encaminhada ao bot é baixada aqui)."""
+    if m.get("foto_local"):
+        return m["foto_local"]
+    if m.get("photo"):
+        maior = m["photo"][-1]
+        try:
+            return tg.baixar_foto(maior["file_id"], imagem_post.pasta() / f"{maior.get('file_unique_id', 'foto')}.jpg")
+        except Exception:
+            return None
+    return None
+
+
 def _publicar(o: dict) -> str:
-    r = tg.publicar_texto_canal(CANAL, texto_canal(o), o.get("foto"))
+    r = tg.publicar_texto_canal(CANAL, texto_canal(o), _fotos(o))
     return f"https://t.me/{CANAL.lstrip('@')}/{r['message_id']}" if CANAL.startswith("@") else "no canal"
 
 
@@ -232,6 +249,7 @@ def _processar(m: dict, automatico: bool) -> str:
         if aviso_link and time.time() - estado["aviso_amazon"] > 6 * 3600:   # avisa no máximo a cada 6 h
             estado["aviso_amazon"] = time.time()
             _avisar("⚠️ Monitor: a sessão da Amazon caiu; os posts saem com link sem encurtar. Renove AMAZON_SITESTRIPE_COOKIE.")
+    o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
     estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:
         try:
@@ -249,7 +267,7 @@ def _processar(m: dict, automatico: bool) -> str:
     chave = secrets.token_hex(4)
     pendentes[chave] = {"criado": time.time(), "oferta": o}
     _gravar_pendentes(pendentes)
-    tg.pedir_sim_nao(f"⚠️ {motivo}{aviso_link}\n\nPrévia:\n{texto_canal(o)}\n\nPostar assim?", o.get("foto"), chave)
+    tg.pedir_sim_nao(f"⚠️ {motivo}{aviso_link}\n\nPrévia:\n{texto_canal(o)}\n\nPostar assim?", _fotos(o), chave)
     return "aguardando SIM/NÃO"
 
 

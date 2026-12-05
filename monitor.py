@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from ofertas import encaminhar
+from ofertas import encaminhar, imagem_post
 from ofertas.links import links_de_loja
 
 SESSAO = Path(os.environ.get("MONITOR_SESSAO", str(Path.home() / ".suzuki-monitor")))   # o telethon acrescenta .session
@@ -79,6 +79,12 @@ def _rodar(log) -> None:
             m = mensagem_para_dict(evento.message)
             if not links_de_loja(m):
                 return
+            if evento.message.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
+                try:
+                    m["foto_local"] = await evento.message.download_media(
+                        file=str(imagem_post.pasta() / f"{evento.chat_id}_{evento.id}.jpg"))
+                except Exception:
+                    pass
             r = await asyncio.get_running_loop().run_in_executor(None, encaminhar.processar, m, True)
             log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: {r}")
 
