@@ -99,3 +99,24 @@ def test_produto_da_shopee_ganha_as_linhas_de_resgate_do_dono():
     assert encaminhar.texto_canal(o) == (
         "🛍️ Piscina 3000 L\n\nPor R$ 266,00\n\n🏷️ Resgate todos os cupons disponíveis antes de comprar:\n"
         "https://s.shopee.com.br/7puBpCvenu\nhttps://s.shopee.com.br/9pgI6u5PzR\n\n🛒 Aproveite a oferta:\nhttps://s.shopee.com.br/NOSSO")
+
+
+def _post_cupom_shopee(monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    monkeypatch.setattr(encaminhar, "cadeia", lambda u: [u, "https://shopee.com.br/m/cupom-de-desconto"])
+    foto = tmp_path / "resgate.jpg"
+    foto.write_bytes(b"jpg")
+    return foto, _post("CUPONS SHOPEE RENOVADOS 🥳", "", "Resgate aqui:", "https://s.shopee.com.br/8AY7Ii3z04")
+
+
+def test_cupons_da_shopee_usam_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkeypatch, tmp_path):
+    foto, post = _post_cupom_shopee(monkeypatch, tmp_path)
+    monkeypatch.setattr(encaminhar.imagem_post, "limpa", lambda arq: True)
+    assert encaminhar.processar({"text": post, "foto_local": str(foto)}, automatico=True) == "cupons da Shopee postados"
+    assert bot["canal"][0][2][0] == str(foto)
+
+
+def test_cupons_da_shopee_com_logo_de_outro_canal_saem_so_com_texto(bot, monkeypatch, tmp_path):
+    foto, post = _post_cupom_shopee(monkeypatch, tmp_path)   # limpa() devolve False: a imagem tem logo
+    assert encaminhar.processar({"text": post, "foto_local": str(foto)}, automatico=True) == "cupons da Shopee postados"
+    assert not any(bot["canal"][0][2] or [])
