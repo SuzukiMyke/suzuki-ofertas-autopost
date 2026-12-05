@@ -10,6 +10,13 @@ _HOSTS = {
     "shopee": ("shopee.com.br", "s.shopee.com.br", "shope.ee"),
     "mercadolivre": ("mercadolivre.com.br", "meli.la", "mercadolivre.com"),
     "amazon": ("amazon.com.br", "amzn.to", "a.co", "link.amazon", "amzn.com"),
+    "magalu": ("magazineluiza.com.br", "magazinevoce.com.br", "divulgador.magalu.com", "magalu.com"),
+    "netshoes": ("netshoes.com.br",),
+    # lojas da Awin em que o dono é afiliado (ofertas/parceiros.py tem o código de cada uma)
+    "awin": ("nike.com.br", "kabum.com.br", "adidas.com.br", "polishop.com.br", "lg.com", "mizuno.com.br", "futfanatics.com.br"),
+    # encurtadores e redirecionadores de afiliado: são abertos até chegar numa loja (conversor: encaminhar._converter)
+    "encurtador": ("tinyurl.com", "is.gd", "tidd.ly", "bit.ly", "cutt.ly", "shorturl.at", "ofertou.ai", "meli.promo", "pobres.com.br",
+                   "oferta.jersuindica.com", "redirect.viglink.com", "click.linksynergy.com", "awin1.com", "magazineluiza.onelink.me"),
 }
 
 
@@ -57,3 +64,37 @@ def seguir(url: str, saltos: int = 6) -> str:
             return url
         url = requests.compat.urljoin(url, destino)
     return url
+
+
+def cadeia(url: str, saltos: int = 8) -> list[str]:
+    """Todos os endereços do caminho de um encurtador até a loja (lendo só o Location). Também junta o destino que o
+    Awin (`ued`) e a Rakuten (`murl`) carregam dentro do link, caso a loja bloqueie a última abertura."""
+    import requests
+    from urllib.parse import parse_qs
+    passos = [url]
+    for _ in range(saltos):
+        try:
+            r = requests.get(url, allow_redirects=False, stream=True, timeout=20, headers={"User-Agent": NAVEGADOR})
+            r.close()
+        except requests.RequestException:
+            break
+        destino = r.headers.get("Location")
+        if r.status_code not in (301, 302, 303, 307, 308) or not destino:
+            break
+        url = requests.compat.urljoin(url, destino)
+        passos.append(url)
+    for u in list(passos):
+        q = parse_qs(urlsplit(u).query)
+        for chave in ("ued", "murl"):
+            if q.get(chave):
+                passos.append(q[chave][0])
+    return passos
+
+
+def melhor_da_cadeia(passos: list[str]) -> tuple[str | None, str | None]:
+    """(loja, endereço do produto) no fim de uma cadeia de redirecionamentos. Na Magalu vale o endereço com /p/ (produto),
+    porque a verificação anti-robô deles termina numa página sem produto."""
+    lojas = [(loja(u), u) for u in passos if loja(u) not in (None, "encurtador")]
+    produtos_magalu = [(k, u) for k, u in lojas if k == "magalu" and "/p/" in u]
+    escolhas = produtos_magalu or lojas
+    return escolhas[-1] if escolhas else (None, None)

@@ -49,6 +49,8 @@ Canal: `CANAL_ENCAMINHADAS` no código (hoje `@SuzukiLab`, teste). Links de cupo
 - **Amazon:** preço e foto pela Creators API; o link curto (`link.amazon`/`amzn.to`) sai pela SiteStripe com a sessão da conta de
   associado. Sem a sessão, posta com o link da API e avisa.
 
+- **Awin (Nike, Kabum, adidas, Polishop, LG, Mizuno, Fut Fanatics), Netshoes (Rakuten) e Magalu (Magazine Voce):** sem API de preco, entao so se troca o link pelo nosso e vale o preco do post (`ofertas/parceiros.py`). Awin: `cread.php` com o ID de afiliado (`AWIN_PUBLISHER_ID`, padrao 3135264) e o codigo de cada loja. Netshoes: `RAKUTEN_ID` no `~/.suzuki.env` (o `id` do link de afiliado da Rakuten). Magalu: troca a loja de outro afiliado por `magazinemykesuzuki` (`MAGALU_LOJA`). Cupom nominal da Netshoes: o codigo do canal de origem vira `SUZUKI`. Os links encurtados dos canais (tinyurl, is.gd, tidd.ly, ofertou.ai, pobres.com.br...) sao abertos ate a loja. Reserva e Decathlon (Awin) ficam de fora ate termos o codigo deles.
+
 **Como copiar o Cookie** (Chrome, logado na conta): abra a página (ML: `mercadolivre.com.br/afiliados/linkbuilder`;
 Amazon: qualquer produto em `amazon.com.br` com a barra SiteStripe), aperte F12 → aba **Rede** (Network) → recarregue → clique na
 primeira linha → **Cabeçalhos de solicitação** → copie o valor inteiro de `cookie`. Cole no `~/.suzuki.env` do servidor entre aspas
