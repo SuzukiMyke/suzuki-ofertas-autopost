@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (estudo de vídeos)
+- Feito: 1 vídeo novo lido (Reel "perfil configurado errado limita o alcance"): `conhecimento/2026-12-05-reel-config-do-perfil-e-palavras-chave.md`. Palavras-chave no vídeo: CONFIRMADO (5+ fontes). Configurações "Limitar interações" e "Compartilhamento e reutilização": UMA FONTE.
+- Pendente (dono, 1 minuto): conferir no app do Instagram se "Limitar interações" está desligado e "Compartilhamento e reutilização" ligado.
+
 ## 2026-12-05 · local (monitor confia no preço do post; SuzukiLab privado)
 - Decidido (dono): no monitor em tempo real, o bot sempre confia no preço do post, porque a API da Shopee não mostra Pix nem cupom. Se a loja estiver mais barata, vale a loja; se a diferença passar de 40%, pergunta. O encaminhamento manual continua conferindo.
 - Feito: o valor parcelado ("R$ 1.989 em até 10x") deixou de ser lido como "De". O SuzukiLab virou privado: o bot passou a postar pelo ID gravado em TELEGRAM_CANAL no servidor (#121).
