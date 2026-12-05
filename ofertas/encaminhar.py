@@ -16,14 +16,16 @@ import time
 from pathlib import Path
 
 import telegram_bot as tg
-from ofertas import amazon, imagem_post, mercadolivre, shopee
-from ofertas.links import links_de_loja, loja
+from ofertas import amazon, imagem_post, mercadolivre, parceiros, shopee
+from ofertas.links import cadeia, links_de_loja, loja, melhor_da_cadeia
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
 TOLERANCIA = 1.00   # R$
 DESCONTO_CONTA_MAX = 0.90   # post até 10% abaixo do preço público (desconto da conta logada): posta direto
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
-CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
+CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter,
+              "awin": parceiros.converter_awin, "netshoes": parceiros.converter_netshoes, "magalu": parceiros.converter_magalu}
+CUPOM_PROPRIO = "SUZUKI"   # cupom nominal do dono (Netshoes): vale no lugar do cupom do canal de origem
 _VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
 
@@ -102,17 +104,30 @@ def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
 
 
 def titulo_do_texto(texto: str) -> str | None:
+    candidatas = []
     for linha in (texto or "").splitlines():
         limpo = re.sub(r"^[^\wÀ-ÿ]+", "", linha).strip()
-        if len(limpo) >= 4 and "http" not in limpo and "R$" not in limpo:
-            return limpo
-    return None
+        if (len(limpo) < 4 or "http" in limpo or "R$" in limpo or _CUPOM.search(limpo)
+                or re.search(r"(?i)loja oficial|link de compra|aproveite|frete|resgate", limpo)):
+            continue
+        candidatas.append(limpo)
+    return next((c for c in candidatas if not c.isupper()), candidatas[0] if candidatas else None)
 
 
 _CUPOM = re.compile(r"\bcupo[mn]s?\b|\bc[oó]digo\b", re.I)
 
 
-def cupom_do_texto(texto: str) -> str | None:
+def trocar_cupom(linha: str) -> str:
+    """Cupom nominal (Netshoes): o código do canal de origem vira o do dono. Sem código reconhecível, vira a linha padrão."""
+    m = re.search(r"(?i:cupo[mn]s?|c[oó]digo)", linha)
+    if m:
+        resto, n = re.subn(r"\b[A-Z][A-Z0-9]{3,}\b", CUPOM_PROPRIO, linha[m.end():], count=1)
+        if n:
+            return linha[:m.end()] + resto
+    return f"Use o cupom: {CUPOM_PROPRIO}"
+
+
+def cupom_do_texto(texto: str, nominal: bool = False) -> str | None:
     """Linhas do post que falam de cupom/código (ex.: "use o código MUNDOINFANTIL"). Não dá para validar o cupom
     (só no carrinho, logado): o texto é copiado para o post e o dono confere antes do SIM (decisão do dono em 04/12/2026)."""
     achadas = []
@@ -120,6 +135,8 @@ def cupom_do_texto(texto: str) -> str | None:
         limpa = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ.!)]+$", "", linha).strip()
         if _CUPOM.search(limpa) and "http" not in limpa and not linha.rstrip().endswith(":") and len(limpa) <= 200:
             achadas.append(limpa)
+    if nominal and achadas:
+        return trocar_cupom(achadas[0])
     return " ".join(achadas[:2]) or None
 
 
@@ -186,7 +203,12 @@ def _converter(links: list[str]) -> dict:
     motivo = None
     for u in links:
         try:
-            return CONVERSORES[loja(u)](u)
+            tipo = loja(u)
+            if tipo == "encurtador":   # tinyurl, is.gd, tidd.ly...: abre até a loja e converte o produto de lá
+                tipo, u = melhor_da_cadeia(cadeia(u))
+                if not tipo:
+                    raise ValueError("o encurtador não leva a uma loja conhecida")
+            return CONVERSORES[tipo](u)
         except ValueError as e:   # link que não é de produto (cupom, loja, Prime...): tenta o próximo
             motivo = e
     raise ValueError(f"não achei um produto nos links do post ({motivo})")
@@ -218,7 +240,7 @@ def _processar(m: dict, automatico: bool) -> str:
             return "repetido"
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
-    o["cupom"] = cupom_do_texto(texto)
+    o["cupom"] = cupom_do_texto(texto, nominal=o.get("fonte") == "netshoes")
     nota = ""
     aviso_link = "" if o.get("link_curto_ok", True) else "\n(link sem encurtar: a sessão da Amazon caiu; renove AMAZON_SITESTRIPE_COOKIE)"
     if o.get("preco") is None:
@@ -226,7 +248,9 @@ def _processar(m: dict, automatico: bool) -> str:
             avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")
             return "sem preço"
         o["preco"], o["preco_original"] = por_post, de_post
-        motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
+        o["pix"] = bool(re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I))
+        # lojas sem como conferir (Awin, Netshoes, Magalu): vale o preço do post (decisão do dono, 05/12/2026)
+        motivo = None if o.get("confia_no_post") else f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
     elif automatico and por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         # monitor em tempo real: o post acabou de sair, então o preço dele é o do momento, com Pix/cupom que a API da
         # Shopee não mostra (decisão do dono, 05/12/2026). Loja mais barata que o post: vale a loja.
