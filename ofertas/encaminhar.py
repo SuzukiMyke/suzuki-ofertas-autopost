@@ -21,6 +21,7 @@ from ofertas.links import links_de_loja, loja
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
 TOLERANCIA = 1.00   # R$
+DESCONTO_CONTA_MAX = 0.90   # post até 10% abaixo do preço público (desconto da conta logada): posta direto
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
 _VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
@@ -254,6 +255,12 @@ def _processar(m: dict, automatico: bool) -> str:
                   f"{reais(o['preco'])}. Confira o preço no Pix.")
         o.update({"preco": por_post, "preco_outros": o["preco"], "pix": True})
         o["preco_original"] = o.get("preco_original") or de_post
+    elif (por_post is not None and 0 < o["preco"] - por_post > TOLERANCIA and por_post >= DESCONTO_CONTA_MAX * o["preco"]
+          and not o.get("cupom")):
+        # post até 10% mais barato que o preço público: quase sempre é desconto da conta logada (nível, saldo do Mercado Pago)
+        # que a página sem login não mostra (decisão do dono, 05/12/2026). Posta com o preço do post, sem avisar.
+        o["preco"] = por_post
+        motivo = None
     elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
     else:

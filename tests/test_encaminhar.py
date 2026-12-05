@@ -121,13 +121,13 @@ def test_preco_igual_posta_direto_com_o_nosso_link(bot, monkeypatch):
 
 
 def test_preco_diferente_pergunta_e_sim_posta_com_preco_novo(bot, monkeypatch):
-    _loja(monkeypatch, 159.90)
+    _loja(monkeypatch, 180.0)
     assert encaminhar.processar({"text": POST_ML}) == "aguardando SIM/NÃO"
     assert bot["canal"] == []
     texto, chave = bot["sim_nao"][0]
-    assert "no post R$ 147,81, na loja agora R$ 159,90" in texto
+    assert "no post R$ 147,81, na loja agora R$ 180,00" in texto
     encaminhar.decidir("fs", chave, "c1", 5, None)
-    assert "Por R$ 159,90 no Pix" in bot["canal"][0][1] and bot["fechados"][-1] == "✅ Postada"
+    assert "Por R$ 180,00 no Pix" in bot["canal"][0][1] and bot["fechados"][-1] == "✅ Postada"
     encaminhar.decidir("fs", chave, "c2", 5, None)   # segundo toque no mesmo botão não posta de novo
     assert len(bot["canal"]) == 1 and bot["fechados"][-1] == "Já decidida"
 
@@ -250,7 +250,7 @@ def test_post_no_pix_pergunta_com_preco_do_pix_e_outros_meios(bot, monkeypatch):
 
 
 def test_sem_mencao_a_pix_continua_preco_mudou(bot, monkeypatch):
-    _loja(monkeypatch, 159.90)
+    _loja(monkeypatch, 180.0)
     encaminhar.processar({"text": "Árvore\nPor R$ 147,81\nhttps://meli.la/x"})
     assert "O preço mudou" in bot["sim_nao"][0][0]
 
@@ -296,3 +296,26 @@ def test_link_do_post_em_canal_privado(bot, monkeypatch):
     _loja(monkeypatch, 148.0)
     encaminhar.processar({"text": POST_ML})
     assert "https://t.me/c/9876543210/9" in bot["avisos"][-1]
+
+
+def _post(*linhas):
+    return chr(10).join(linhas)
+
+
+def test_post_ate_10_por_cento_mais_barato_posta_direto_com_o_preco_do_post(bot, monkeypatch):
+    _loja(monkeypatch, 185.53)
+    post = _post("Mochila Joyfox", "De R$ 299,00", "Por R$ 176,26 no Pix", "https://meli.la/x")
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert "Por R$ 176,26 no Pix" in bot["canal"][0][1] and bot["sim_nao"] == []
+
+
+def test_post_mais_de_10_por_cento_mais_barato_ainda_pergunta(bot, monkeypatch):
+    _loja(monkeypatch, 185.53)
+    post = _post("Mochila", "Por R$ 150,00 no Pix", "https://meli.la/x")
+    assert encaminhar.processar({"text": post}) == "aguardando SIM/NÃO"
+    assert "O preço mudou" in bot["sim_nao"][0][0]
+
+
+def test_post_mais_caro_que_a_loja_ainda_pergunta(bot, monkeypatch):
+    _loja(monkeypatch, 185.53)
+    assert encaminhar.processar({"text": _post("Mochila", "Por R$ 200,00", "https://meli.la/x")}) == "aguardando SIM/NÃO"
