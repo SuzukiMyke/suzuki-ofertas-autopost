@@ -117,14 +117,15 @@ def titulo_do_texto(texto: str) -> str | None:
 _CUPOM = re.compile(r"\bcupo[mn]s?\b|\bc[oó]digo\b", re.I)
 
 
-def trocar_cupom(linha: str) -> str:
-    """Cupom nominal (Netshoes): o código do canal de origem vira o do dono. Sem código reconhecível, vira a linha padrão."""
+def trocar_cupom(linha: str) -> str | None:
+    """Cupom nominal (Netshoes): o código do canal de origem vira o do dono. Sem código na linha, não é cupom nominal: None.
+    O SUZUKI só vale em parte das ofertas, então só entra quando o canal de origem também publicou o cupom dele (dono, 05/12/2026)."""
     m = re.search(r"(?i:cupo[mn]s?|c[oó]digo)", linha)
     if m:
         resto, n = re.subn(r"\b[A-Z][A-Z0-9]{3,}\b", CUPOM_PROPRIO, linha[m.end():], count=1)
         if n:
             return linha[:m.end()] + resto
-    return f"Use o cupom: {CUPOM_PROPRIO}"
+    return None
 
 
 def cupom_do_texto(texto: str, nominal: bool = False) -> str | None:
@@ -135,8 +136,8 @@ def cupom_do_texto(texto: str, nominal: bool = False) -> str | None:
         limpa = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ.!)]+$", "", linha).strip()
         if _CUPOM.search(limpa) and "http" not in limpa and not linha.rstrip().endswith(":") and len(limpa) <= 200:
             achadas.append(limpa)
-    if nominal and achadas:
-        return trocar_cupom(achadas[0])
+    if nominal:   # Netshoes: só o cupom nominal (com código) vira o do dono; o resto não é copiado
+        return next((t for t in map(trocar_cupom, achadas) if t), None)
     return " ".join(achadas[:2]) or None
 
 
