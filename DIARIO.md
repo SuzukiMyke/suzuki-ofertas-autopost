@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-04 · local (conversor: testes reais, cupom, Pix e Amazon)
+- Feito: ML testado de ponta a ponta no @SuzukiLab (SIM/NÃO e post). Preço sem centavos (#108), cupom copiado do post (#109), link curto da Amazon conferido com a tag, retry no 503 e link limpo `/dp/ASIN?tag=` de reserva (#112, #114), regra do Pix (este PR).
+- Decidido (dono): cupom e Pix não dá para validar, então a prévia usa o preço do post, mostra os dois valores e o dono confere no SIM. A sessão da Amazon pode cair: renovar com o cookie da linha `getShortUrl`.
+- Pendente (dono): captura automática de canais com conta própria (chip novo num celular parado; api_id/api_hash do my.telegram.org no `~/.suzuki.env`), lista de canais e filtros.
+
 ## 2026-12-04 · local (conversor de ofertas encaminhadas)
 - Feito: `ofertas/encaminhar.py` (+ `links.py`, `mercadolivre.py`, `converter` em `shopee.py`/`amazon.py`). O dono encaminha a oferta ao `@SzkResposta_bot`; o servidor troca o link pelo nosso, confere o preço e posta no canal no formato dele. Link de loja vai ao conversor; os outros links continuam na fila de vídeos.
 - Decidido (dono): substitui o projeto `SuzukiOfertas-AgenteAutomatico`, que travava nas próprias regras. Encaminhar = quer postar. Preço diferente gera prévia com SIM/NÃO, e o SIM posta com o preço novo. Amazon com link curto da SiteStripe. Mesmo bot do autopost.

@@ -154,6 +154,13 @@ def processar(m: dict) -> str:
                   f"{reais(o['preco'])}. Confira se o cupom ainda vale.")
         o.update({"preco": por_post, "preco_outros": None, "pix": "pix" in texto.lower()})
         o["preco_original"] = o.get("preco_original") or de_post
+    elif (not o.get("pix") and por_post is not None and o["preco"] - por_post > TOLERANCIA
+          and re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I)):
+        # Amazon/Shopee não informam o desconto do Pix: igual ao cupom, a prévia usa o valor do post (decisão do dono, 04/12/2026)
+        motivo = (f"O post fala em Pix/à vista. No Pix, segundo o post: {reais(por_post)}. Sem Pix, na loja agora: "
+                  f"{reais(o['preco'])}. Confira o preço no Pix.")
+        o.update({"preco": por_post, "preco_outros": o["preco"], "pix": True})
+        o["preco_original"] = o.get("preco_original") or de_post
     elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
     else:
