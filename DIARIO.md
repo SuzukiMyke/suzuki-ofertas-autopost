@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (estudo de vídeos)
+- Feito: 1 vídeo novo lido (Reel "skill autopilot" no Claude Code): `conhecimento/2026-12-05-skill-autopilot-fluxo-de-desenvolvimento.md`, UMA FONTE.
+- Pendente: dono decide se quer uma skill curta `/entregar` (testes, PR, merge, diário, limpeza de branch/worktree); nada criado.
+
 ## 2026-12-05 · local (monitor de canais em tempo real)
 - Feito: `monitor.py` (thread no servidor, telethon) e `entrar_monitor.py` (login uma vez). O post capturado vai ao conversor em modo automático: sem avisos, sem repetidos, com filtro de desconto e limite por hora (`monitor_canais.json`). Também: Pix da Amazon lido da página pública (#116) e cupom de código postado direto, confiando no post (#117).
 - Decidido (dono): replicar canais escolhidos em tempo real, porque cada minuto conta. A conta do monitor é um número do trabalho dele, que ele controla, com verificação em duas etapas e uso só para leitura.
