@@ -19,7 +19,7 @@ import telegram_bot as tg
 from ofertas import amazon, imagem_post, mercadolivre, shopee
 from ofertas.links import links_de_loja, loja
 
-CANAL = os.environ.get("CANAL_ENCAMINHADAS", "@SuzukiLab")   # teste; o real (@SuzukiOfertas) depois do ok do dono
+CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
 TOLERANCIA = 1.00   # R$
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
@@ -162,7 +162,11 @@ def _foto_do_post(m: dict) -> str | None:
 
 def _publicar(o: dict) -> str:
     r = tg.publicar_texto_canal(CANAL, texto_canal(o), _fotos(o))
-    return f"https://t.me/{CANAL.lstrip('@')}/{r['message_id']}" if CANAL.startswith("@") else "no canal"
+    if CANAL.startswith("@"):
+        return f"https://t.me/{CANAL.lstrip('@')}/{r['message_id']}"
+    if CANAL.startswith("-100"):   # canal privado: link que abre para quem é membro
+        return f"https://t.me/c/{CANAL[4:]}/{r['message_id']}"
+    return "no canal"
 
 
 def _avisar(texto: str) -> None:
