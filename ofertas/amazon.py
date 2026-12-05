@@ -143,6 +143,28 @@ def _leva_a_tag(curto: str, tag: str) -> bool:
         return False
 
 
+def ler_preco_pix(html: str, preco_api: float) -> float | None:
+    """Preço à vista no Pix que a página mostra ("X% off à vista no Pix"); só vale se for menor que o da API."""
+    if not re.search(r"\d+% off à vista", html):
+        return None
+    i = html.find('id="corePriceDisplay_desktop_feature_div"')
+    trecho = html[i:i + 15000] if i >= 0 else ""
+    inteiro, centavos = re.search(r'a-price-whole">([\d.]+)', trecho), re.search(r'a-price-fraction">(\d+)', trecho)
+    if not (inteiro and centavos):
+        return None
+    valor = float(inteiro.group(1).replace(".", "") + "." + centavos.group(1))
+    return valor if 0.5 * preco_api < valor < preco_api else None
+
+
+def preco_pix(asin: str, preco_api: float) -> float | None:
+    try:
+        r = requests.get(f"https://www.amazon.com.br/dp/{asin}", timeout=30, headers={
+            "User-Agent": NAVEGADOR, "Accept-Language": "pt-BR,pt;q=0.9", "Accept": "text/html,application/xhtml+xml"})
+        return ler_preco_pix(r.text, preco_api) if r.status_code == 200 else None
+    except requests.RequestException:
+        return None
+
+
 def converter(url: str) -> dict:
     """Link de outra pessoa (amzn.to, link.amazon ou longo) -> produto com o NOSSO link (curto quando possível)."""
     from ofertas.links import seguir
@@ -154,6 +176,9 @@ def converter(url: str) -> dict:
     o = buscar_por_asin(m.group(1))
     if not o:
         raise ValueError("a Amazon não devolveu esse produto (indisponível ou sem estoque novo)")
+    pix = preco_pix(m.group(1), o["preco"])
+    if pix:   # a API só tem o preço cheio; o do Pix vem da página pública do produto
+        o.update({"preco": pix, "pix": True, "preco_outros": o["preco"]})
     curto = link_curto(o["link_afiliado"])
     o["link_curto_ok"] = bool(curto)
     # sem a sessão da SiteStripe: link limpo do produto com a nossa tag (metade do tamanho e não depende de sessão)
