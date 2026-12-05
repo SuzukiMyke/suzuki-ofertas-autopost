@@ -20,6 +20,7 @@ from ofertas.links import links_de_loja, loja
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS", "@SuzukiLab")   # teste; o real (@SuzukiOfertas) depois do ok do dono
 TOLERANCIA = 1.00   # R$
+CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
 _VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
@@ -141,6 +142,7 @@ def processar(m: dict) -> str:
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto)
+    nota = ""
     aviso_link = "" if o.get("link_curto_ok", True) else "\n(link sem encurtar: a sessão da Amazon caiu; renove AMAZON_SITESTRIPE_COOKIE)"
     if o.get("preco") is None:
         if por_post is None:
@@ -149,11 +151,14 @@ def processar(m: dict) -> str:
         o["preco"], o["preco_original"] = por_post, de_post
         motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
     elif o["cupom"] and por_post is not None and o["preco"] - por_post > TOLERANCIA:
-        # preço do post é com cupom: não há como validar o cupom, então a prévia usa o valor do post e o dono confere
-        motivo = (f"O post usa cupom. Com cupom, segundo o post: {reais(por_post)}. Sem cupom, na loja agora: "
-                  f"{reais(o['preco'])}. Confira se o cupom ainda vale.")
+        # cupom de código só vale no carrinho: confiamos no post (decisão do dono, 04/12/2026) e postamos com o preço do
+        # post + a linha do cupom. Diferença grande demais para um cupom (> 40%) ainda pergunta.
+        sem_cupom = o["preco"]
         o.update({"preco": por_post, "preco_outros": None, "pix": "pix" in texto.lower()})
         o["preco_original"] = o.get("preco_original") or de_post
+        nota = f"\n(com cupom, segundo o post; sem cupom a loja mostra {reais(sem_cupom)})"
+        motivo = None if por_post >= CUPOM_MAX * sem_cupom else (
+            f"Desconto do cupom grande demais: post {reais(por_post)}, loja sem cupom {reais(sem_cupom)}. Confira.")
     elif (not o.get("pix") and por_post is not None and o["preco"] - por_post > TOLERANCIA
           and re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I)):
         # Amazon/Shopee não informam o desconto do Pix: igual ao cupom, a prévia usa o valor do post (decisão do dono, 04/12/2026)
@@ -164,12 +169,14 @@ def processar(m: dict) -> str:
     elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
     else:
+        motivo = None
+    if motivo is None:
         try:
             onde = _publicar(o)
         except Exception as e:
             _avisar(f"❌ Converti, mas falhou ao postar no canal: {e}")
             return f"erro ao postar: {e}"
-        _avisar(f"✅ Postado: {onde}{aviso_link}")
+        _avisar(f"✅ Postado: {onde}{nota}{aviso_link}")
         return "postado"
     pendentes = _ler_pendentes()
     chave = secrets.token_hex(4)
