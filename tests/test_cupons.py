@@ -1,0 +1,101 @@
+"""Posts de cupom: lista do Mercado Livre, cupons da Shopee e aviso de cupom esgotado."""
+from ofertas import cupons, encaminhar
+from tests.test_encaminhar import _loja, _post, bot  # noqa: F401  (fixture)
+
+LISTA_PEGUE = _post(
+    "NOVOS CUPONS NO ML 🥳", "",
+    "15% OFF acima de 150,  Limite de R$ 50 OFF", "Use o cupom:MELI7A ⚠️", "",
+    "15% OFF acima de 159, Limite de R$ 30 OFF", "⚠️ Use o cupom: GMMELI", "",
+    "Ative aqui e pesquise pelo produto desejado:", "https://mercadolivre.com/sec/2kSLLsM")
+LISTA_NERD = _post(
+    "🚨 Cupons Mercado Livre em Selecionados", "",
+    "🏷 8% OFF acima de R$ 199, limite R$ 100 OFF: LARCONECTADO",
+    '🔗 Válido na Lista, clique "mostrar mais": https://meli.la/1Y7YCUM', "",
+    "🏷 25% OFF, limite R$ 500 OFF: VOLTAAQUI25",
+    '🔗 Válido na Lista, clique "mostrar mais": https://meli.la/2gto4N5', "",
+    "🚀 Mais grupos de ofertas e cupons: https://nerdofertas.com/t")
+ESGOTADO = _post("PARABÉNS PRA QUEM APROVEITOU 👏", "", "❌ CUPOM MELIF6 ESGOTADO ❌", "", "🛎 Ative as notificações do grupo pra não perder os próximos")
+
+
+def test_le_os_dois_formatos_de_lista_de_cupons():
+    assert cupons.cupons_ml(LISTA_PEGUE) == [
+        {"regra": "15% OFF acima de 150, Limite de R$ 50 OFF", "codigo": "MELI7A"},
+        {"regra": "15% OFF acima de 159, Limite de R$ 30 OFF", "codigo": "GMMELI"}]
+    assert [c["codigo"] for c in cupons.cupons_ml(LISTA_NERD)] == ["LARCONECTADO", "VOLTAAQUI25"]
+    assert cupons.cupons_ml(LISTA_NERD)[0]["regra"] == "8% OFF acima de R$ 199, limite R$ 100 OFF"
+
+
+def test_post_de_produto_ou_sem_codigo_nao_e_lista():
+    assert cupons.cupons_ml(_post("🛍️ Fone", "De R$ 100", "Por R$ 50 no Pix", "🎟 CUPOM: ABCD12", "https://meli.la/x")) == []
+    assert cupons.cupons_ml("CUPOM DE 20% OFF EM ENTREGAS FULL. Resgate agora no app") == []
+
+
+def test_texto_da_lista_igual_ao_do_dono_e_so_com_o_link_dele():
+    t = cupons.texto_lista_ml(cupons.cupons_ml(LISTA_NERD))
+    assert t == ("🚨 Cupons Mercado Livre em Selecionados\n\n🏷 8% OFF acima de R$ 199, limite R$ 100 OFF: LARCONECTADO\n\n"
+                 "🏷 25% OFF, limite R$ 500 OFF: VOLTAAQUI25\n\nAtive no link abaixo > menu cupons > inserir código\n"
+                 "https://mercadolivre.com/sec/2mcy6vv")
+    assert "meli.la" not in t and "nerdofertas" not in t
+    assert cupons.texto_lista_ml(cupons.cupons_ml(LISTA_NERD)[:1]).startswith("🚨 Cupom Mercado Livre em Selecionados")
+
+
+def test_lista_vira_post_com_a_imagem_e_o_link_do_dono_e_nao_repete(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    assert encaminhar.processar({"text": LISTA_NERD}, automatico=True) == "cupons postados"
+    canal, texto, foto = bot["canal"][0]
+    assert foto == [str(cupons.IMAGEM_ML)] and cupons.IMAGEM_ML.is_file()
+    assert "https://mercadolivre.com/sec/2mcy6vv" in texto and "meli.la" not in texto
+    assert encaminhar.processar({"text": LISTA_NERD}, automatico=True) == "cupons repetidos"   # outro canal, mesmos cupons
+    assert len(bot["canal"]) == 1
+    mais_um = _post("NOVOS CUPONS", "10% OFF acima de R$ 99: NOVOCUPOM1", "8% OFF acima de R$ 199: LARCONECTADO", "https://meli.la/z")
+    assert encaminhar.processar({"text": mais_um}, automatico=True) == "cupons postados"
+    assert "NOVOCUPOM1" in bot["canal"][1][1] and "LARCONECTADO" not in bot["canal"][1][1]
+
+
+def test_le_codigo_de_cupom_esgotado_sem_confundir_com_a_palavra():
+    assert cupons.codigos_esgotados(ESGOTADO) == ["MELIF6"]
+    assert cupons.codigos_esgotados("❌ CUPOM WJMELI ESGOTADO ❌") == ["WJMELI"]
+    assert cupons.codigos_esgotados(_post("ACABOU A BRIGA P/ ENCHER GARRAFAS", "Bebedouro Philco", "🔥 R$ 443 à vista")) == []
+
+
+def test_esgotado_so_avisa_de_cupom_que_o_canal_postou_e_responde_ao_post(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    respostas = []
+    original = encaminhar.tg.publicar_texto_canal
+    monkeypatch.setattr(encaminhar.tg, "publicar_texto_canal",
+                        lambda canal, texto, foto=None, responder_a=None: respostas.append(responder_a) or original(canal, texto, foto))
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"
+    assert bot["canal"] == []
+    cupons.registrar(["MELIF6"], 9)   # o canal tinha postado o cupom (mensagem 9)
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado avisado"
+    assert respostas == [9] and "❌ CUPOM MELIF6 ESGOTADO ❌" in bot["canal"][0][1]
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"   # só avisa uma vez
+    assert len(bot["canal"]) == 1
+
+
+def test_produto_do_ml_com_cupom_guarda_o_post_para_avisar_esgotado(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    _loja(monkeypatch, 573.0)
+    post = _post("Quadriciclo", "De R$ 2.500 por R$ 573 no Pix", "Use o código MUNDOINFANTIL", "https://meli.la/x")
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert cupons.postagem_do_cupom("MUNDOINFANTIL")["msg_id"] == 9
+
+
+def test_cupons_da_shopee_viram_os_links_de_resgate_do_dono(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    monkeypatch.setattr(encaminhar, "cadeia", lambda u: [u, "https://shopee.com.br/m/cupom-de-desconto?utm_source=outro"])
+    post = _post("CUPONS SHOPEE RENOVADOS 🥳", "", "⚠️ Resgate os cupons aqui:", "https://s.shopee.com.br/8AY7Ii3z04", "",
+                 "5% OFF acima de R$1mil Limite de R$100", "https://s.shopee.com.br/60TcikpQPh")
+    assert encaminhar.processar({"text": post}, automatico=True) == "cupons da Shopee postados"
+    texto = bot["canal"][0][1]
+    assert texto.startswith("🏷️ Cupons Shopee renovados\n5% OFF acima de R$1mil Limite de R$100")
+    assert "https://s.shopee.com.br/7puBpCvenu" in texto and "https://s.shopee.com.br/9pgI6u5PzR" in texto
+    assert "8AY7Ii3z04" not in texto and "60TcikpQPh" not in texto
+    assert encaminhar.processar({"text": post}, automatico=True) == "cupons da Shopee repetidos"
+
+
+def test_produto_da_shopee_ganha_as_linhas_de_resgate_do_dono():
+    o = {"fonte": "shopee", "titulo": "Piscina 3000 L", "preco": 266.0, "preco_original": None, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
+    assert encaminhar.texto_canal(o) == (
+        "🛍️ Piscina 3000 L\n\nPor R$ 266,00\n\n🏷️ Resgate todos os cupons disponíveis antes de comprar:\n"
+        "https://s.shopee.com.br/7puBpCvenu\nhttps://s.shopee.com.br/9pgI6u5PzR\n\n🛒 Aproveite a oferta:\nhttps://s.shopee.com.br/NOSSO")

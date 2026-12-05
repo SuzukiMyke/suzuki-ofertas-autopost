@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from ofertas import encaminhar, imagem_post
+from ofertas.cupons import codigos_esgotados
 from ofertas.links import links_de_loja
 
 SESSAO = Path(os.environ.get("MONITOR_SESSAO", str(Path.home() / ".suzuki-monitor")))   # o telethon acrescenta .session
@@ -77,7 +78,7 @@ def _rodar(log) -> None:
 
         async def nova(evento):
             m = mensagem_para_dict(evento.message)
-            if not links_de_loja(m):
+            if not links_de_loja(m) and not codigos_esgotados(m["text"]):
                 return
             if evento.message.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
                 try:

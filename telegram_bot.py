@@ -138,6 +138,7 @@ def ler_novidades(espera=0):
     cliques: [(acao 'ap'|'rj'|'fs'|'fn', id, id_do_clique, message_id, teclado_atual)]; mensagens: [texto] (vão para a fila de
     vídeos); ofertas: [mensagem inteira] que trazem link de Shopee/Mercado Livre/Amazon (vão para o conversor).
     Confirma o que foi lido (offset) para não repetir."""
+    from ofertas.cupons import codigos_esgotados
     from ofertas.links import links_de_loja
     dono = str(os.environ["TELEGRAM_DONO_CHAT_ID"])
     ups = _chamar("getUpdates", {"allowed_updates": json.dumps(["callback_query", "message"]), "timeout": espera})
@@ -151,7 +152,7 @@ def ler_novidades(espera=0):
         if not m or str(m.get("chat", {}).get("id")) != dono:
             continue
         origem = m.get("forward_origin") or {}
-        if links_de_loja(m):
+        if links_de_loja(m) or codigos_esgotados(m.get("text") or m.get("caption") or ""):
             ofertas.append(m)
         elif origem.get("type") == "channel":   # mensagem encaminhada de um canal, sem oferta: o dono quer saber o ID do canal
             c = origem.get("chat") or {}
@@ -214,9 +215,13 @@ def _foto_com_legenda(dados, texto, fotos):
     return _chamar("sendMessage", {**dados, "text": texto, "disable_web_page_preview": "true"})
 
 
-def publicar_texto_canal(canal, texto, foto=None):
-    """Post pronto (conversor de ofertas). `foto`: uma ou várias opções (imagem do post e foto da loja), na ordem de preferência."""
-    return _foto_com_legenda({"chat_id": canal}, texto, foto)
+def publicar_texto_canal(canal, texto, foto=None, responder_a=None):
+    """Post pronto (conversor de ofertas). `foto`: uma ou várias opções (imagem do post e foto da loja), na ordem de preferência.
+    `responder_a`: id de um post do canal; o novo post sai como resposta a ele (aviso de cupom esgotado)."""
+    dados = {"chat_id": canal}
+    if responder_a:
+        dados.update({"reply_to_message_id": responder_a, "allow_sending_without_reply": "true"})
+    return _foto_com_legenda(dados, texto, foto)
 
 
 def pedir_sim_nao(texto, foto, chave):

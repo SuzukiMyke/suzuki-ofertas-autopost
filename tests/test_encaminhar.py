@@ -186,7 +186,8 @@ def test_post_com_cupom_posta_direto_com_o_preco_do_post_e_a_linha_do_cupom(bot,
     _loja(monkeypatch, 619.32)
     assert encaminhar.processar({"text": POST_CUPOM}) == "postado"
     post = bot["canal"][0][1]
-    assert "Por R$ 573,00 no Pix\n⚠️ Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL" in post
+    assert ("Por R$ 573,00 no Pix\n🎟️ CUPOM: MUNDOINFANTIL\n⚠️ Preço no Pix com cupom. "
+            "Consulte os cupons disponíveis no anúncio e verifique as condições.") in post
     assert "https://meli.la/NOSSO" in post and "2Aik7Q6" not in post and bot["sim_nao"] == []
     assert "sem cupom a loja mostra R$ 619,32" in bot["avisos"][-1]
 
@@ -200,7 +201,7 @@ def test_cupom_com_desconto_absurdo_ainda_pergunta(bot, monkeypatch):
 def test_cupom_com_preco_que_ja_confere_posta_direto_com_a_linha_do_cupom(bot, monkeypatch):
     _loja(monkeypatch, 573.40)
     assert encaminhar.processar({"text": POST_CUPOM}) == "postado"
-    assert "⚠️ Aplique o cupom" in bot["canal"][0][1]
+    assert "🎟️ CUPOM: MUNDOINFANTIL" in bot["canal"][0][1]
 
 
 class _R:
