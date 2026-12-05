@@ -226,6 +226,7 @@ def test_amazon_sem_sessao_usa_link_limpo_com_a_tag(monkeypatch):
     monkeypatch.setattr(amazon, "buscar_por_asin", lambda asin: {
         "titulo": "Cooktop", "preco": 365.0, "link_afiliado": f"https://www.amazon.com.br/dp/{asin}?tag=nossa-20&linkCode=ogi&th=1&psc=1"})
     monkeypatch.setattr(amazon, "link_curto", lambda url: None)
+    monkeypatch.setattr(amazon, "preco_pix", lambda asin, preco: None)   # testes sem rede
     o = amazon.converter("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-20")
     assert o["link_afiliado"] == "https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20" and o["link_curto_ok"] is False
 
@@ -246,3 +247,11 @@ def test_sem_mencao_a_pix_continua_preco_mudou(bot, monkeypatch):
     _loja(monkeypatch, 159.90)
     encaminhar.processar({"text": "Árvore\nPor R$ 147,81\nhttps://meli.la/x"})
     assert "O preço mudou" in bot["sim_nao"][0][0]
+
+
+def test_preco_pix_da_pagina_da_amazon():
+    pagina = ('<div id="corePriceDisplay_desktop_feature_div"><span class="a-price-whole">345</span>'
+              '<span class="a-price-fraction">02</span></div> ... 5% off à vista no Pix e NuPay')
+    assert amazon.ler_preco_pix(pagina, 365.0) == 345.02
+    assert amazon.ler_preco_pix(pagina.replace("5% off à vista", ""), 365.0) is None   # sem desconto no Pix
+    assert amazon.ler_preco_pix(pagina, 340.0) is None                                 # não pode ser maior que o da API
