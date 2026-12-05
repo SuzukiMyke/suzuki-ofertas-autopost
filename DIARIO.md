@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (configuração do Instagram conferida)
+- Feito: dono conferiu no app do @suzukiofertas: "Limitar interações" já estava desativado; "Compartilhamento e reutilização" já estava quase todo ligado (Stories, posts e Reels reutilizáveis, destaque com produtos). Estavam desligados: Downloads, incorporações de sites e áudio na Meta AI.
+- Sugestão (a decidir pelo dono): ligar Downloads e incorporações para facilitar o compartilhamento; áudio na Meta AI fica desligado.
+
 ## 2026-12-05 · local (estudo de vídeos)
 - Feito: 1 vídeo novo lido (Reel "perfil configurado errado limita o alcance"): `conhecimento/2026-12-05-reel-config-do-perfil-e-palavras-chave.md`. Palavras-chave no vídeo: CONFIRMADO (5+ fontes). Configurações "Limitar interações" e "Compartilhamento e reutilização": UMA FONTE.
 - Pendente (dono, 1 minuto): conferir no app do Instagram se "Limitar interações" está desligado e "Compartilhamento e reutilização" ligado.
