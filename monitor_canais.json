@@ -1,5 +1,10 @@
 {
-  "canais": [],
+  "canais": [
+    "https://t.me/cuponsjersu",
+    "https://t.me/nerdofertas",
+    "https://t.me/pobres",
+    "https://t.me/promocoesdodiacanal"
+  ],
   "desconto_minimo": 0,
   "max_por_hora": 10,
   "repetir_depois_horas": 24
