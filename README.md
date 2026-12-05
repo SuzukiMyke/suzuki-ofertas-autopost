@@ -98,7 +98,7 @@ Para mudar canais ou regras, edite `monitor_canais.json` (via PR). O servidor re
 | `ML_COOKIE`, `ML_ETIQUETA` | servidor: sessão da conta de afiliado do ML e a etiqueta em uso (conversor de encaminhadas) |
 | `TG_API_ID`, `TG_API_HASH` | servidor: chave da API do Telegram da conta do monitor de canais (my.telegram.org) |
 | `AMAZON_SITESTRIPE_COOKIE` | servidor: sessão da conta de associado (link curto da Amazon); sem ela, link da API |
-| `TELEGRAM_CANAL` (opcional) | ambiente; padrão `@SuzukiLab` (**canal de teste**, mantido por decisão do dono) |
+| `TELEGRAM_CANAL` | servidor: canal onde o bot posta (carrossel e conversor). Canal **privado** usa o ID numérico (`-100…`): encaminhe qualquer mensagem do canal ao bot e ele responde com o ID. Padrão `@SuzukiLab` (teste). |
 
 O servidor acessa o GitHub por uma **deploy key** (escrita só neste repositório). Os logs do servidor nunca mostram segredos.
 

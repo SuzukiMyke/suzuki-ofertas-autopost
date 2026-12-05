@@ -150,8 +150,13 @@ def ler_novidades(espera=0):
         m = u.get("message")
         if not m or str(m.get("chat", {}).get("id")) != dono:
             continue
+        origem = m.get("forward_origin") or {}
         if links_de_loja(m):
             ofertas.append(m)
+        elif origem.get("type") == "channel":   # mensagem encaminhada de um canal, sem oferta: o dono quer saber o ID do canal
+            c = origem.get("chat") or {}
+            avisar_dono(f"🆔 Canal \"{c.get('title', '?')}\": {c.get('id')}\n"
+                        f"Para o bot postar nele, grave no servidor: TELEGRAM_CANAL=\"{c.get('id')}\" (ver README).")
         elif m.get("text"):
             mensagens.append(m["text"])
     if ups:

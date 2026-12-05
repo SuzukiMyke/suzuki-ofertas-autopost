@@ -278,3 +278,21 @@ def test_imagem_com_logo_de_outro_canal_usa_a_foto_da_loja(bot, monkeypatch, tmp
     foto.write_bytes(b"jpg")
     encaminhar.processar({"text": POST_ML, "foto_local": str(foto)})   # limpa() devolve False (tem logo)
     assert bot["canal"][0][2] == ["https://f/1.jpg"]
+
+
+def test_encaminhar_mensagem_de_canal_sem_oferta_mostra_o_id(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_DONO_CHAT_ID", "42")
+    avisos = []
+    ups = [{"update_id": 1, "message": {"chat": {"id": 42}, "text": "teste",
+                                        "forward_origin": {"type": "channel", "chat": {"id": -1001234, "title": "SuzukiLab"}}}}]
+    monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arq=None: ups if "allowed_updates" in dados else [])
+    monkeypatch.setattr(tb, "avisar_dono", lambda t: avisos.append(t))
+    _, mensagens, ofertas = tb.ler_novidades()
+    assert mensagens == [] and ofertas == [] and "-1001234" in avisos[0] and "SuzukiLab" in avisos[0]
+
+
+def test_link_do_post_em_canal_privado(bot, monkeypatch):
+    monkeypatch.setattr(encaminhar, "CANAL", "-1009876543210")
+    _loja(monkeypatch, 148.0)
+    encaminhar.processar({"text": POST_ML})
+    assert "https://t.me/c/9876543210/9" in bot["avisos"][-1]
