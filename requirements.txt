@@ -4,3 +4,4 @@ Pillow
 rembg
 onnxruntime
 font-fredoka-one
+telethon

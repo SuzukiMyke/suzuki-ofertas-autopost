@@ -11,6 +11,7 @@ import json
 import os
 import re
 import secrets
+import threading
 import time
 from pathlib import Path
 
@@ -24,6 +25,42 @@ CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: p
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter}
 _VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
 _IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
+
+
+TRAVA = threading.Lock()   # o monitor de canais (outra thread) e o chat do dono usam os mesmos arquivos
+
+
+def _config_monitor() -> dict:
+    """Regras do monitor de canais (monitor_canais.json, na raiz do repositório)."""
+    try:
+        c = json.loads((Path(__file__).resolve().parent.parent / "monitor_canais.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        c = {}
+    return {"canais": c.get("canais") or [], "desconto_minimo": float(c.get("desconto_minimo") or 0),
+            "max_por_hora": int(c.get("max_por_hora") or 10), "repetir_depois_horas": float(c.get("repetir_depois_horas") or 24)}
+
+
+def _arquivo_estado() -> Path:
+    return Path(os.environ.get("MONITOR_ESTADO_ARQ", str(Path.home() / ".suzuki-monitor-estado.json")))
+
+
+def _ler_estado() -> dict:
+    try:
+        e = json.loads(_arquivo_estado().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        e = {}
+    return {"vistos": e.get("vistos") or {}, "postados": e.get("postados") or [], "aviso_amazon": e.get("aviso_amazon") or 0}
+
+
+def _gravar_estado(e: dict) -> None:
+    agora = time.time()
+    e["vistos"] = {k: t for k, t in e["vistos"].items() if agora - t < 7 * 86400}   # uma semana basta
+    e["postados"] = [t for t in e["postados"] if agora - t < 3600]
+    _arquivo_estado().write_text(json.dumps(e), encoding="utf-8")
+
+
+def _chave_produto(o: dict) -> str:
+    return o.get("id") or o["link_afiliado"]
 
 
 def _arquivo() -> Path:
@@ -128,8 +165,16 @@ def _converter(links: list[str]) -> dict:
     raise ValueError(f"não achei um produto nos links do post ({motivo})")
 
 
-def processar(m: dict) -> str:
-    """Uma mensagem encaminhada pelo dono. Devolve o que aconteceu (para o log)."""
+def processar(m: dict, automatico: bool = False) -> str:
+    """Uma oferta: encaminhada pelo dono ou, com automatico=True, capturada pelo monitor de canais.
+    No automático: sem avisos de erro nem de sucesso (só o SIM/NÃO), sem repetir produto, com filtro de desconto e
+    limite de posts por hora (monitor_canais.json). Devolve o que aconteceu (para o log)."""
+    with TRAVA:
+        return _processar(m, automatico)
+
+
+def _processar(m: dict, automatico: bool) -> str:
+    avisar = (lambda t: None) if automatico else _avisar
     texto = m.get("text") or m.get("caption") or ""
     links = links_de_loja(m)
     if not links:
@@ -137,8 +182,13 @@ def processar(m: dict) -> str:
     try:
         o = _converter(links)
     except Exception as e:
-        _avisar(f"❌ Não consegui converter essa oferta: {e}")
+        avisar(f"❌ Não consegui converter essa oferta: {e}")
         return f"erro: {e}"
+    estado, cfg = _ler_estado(), _config_monitor()
+    if automatico:
+        visto = estado["vistos"].get(_chave_produto(o))
+        if visto and time.time() - visto < cfg["repetir_depois_horas"] * 3600:
+            return "repetido"
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto)
@@ -146,7 +196,7 @@ def processar(m: dict) -> str:
     aviso_link = "" if o.get("link_curto_ok", True) else "\n(link sem encurtar: a sessão da Amazon caiu; renove AMAZON_SITESTRIPE_COOKIE)"
     if o.get("preco") is None:
         if por_post is None:
-            _avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")
+            avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")
             return "sem preço"
         o["preco"], o["preco_original"] = por_post, de_post
         motivo = f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
@@ -170,14 +220,31 @@ def processar(m: dict) -> str:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
     else:
         motivo = None
+    if automatico:
+        if o.get("preco_original") and o["preco"] < o["preco_original"]:
+            desconto = 100 * (1 - o["preco"] / o["preco_original"])
+        else:
+            desconto = 0
+        if desconto < cfg["desconto_minimo"]:
+            return f"desconto baixo ({desconto:.0f}%)"
+        if len([t for t in estado["postados"] if time.time() - t < 3600]) >= cfg["max_por_hora"]:
+            return "limite por hora"
+        if aviso_link and time.time() - estado["aviso_amazon"] > 6 * 3600:   # avisa no máximo a cada 6 h
+            estado["aviso_amazon"] = time.time()
+            _avisar("⚠️ Monitor: a sessão da Amazon caiu; os posts saem com link sem encurtar. Renove AMAZON_SITESTRIPE_COOKIE.")
+    estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:
         try:
             onde = _publicar(o)
         except Exception as e:
+            _gravar_estado(estado)
             _avisar(f"❌ Converti, mas falhou ao postar no canal: {e}")
             return f"erro ao postar: {e}"
-        _avisar(f"✅ Postado: {onde}{nota}{aviso_link}")
+        estado["postados"].append(time.time())
+        _gravar_estado(estado)
+        avisar(f"✅ Postado: {onde}{nota}{aviso_link}")
         return "postado"
+    _gravar_estado(estado)
     pendentes = _ler_pendentes()
     chave = secrets.token_hex(4)
     pendentes[chave] = {"criado": time.time(), "oferta": o}
@@ -188,6 +255,11 @@ def processar(m: dict) -> str:
 
 def decidir(acao: str, chave: str, id_clique: str, msg_id: int, teclado) -> None:
     """Toque do dono em SIM (fs) ou NÃO (fn) na prévia de preço diferente."""
+    with TRAVA:
+        _decidir(acao, chave, id_clique, msg_id, teclado)
+
+
+def _decidir(acao: str, chave: str, id_clique: str, msg_id: int, teclado) -> None:
     pendentes = _ler_pendentes()
     item = pendentes.pop(chave, None)
     if not item:

@@ -53,6 +53,19 @@ Amazon: qualquer produto em `amazon.com.br` com a barra SiteStripe), aperte F12 
 primeira linha → **Cabeçalhos de solicitação** → copie o valor inteiro de `cookie`. Cole no `~/.suzuki.env` do servidor entre aspas
 e reinicie o serviço. O Cookie é a sessão da conta: nunca mandar por chat nem pôr no git.
 
+## Monitor de canais (ofertas em tempo real)
+
+`monitor.py` roda dentro do `servidor.py` e usa uma **conta própria do Telegram** (número só para isso, com verificação em duas
+etapas) para "ouvir" os canais de `monitor_canais.json`. Post novo com link de loja → o mesmo conversor das encaminhadas, em
+modo automático: posta sem aviso, só manda SIM/NÃO quando a loja mostra outro preço, não repete produto
+(`repetir_depois_horas`), respeita `desconto_minimo` (%) e `max_por_hora`. A conta só lê os canais.
+**Ligar (uma vez, no servidor):**
+1. `.venv/bin/pip install telethon`
+2. Gravar `TG_API_ID` e `TG_API_HASH` (de my.telegram.org, com a conta do monitor) no `~/.suzuki.env`.
+3. `.venv/bin/python entrar_monitor.py`: pede o número, o código e a senha de duas etapas (o dono digita) e confere os canais.
+4. `sudo systemctl restart suzuki-autopost`. O log mostra `monitor: ouvindo N canal(is)`.
+Para mudar canais ou regras, edite `monitor_canais.json` (via PR). O servidor reinicia sozinho quando a `main` muda.
+
 ## Peças do sistema
 
 | O quê | Para quê |
@@ -82,6 +95,7 @@ e reinicie o serviço. O Cookie é a sessão da conta: nunca mandar por chat nem
 | `INSTAGRAM_TOKEN`, `INSTAGRAM_USER_ID` | servidor e Secrets do GitHub (token de usuário do sistema; não expira) |
 | `SHOPEE_APP_ID`, `SHOPEE_SECRET` | servidor e Secrets do GitHub |
 | `ML_COOKIE`, `ML_ETIQUETA` | servidor: sessão da conta de afiliado do ML e a etiqueta em uso (conversor de encaminhadas) |
+| `TG_API_ID`, `TG_API_HASH` | servidor: chave da API do Telegram da conta do monitor de canais (my.telegram.org) |
 | `AMAZON_SITESTRIPE_COOKIE` | servidor: sessão da conta de associado (link curto da Amazon); sem ela, link da API |
 | `TELEGRAM_CANAL` (opcional) | ambiente; padrão `@SuzukiLab` (**canal de teste**, mantido por decisão do dono) |
 
