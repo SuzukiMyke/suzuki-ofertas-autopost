@@ -195,27 +195,43 @@ def publicar_canal(oferta, imagem=None):
     return _chamar("sendMessage", {"chat_id": CANAL, "text": texto})
 
 
+def _foto_com_legenda(dados, texto, fotos):
+    """Tenta cada foto na ordem (arquivo local -> envia o arquivo; senão, URL da loja); se nenhuma servir, vai só o texto."""
+    if len(texto) <= 1024:
+        for foto in [f for f in (fotos if isinstance(fotos, (list, tuple)) else [fotos]) if f]:
+            try:
+                if Path(str(foto)).is_file():
+                    with open(foto, "rb") as arq:
+                        return _chamar("sendPhoto", {**dados, "caption": texto}, {"photo": arq})
+                return _chamar("sendPhoto", {**dados, "caption": texto, "photo": foto})
+            except RuntimeError:
+                continue
+    return _chamar("sendMessage", {**dados, "text": texto, "disable_web_page_preview": "true"})
+
+
 def publicar_texto_canal(canal, texto, foto=None):
-    """Post pronto (conversor de ofertas encaminhadas). Foto por URL da loja; se o Telegram recusar a foto, vai só o texto."""
-    if foto and len(texto) <= 1024:
-        try:
-            return _chamar("sendPhoto", {"chat_id": canal, "caption": texto, "photo": foto})
-        except RuntimeError:
-            pass
-    return _chamar("sendMessage", {"chat_id": canal, "text": texto, "disable_web_page_preview": "true"})
+    """Post pronto (conversor de ofertas). `foto`: uma ou várias opções (imagem do post e foto da loja), na ordem de preferência."""
+    return _foto_com_legenda({"chat_id": canal}, texto, foto)
 
 
 def pedir_sim_nao(texto, foto, chave):
     """Prévia ao dono quando o preço da oferta encaminhada mudou: botões SIM (posta) e NÃO (descarta)."""
     botoes = json.dumps({"inline_keyboard": [[{"text": "✅ SIM, postar", "callback_data": f"fs:{chave}"},
                                               {"text": "❌ NÃO", "callback_data": f"fn:{chave}"}]]})
-    dados = {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "reply_markup": botoes}
-    if foto and len(texto) <= 1024:
-        try:
-            return _chamar("sendPhoto", {**dados, "caption": texto, "photo": foto})
-        except RuntimeError:
-            pass
-    return _chamar("sendMessage", {**dados, "text": texto, "disable_web_page_preview": "true"})
+    return _foto_com_legenda({"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "reply_markup": botoes}, texto, foto)
+
+
+def baixar_foto(file_id, destino):
+    """Baixa a foto de uma mensagem recebida pelo bot (para conferir se tem logo de outro canal antes de reaproveitar)."""
+    caminho = _chamar("getFile", {"file_id": file_id})["file_path"]
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    try:
+        r = requests.get(f"https://api.telegram.org/file/bot{token}/{caminho}", timeout=60)
+        r.raise_for_status()
+    except requests.RequestException as e:   # a mensagem da biblioteca traz a URL com o token: nunca repassar
+        raise RuntimeError(f"Telegram: falha ao baixar a foto ({type(e).__name__})") from None
+    Path(destino).write_bytes(r.content)
+    return str(destino)
 
 
 def teste():

@@ -41,6 +41,7 @@ O dono **encaminha** ao `@SzkResposta_bot` uma oferta de outro canal (ou cola o 
 de Shopee, Mercado Livre ou Amazon (também escondido em palavra ou botão), troca pelo **nosso** link e confere o preço atual na loja:
 - preço igual ao do post (até R$ 1,00 de diferença) → posta direto no canal, no formato do canal (🛍️ nome / De / Por / 🛒 link);
 - preço diferente, ou sem como conferir → manda a prévia com o preço atual e os botões **SIM** (posta com o preço novo) / **NÃO**.
+**Imagem:** se o post trouxer imagem sem logo/@/marca d'água de outro canal e sem preço escrito (conferido pelo Claude do servidor, `ofertas/imagem_post.py`), ela é reaproveitada; senão, vai a foto da loja.
 Canal: `CANAL_ENCAMINHADAS` no código (hoje `@SuzukiLab`, teste). Links de cupom e de loja são pulados; vale o primeiro link de produto.
 - **Shopee:** abre o link curto, acha o produto e pega preço, foto e o nosso link pela API de afiliados.
 - **Mercado Livre** (sem API de afiliado): gera o `meli.la` pelo mesmo gerador do portal, com a sessão logada da conta, e lê nome,

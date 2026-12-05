@@ -96,6 +96,7 @@ def bot(monkeypatch, tmp_path):
     feito = {"canal": [], "sim_nao": [], "avisos": [], "cliques": [], "fechados": []}
     monkeypatch.setenv("ENCAMINHADAS_ARQ", str(tmp_path / "pendentes.json"))
     monkeypatch.setenv("MONITOR_ESTADO_ARQ", str(tmp_path / "estado.json"))
+    monkeypatch.setattr(encaminhar.imagem_post, "limpa", lambda arq: False)   # sem Claude nos testes
     monkeypatch.setattr(tb, "publicar_texto_canal", lambda canal, texto, foto=None: feito["canal"].append((canal, texto, foto)) or {"message_id": 9})
     monkeypatch.setattr(tb, "pedir_sim_nao", lambda texto, foto, chave: feito["sim_nao"].append((texto, chave)))
     monkeypatch.setattr(tb, "avisar_dono", lambda texto: feito["avisos"].append(texto))
@@ -115,7 +116,7 @@ def test_preco_igual_posta_direto_com_o_nosso_link(bot, monkeypatch):
     assert encaminhar.processar({"text": POST_ML}) == "postado"
     canal, texto, foto = bot["canal"][0]
     assert canal == encaminhar.CANAL and "https://meli.la/NOSSO" in texto and "33jKEhT" not in texto
-    assert "Por R$ 148,50 no Pix" in texto and foto == "https://f/1.jpg"
+    assert "Por R$ 148,50 no Pix" in texto and foto == ["https://f/1.jpg"]
     assert bot["sim_nao"] == [] and bot["avisos"][0].startswith("✅ Postado")
 
 
@@ -260,3 +261,20 @@ def test_preco_pix_da_pagina_da_amazon():
     assert amazon.ler_preco_pix(pagina, 365.0) == 345.02
     assert amazon.ler_preco_pix(pagina.replace("5% off à vista", ""), 365.0) is None   # sem desconto no Pix
     assert amazon.ler_preco_pix(pagina, 340.0) is None                                 # não pode ser maior que o da API
+
+
+def test_imagem_do_post_sem_logo_vem_primeiro_e_a_da_loja_fica_de_reserva(bot, monkeypatch, tmp_path):
+    _loja(monkeypatch, 148.0)
+    foto = tmp_path / "post.jpg"
+    foto.write_bytes(b"jpg")
+    monkeypatch.setattr(encaminhar.imagem_post, "limpa", lambda arq: True)
+    encaminhar.processar({"text": POST_ML, "foto_local": str(foto)})
+    assert bot["canal"][0][2] == [str(foto), "https://f/1.jpg"]
+
+
+def test_imagem_com_logo_de_outro_canal_usa_a_foto_da_loja(bot, monkeypatch, tmp_path):
+    _loja(monkeypatch, 148.0)
+    foto = tmp_path / "post.jpg"
+    foto.write_bytes(b"jpg")
+    encaminhar.processar({"text": POST_ML, "foto_local": str(foto)})   # limpa() devolve False (tem logo)
+    assert bot["canal"][0][2] == ["https://f/1.jpg"]
