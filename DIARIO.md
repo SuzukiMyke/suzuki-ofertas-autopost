@@ -17,7 +17,7 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ## 2026-12-05 · local (mais lojas: Awin, Netshoes, Magalu; encurtadores)
 - Feito: `ofertas/parceiros.py` converte Awin (Nike, Kabum, adidas, Polishop, LG, Mizuno, Fut Fanatics), Netshoes (Rakuten) e Magalu (Magazine Voce `magazinemykesuzuki`). O bot agora abre encurtadores dos canais (tinyurl, is.gd, tidd.ly, ofertou.ai, pobres.com.br, meli.promo), que antes eram ignorados. Titulo pula manchete em maiusculas.
-- Decidido (dono): Nike aprovada na Awin; Netshoes liberada na Rakuten, com cupom nominal `SUZUKI` no lugar do cupom do canal de origem. Nessas lojas nao ha como conferir preco: vale o preco do post.
+- Decidido (dono): Nike aprovada na Awin; Netshoes liberada na Rakuten, com cupom nominal `SUZUKI` no lugar do cupom do canal de origem. O SUZUKI e so da Netshoes e so entra quando o canal de origem publicou o cupom nominal dele (codigo na linha); nem toda oferta aceita (10% ate R$ 50, ja subiu para R$ 100; nao vale em produtos com selo Selecao). Nessas lojas nao ha como conferir preco: vale o preco do post.
 - Pendente (dono): `RAKUTEN_ID` no `~/.suzuki.env` (sem ele a Netshoes responde erro); codigo Awin da Reserva e da Decathlon; dizer se o cupom SUZUKI vale para outras lojas.
 
 ## 2026-12-05 · local (monitor ligado; post até 10% mais barato)

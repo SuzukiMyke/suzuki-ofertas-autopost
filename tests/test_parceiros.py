@@ -77,7 +77,7 @@ def test_cupom_nominal_troca_o_codigo_do_canal_de_origem():
     assert encaminhar.trocar_cupom("Use o cupom: PROMOCOESDODIA") == "Use o cupom: SUZUKI"
     assert encaminhar.trocar_cupom("Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL pra chegar no desconto") == (
         "Aplique o cupom abaixo do valor e use o código SUZUKI pra chegar no desconto")
-    assert encaminhar.trocar_cupom("Cupom promocoesdodia") == "Use o cupom: SUZUKI"   # código não reconhecido: linha padrão
+    assert encaminhar.trocar_cupom("Cupom disponível na página do produto") is None   # sem código: não é cupom nominal
     assert encaminhar.cupom_do_texto(ADIDAS_POST, nominal=True) == "Use o cupom: SUZUKI"
     assert "PROMOCOESDODIA" in encaminhar.cupom_do_texto(ADIDAS_POST)                 # sem nominal, copia como veio
 
@@ -111,3 +111,28 @@ def test_post_sem_preco_nessas_lojas_nao_posta(bot, monkeypatch):
     monkeypatch.setattr(encaminhar, "cadeia", lambda u: [u, NIKE])
     assert encaminhar.processar({"text": _post("Tênis Nike", "https://tidd.ly/x")}) == "sem preço"
     assert bot["canal"] == []
+
+
+def _netshoes(monkeypatch, post):
+    monkeypatch.setenv("RAKUTEN_ID", "MEUID")
+    monkeypatch.setattr(encaminhar, "cadeia", lambda u: [u, "https://www.netshoes.com.br/p/mochila-adidas-FBA-3308-006"])
+    return post
+
+
+def test_netshoes_sem_cupom_no_post_nao_ganha_o_cupom_suzuki(bot, monkeypatch):
+    post = _netshoes(monkeypatch, _post("Mochila Adidas Clássica", "De R$ 199 por R$ 125 no Pix", "https://tinyurl.com/x"))
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert "SUZUKI" not in bot["canal"][0][1] and "cupom" not in bot["canal"][0][1].lower()
+
+
+def test_netshoes_com_cupom_sem_codigo_tambem_nao_ganha_o_suzuki(bot, monkeypatch):
+    post = _netshoes(monkeypatch, _post("Mochila Adidas Clássica", "Por R$ 125 no Pix", "Cupom disponível na página", "https://tinyurl.com/x"))
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert "SUZUKI" not in bot["canal"][0][1]
+
+
+def test_cupom_suzuki_nao_vale_fora_da_netshoes(bot, monkeypatch):
+    monkeypatch.setattr(encaminhar, "cadeia", lambda u: [u, "https://www.kabum.com.br/produto/123/placa"])
+    post = _post("Placa de vídeo", "Por R$ 1.999 no Pix", "Use o cupom: NERDOFERTAS", "https://tidd.ly/x")
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert "SUZUKI" not in bot["canal"][0][1]
