@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (monitor ligado; post até 10% mais barato)
+- Feito: monitor ligado com 4 canais (login com conta pessoal do dono, temporária até o número do trabalho). Descoberta: o Mercado Livre mostra preço menor para quem está logado (ex.: R$ 176,26 contra R$ 185,53 sem login).
+- Decidido (dono): no encaminhamento manual, post até 10% mais barato que o preço público posta direto com o preço do post (desconto de conta); mais que isso, ou post mais caro, pergunta.
+
 ## 2026-12-05 · local (configuração do Instagram conferida)
 - Feito: dono conferiu no app do @suzukiofertas: "Limitar interações" já estava desativado; "Compartilhamento e reutilização" já estava quase todo ligado (Stories, posts e Reels reutilizáveis, destaque com produtos). Estavam desligados: Downloads, incorporações de sites e áudio na Meta AI.
 - Sugestão (a decidir pelo dono): ligar Downloads e incorporações para facilitar o compartilhamento; áudio na Meta AI fica desligado.
