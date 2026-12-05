@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (skill `/entregar`)
+- Feito: `.claude/skills/entregar/SKILL.md`: testes, diário, PR, merge e limpeza segura da própria branch/worktree (nunca `main`, `claude/autopost-dados`, `-D`, `--force` nem `stash`; dúvida = não apagar).
+- Decidido (dono): criar a skill, com as travas de limpeza.
+- Pendente: usar em uma entrega real e ajustar se algo atrapalhar.
+
 ## 2026-12-05 · local (estudo de vídeos)
 - Feito: 1 vídeo novo lido (Reel "skill autopilot" no Claude Code): `conhecimento/2026-12-05-skill-autopilot-fluxo-de-desenvolvimento.md`, UMA FONTE.
 - Pendente: dono decide se quer uma skill curta `/entregar` (testes, PR, merge, diário, limpeza de branch/worktree); nada criado.
