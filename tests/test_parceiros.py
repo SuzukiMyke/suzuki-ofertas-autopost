@@ -75,8 +75,14 @@ def test_cadeia_escolhe_o_produto_certo():
 
 def test_cupom_nominal_troca_o_codigo_do_canal_de_origem():
     assert encaminhar.trocar_cupom("Use o cupom: PROMOCOESDODIA") == "Use o cupom: SUZUKI"
-    assert encaminhar.trocar_cupom("Aplique o cupom abaixo do valor e use o código MUNDOINFANTIL pra chegar no desconto") == (
+    assert encaminhar.trocar_cupom("Aplique o cupom abaixo do valor e use o código PROMOS10 pra chegar no desconto") == (
         "Aplique o cupom abaixo do valor e use o código SUZUKI pra chegar no desconto")
+    assert encaminhar.trocar_cupom("- use o cupom pobres") == "- use o cupom SUZUKI"             # minúsculas também valem
+    assert encaminhar.trocar_cupom("- use o cupom MENGO20") is None                              # campanha: não é nominal de canal
+    assert encaminhar.trocar_cupom("Cupom: 25JBL") is None                                       # código da marca JBL
+    assert encaminhar.codigo_do_cupom("🏷 Cupom: 25JBL") == "25JBL"
+    assert encaminhar.codigo_do_cupom("- use o cupom MENGO20") == "MENGO20"
+    assert encaminhar.codigo_do_cupom("Cupom disponível na página") is None
     assert encaminhar.trocar_cupom("Cupom disponível na página do produto") is None   # sem código: não é cupom nominal
     assert encaminhar.cupom_do_texto(ADIDAS_POST, nominal=True) == "Use o cupom: SUZUKI"
     assert "PROMOCOESDODIA" in encaminhar.cupom_do_texto(ADIDAS_POST)                 # sem nominal, copia como veio
@@ -136,3 +142,20 @@ def test_cupom_suzuki_nao_vale_fora_da_netshoes(bot, monkeypatch):
     post = _post("Placa de vídeo", "Por R$ 1.999 no Pix", "Use o cupom: NERDOFERTAS", "https://tidd.ly/x")
     assert encaminhar.processar({"text": post}) == "postado"
     assert "SUZUKI" not in bot["canal"][0][1]
+
+
+def test_netshoes_com_cupom_de_campanha_pede_sim_nao_e_o_sim_posta_sem_linha_de_cupom(bot, monkeypatch):
+    post = _netshoes(monkeypatch, _post("Chinelo Havaianas", "Por R$ 89 no Pix", "- use o cupom MENGO20", "https://tinyurl.com/x"))
+    assert encaminhar.processar({"text": post}) == "aguardando SIM/NÃO"
+    texto, chave = bot["sim_nao"][0]
+    assert "MENGO20" in texto and "não é nominal" in texto and "SUZUKI" not in texto
+    assert bot["canal"] == []
+    encaminhar.decidir("fs", chave, "c1", 5, None)
+    publicado = bot["canal"][0][1]
+    assert "MENGO20" not in publicado and "SUZUKI" not in publicado and "Por R$ 89,00 no Pix" in publicado
+
+
+def test_netshoes_com_cupom_nominal_conhecido_posta_direto_com_suzuki(bot, monkeypatch):
+    post = _netshoes(monkeypatch, _post("Chinelo Havaianas", "Por R$ 89 no Pix", "⚠️ Use o cupom: PROMOS10", "https://tinyurl.com/x"))
+    assert encaminhar.processar({"text": post}) == "postado"
+    assert "⚠️ Use o cupom: SUZUKI" in bot["canal"][0][1] and bot["sim_nao"] == []

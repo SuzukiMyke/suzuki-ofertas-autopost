@@ -117,14 +117,35 @@ def titulo_do_texto(texto: str) -> str | None:
 _CUPOM = re.compile(r"\bcupo[mn]s?\b|\bc[oó]digo\b", re.I)
 
 
+# Cupons nominais dos canais que o dono acompanha (cada canal tem o seu, com o nome dele no código). Conferidos nos posts
+# da Netshoes em 05/12/2026: Pegue Promo = PROMOS10, Pobres = POBRES, Promoções do Dia = PROMOCOESDODIA. Outro canal com cupom
+# nominal novo: acrescentar aqui.
+CUPONS_NOMINAIS = ("PROMOS10", "POBRES", "PROMOCOESDODIA")
+
+
 def trocar_cupom(linha: str) -> str | None:
-    """Cupom nominal (Netshoes): o código do canal de origem vira o do dono. Sem código na linha, não é cupom nominal: None.
-    O SUZUKI só vale em parte das ofertas, então só entra quando o canal de origem também publicou o cupom dele (dono, 05/12/2026)."""
+    """Cupom nominal (Netshoes): o código do canal de origem vira o do dono. Só troca os códigos de CUPONS_NOMINAIS: o SUZUKI só
+    vale em parte das ofertas, então só entra quando o canal de origem também publicou o cupom nominal dele (dono, 05/12/2026).
+    Qualquer outro código (campanha, marca) devolve None."""
     m = re.search(r"(?i:cupo[mn]s?|c[oó]digo)", linha)
-    if m:
-        resto, n = re.subn(r"\b[A-Z][A-Z0-9]{3,}\b", CUPOM_PROPRIO, linha[m.end():], count=1)
+    if not m:
+        return None
+    resto = linha[m.end():]
+    for codigo in CUPONS_NOMINAIS:
+        novo, n = re.subn(r"\b" + codigo + r"\b", CUPOM_PROPRIO, resto, count=1, flags=re.I)
         if n:
-            return linha[:m.end()] + resto
+            return linha[:m.end()] + novo
+    return None
+
+
+def codigo_do_cupom(texto: str) -> str | None:
+    """Primeiro código de cupom escrito nas linhas de cupom do post (ex.: MENGO20, 25JBL), só para avisar o dono."""
+    for linha in (texto or "").splitlines():
+        m = re.search(r"(?i:cupo[mn]s?|c[oó]digo)", linha)
+        if m and "http" not in linha:
+            achou = re.search(r"\b(?=[A-Z0-9]*[A-Z])[A-Z0-9]{4,}\b", linha[m.end():])
+            if achou:
+                return achou.group(0)
     return None
 
 
@@ -252,6 +273,10 @@ def _processar(m: dict, automatico: bool) -> str:
         o["pix"] = bool(re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I))
         # lojas sem como conferir (Awin, Netshoes, Magalu): vale o preço do post (decisão do dono, 05/12/2026)
         motivo = None if o.get("confia_no_post") else f"Não consegui conferir o preço na loja. O post diz {reais(por_post)}."
+        cupom_de_fora = codigo_do_cupom(texto) if o.get("fonte") == "netshoes" and not o["cupom"] else None
+        if cupom_de_fora:   # Netshoes: cupom que não é nominal de canal (campanha/marca): o dono decide
+            motivo = (f"O post usa o cupom {cupom_de_fora}, que não é nominal (não é cupom de canal). Se postar, sai sem linha de cupom "
+                      f"e com o preço do post ({reais(por_post)}), que já conta o desconto dele.")
     elif automatico and por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         # monitor em tempo real: o post acabou de sair, então o preço dele é o do momento, com Pix/cupom que a API da
         # Shopee não mostra (decisão do dono, 05/12/2026). Loja mais barata que o post: vale a loja.
