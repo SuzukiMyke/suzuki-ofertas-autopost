@@ -228,3 +228,21 @@ def test_amazon_sem_sessao_usa_link_limpo_com_a_tag(monkeypatch):
     monkeypatch.setattr(amazon, "link_curto", lambda url: None)
     o = amazon.converter("https://www.amazon.com.br/dp/B09VLGXSKS?tag=outro-20")
     assert o["link_afiliado"] == "https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20" and o["link_curto_ok"] is False
+
+
+def test_post_no_pix_pergunta_com_preco_do_pix_e_outros_meios(bot, monkeypatch):
+    o = {"titulo": "Suggar Cooktop", "foto": None, "preco": 365.0, "preco_original": 469.0, "pix": False,
+         "link_afiliado": "https://amzn.to/NOSSO"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "amazon", lambda url: dict(o))
+    post = "Cooktop Suggar\n\nDe R$ 469 por R$ 345 no Pix 💥\n\nLoja oficial na Amazon:\nhttps://link.amazon/B0dBEdgVa"
+    assert encaminhar.processar({"text": post}) == "aguardando SIM/NÃO"
+    texto, chave = bot["sim_nao"][0]
+    assert "No Pix, segundo o post: R$ 345,00. Sem Pix, na loja agora: R$ 365,00" in texto
+    encaminhar.decidir("fs", chave, "c1", 5, None)
+    assert "Por R$ 345,00 no Pix\n💳 R$ 365,00 em outros meios de pagamento" in bot["canal"][0][1]
+
+
+def test_sem_mencao_a_pix_continua_preco_mudou(bot, monkeypatch):
+    _loja(monkeypatch, 159.90)
+    encaminhar.processar({"text": "Árvore\nPor R$ 147,81\nhttps://meli.la/x"})
+    assert "O preço mudou" in bot["sim_nao"][0][0]
