@@ -361,3 +361,8 @@ def test_sessao_da_amazon_caida_nao_atrasa_os_posts_seguintes(monkeypatch):
     monkeypatch.setattr(amazon, "_sessao_siteStripe", lambda: Sessao())
     assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS") is None and len(chamadas) == 3
     assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS") is None and len(chamadas) == 3   # não tentou de novo
+
+
+def test_cupom_so_com_numero_nao_e_copiado():
+    texto = "Aplique o cupom Abaixo do Valor\nCupom: 200\nInflável R$ 45 à vista"
+    assert encaminhar.cupom_do_texto(texto) == "Aplique o cupom Abaixo do Valor"

@@ -158,6 +158,8 @@ def cupom_do_texto(texto: str, nominal: bool = False) -> str | None:
     achadas = []
     for linha in (texto or "").splitlines():
         limpa = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ.!)]+$", "", linha).strip()
+        if re.search(r"(?i)(cupom|código|codigo)\s*:?\s*\d+\s*$", limpa):   # "Cupom: 200": só número não é código
+            continue
         if _CUPOM.search(limpa) and "http" not in limpa and not linha.rstrip().endswith(":") and len(limpa) <= 200:
             achadas.append(limpa)
     if nominal:   # Netshoes: só o cupom nominal (com código) vira o do dono; o resto não é copiado

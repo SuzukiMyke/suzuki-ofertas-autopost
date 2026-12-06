@@ -20,6 +20,10 @@ from ofertas import encaminhar, imagem_post
 from ofertas.cupons import codigos_esgotados
 from ofertas.links import links_de_loja
 
+# Os canais costumam editar o post logo depois de publicar (preço, cupom). Esperar um pouco e reler evita copiar a versão errada
+# (decidido pelo dono em 06/12/2026; se ainda houver edição depois da espera, fazer o esquema de editar o nosso post).
+ESPERA_S = float(os.environ.get("MONITOR_ESPERA_S", "45"))
+
 SESSAO = Path(os.environ.get("MONITOR_SESSAO", str(Path.home() / ".suzuki-monitor")))   # o telethon acrescenta .session
 
 
@@ -77,12 +81,26 @@ def _rodar(log) -> None:
             return False
 
         async def nova(evento):
-            m = mensagem_para_dict(evento.message)
+            msg = evento.message
+            m = mensagem_para_dict(msg)
             if not links_de_loja(m) and not codigos_esgotados(m["text"]):
                 return
-            if evento.message.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
+            if ESPERA_S > 0 and not codigos_esgotados(m["text"]):   # aviso de cupom esgotado não espera
+                await asyncio.sleep(ESPERA_S)
                 try:
-                    m["foto_local"] = await evento.message.download_media(
+                    nova_msg = await cliente.get_messages(evento.chat_id, ids=evento.id)
+                except Exception:
+                    nova_msg = msg
+                if nova_msg is None:   # o canal apagou o post durante a espera
+                    log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: post apagado antes de postar")
+                    return
+                msg = nova_msg
+                m = mensagem_para_dict(msg)
+                if not links_de_loja(m):
+                    return
+            if msg.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
+                try:
+                    m["foto_local"] = await msg.download_media(
                         file=str(imagem_post.pasta() / f"{evento.chat_id}_{evento.id}.jpg"))
                 except Exception:
                     pass

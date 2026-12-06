@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 - Monitor espera 45 s antes de copiar + "Cupom: 200" (sessão do conversor)
+- Dono: os canais editam o post logo depois de publicar e o bot já tinha copiado a versão antiga (Pegue Promo, almofada: saiu "Cupom: 200"). Decisão do dono: **esperar um pouco antes de publicar** (`MONITOR_ESPERA_S`, padrão 45 s; relê o post depois da espera; post apagado não sai; aviso de cupom esgotado não espera). Se mesmo assim ainda houver edição, aí fazer o esquema de editar o nosso post (ouvir MessageEdited).
+- Linha "Cupom: <só número>" não é mais copiada como cupom.
+
 ## 2026-12-06 - Preço "R$ 18 CADA" não vira preço do conjunto (sessão do conversor)
 - Post do Pegue Promo: "R$ 18 CADA" + "R$ 54 à vista" (3 frigideiras). O conferidor pegou o menor valor (18) e acusou "diferença grande demais". Agora valores seguidos de "cada"/"por unidade" são ignorados em `precos_do_texto`. Teste novo.
 
