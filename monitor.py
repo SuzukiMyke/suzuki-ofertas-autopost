@@ -86,10 +86,17 @@ def _rodar(log) -> None:
                         file=str(imagem_post.pasta() / f"{evento.chat_id}_{evento.id}.jpg"))
                 except Exception:
                     pass
-            r = await asyncio.get_running_loop().run_in_executor(None, encaminhar.processar, m, True)
+            try:
+                r = await asyncio.get_running_loop().run_in_executor(None, encaminhar.processar, m, True)
+            except Exception as e:   # erro aqui sumia sem rastro no log (post de cupom das 00:00 de 06/12)
+                r = f"erro inesperado: {type(e).__name__}: {e}"
             log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: {r}")
 
         cliente.add_event_handler(nova, events.NewMessage(chats=alvos))
+        try:
+            await cliente.catch_up()   # recebe o que saiu enquanto a conexão esteve fora
+        except Exception as e:
+            log(f"monitor: catch_up falhou ({type(e).__name__})")
         log(f"monitor: ouvindo {len(alvos)} canal(is)")
         await cliente.run_until_disconnected()
         return True

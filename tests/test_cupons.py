@@ -120,3 +120,8 @@ def test_cupons_da_shopee_com_logo_de_outro_canal_saem_so_com_texto(bot, monkeyp
     foto, post = _post_cupom_shopee(monkeypatch, tmp_path)   # limpa() devolve False: a imagem tem logo
     assert encaminhar.processar({"text": post, "foto_local": str(foto)}, automatico=True) == "cupons da Shopee postados"
     assert not any(bot["canal"][0][2] or [])
+
+
+def test_lista_de_cupom_de_outra_loja_nao_vira_post_do_mercado_livre():
+    magalu = _post("🔥 Cupons Magalu", "", "🏷 R$ 100 OFF em R$ 1.000: INFLU100", "🔗 Lista: https://magazinevoce.com.br/x")
+    assert cupons.cupons_ml(magalu) == []
