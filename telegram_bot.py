@@ -61,8 +61,17 @@ def texto_canal(oferta):
     return "\n".join([f"🔥 {nome_curto(oferta)}", f"💰 {_preco(oferta)}", AVISO, f"👉 {oferta['link_afiliado']}"])
 
 
+def _token(dados):
+    """Posts no canal podem sair por outro bot (TELEGRAM_BOT_TOKEN_CANAL); conversa com o dono e botões continuam no bot principal."""
+    canal = os.environ.get("TELEGRAM_BOT_TOKEN_CANAL")
+    chat = str((dados or {}).get("chat_id", ""))
+    if canal and chat and chat != str(os.environ.get("TELEGRAM_DONO_CHAT_ID", "")):
+        return canal
+    return os.environ["TELEGRAM_BOT_TOKEN"]
+
+
 def _chamar(metodo, dados, arquivos=None):
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    token = _token(dados)
     try:
         r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}", data=dados, files=arquivos, timeout=60)
     except requests.RequestException as e:  # a mensagem da biblioteca traz a URL com o token: nunca repassar
