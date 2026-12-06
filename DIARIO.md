@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 - Monitor sem limite de posts por hora (sessão do conversor)
+- A geladeira Midea (R$ 2.464) ficou de fora às 19:21 por `limite por hora` (10). Esse teto era meu (PR #118, 05/12), nunca aprovado pelo dono; o Telegram não limita canal por hora. **Decisão do dono: tirar o limite** (`max_por_hora: 0` = sem limite em `monitor_canais.json`). Continuam: produto repetido em 24 h, preço divergente pede SIM/NÃO.
+
 ## 2026-12-06 · local (experimento: checklist do carrossel)
 - Feito: `conhecimento/checklist-carrossel.md` (5 itens de olhar, a partir das 5 regras) e uma linha no `CLAUDE.md` mandando usá-lo ao conferir a prévia. Nenhum código, botão ou aprovação foi alterado. Formato 1080x1350 já tinha teste.
 - Decidido (dono): experimentar. Depois de ~5 carrosséis, anotar aqui quais itens falham mais antes de propor mudança de arte.

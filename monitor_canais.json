@@ -6,6 +6,6 @@
     "https://t.me/peguepromo"
   ],
   "desconto_minimo": 0,
-  "max_por_hora": 10,
+  "max_por_hora": 0,
   "repetir_depois_horas": 24
 }

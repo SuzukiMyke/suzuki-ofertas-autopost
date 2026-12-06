@@ -62,7 +62,7 @@ e reinicie o serviço. O Cookie é a sessão da conta: nunca mandar por chat nem
 `monitor.py` roda dentro do `servidor.py` e usa uma **conta própria do Telegram** (número só para isso, com verificação em duas
 etapas) para "ouvir" os canais de `monitor_canais.json`. Post novo com link de loja → o mesmo conversor das encaminhadas, em
 modo automático: posta sem aviso, só manda SIM/NÃO quando a loja mostra outro preço, não repete produto
-(`repetir_depois_horas`), respeita `desconto_minimo` (%) e `max_por_hora`. A conta só lê os canais.
+(`repetir_depois_horas`), respeita `desconto_minimo` (%) e `max_por_hora` (0 = sem limite). A conta só lê os canais.
 **Ligar (uma vez, no servidor):**
 1. `.venv/bin/pip install telethon`
 2. Gravar `TG_API_ID` e `TG_API_HASH` (de my.telegram.org, com a conta do monitor) no `~/.suzuki.env`.
