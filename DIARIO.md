@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (mapa de bots e serviços)
+- Feito: `conhecimento/bots-e-servicos.md` (qual bot faz o quê, onde roda, canais, plano de migração Lab → Suzuki Ofertas). Descoberta: `@SuzukiAuto_bot` é o bot da ponte do WhatsApp (não está livre; não revogar). Dono decidiu criar um bot novo de produção para o worker. Ler esse arquivo antes de mexer em qualquer bot.
+- Pendente: dono cria o bot novo e me diz o nome; token só no terminal do servidor.
+
 ## 2026-12-06 · local (ponte Telegram–WhatsApp e worker com canal privado)
 - Feito: causa do "reinicia toda hora" = o `suzuki-mobile-worker` (código em `SuzukiOfertas-AgenteAutomatico`, só local) exigia canal público `@SuzukiLab`; com o canal privado caía a cada poucos segundos (892 reinícios). Correção: o worker aceita o ID numérico do canal privado vindo da variável `SUZUKILAB_CHAT_ID` (só no `compose.yaml` do servidor, fora do repositório), imagem nova `suzuki-mobile-worker:privado-20261206` (derivada da anterior, só o arquivo do worker trocado). Resultado: rodando, 0 reinícios, sem erro. Backup do compose: `compose.yaml.bak-antes-canal-privado`; voltar = imagem `retry-45bce286208b`.
 - Ponte WhatsApp (`hideki-bridge`): sem reinício, no ar; fila limpa por mim antes (backup `queue.json.bak-antes-limpeza-20261205`), nada pendente. Política de reinício dela ficou `no` (a de antes da pausa); religar `unless-stopped` só com o dono ciente.
