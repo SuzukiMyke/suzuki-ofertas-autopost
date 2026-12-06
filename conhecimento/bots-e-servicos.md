@@ -11,7 +11,7 @@ Regra: **um bot = um programa ouvindo** (dois ouvintes do mesmo bot dão erro 40
 | `@SuzukiLab_Bot` | **Só testes.** Worker de postagem automática: recebe oferta encaminhada, converte o link, posta no canal Suzuki Lab (privado). | Servidor, contêiner `suzuki-mobile-worker` | Log do worker + código |
 | `@SuzukiOfertas_bot` | Recebe os dados da **extensão do Chrome** (projeto `SuzukiOfertas-Auto`, adaptador da extensão). | PC do dono, sob demanda | Dono (não conferi se só envia ou também escuta) |
 | `@SzkNotify_bot` | **Avisos de erro** dos canais e pontes. | Não achei no código local | Dono |
-| `@SzkResposta_bot` | Bot do projeto autopost: encaminhar oferta/colar link no privado e vídeos (`encaminhar.py`, `videos.py`). | Servidor (autopost) | README + código; conferir se está ativo |
+| `@SzkResposta_bot` | **Bot do autopost**: botões de Aprovar/Cancelar do carrossel, encaminhar oferta/colar link no privado e vídeos. Em uso (sem webhook). | Servidor, serviço `suzuki-autopost.service`, token em `~/.suzuki.env` | Conferido no servidor (`getMe`) em 06/12 |
 | *(a criar)* bot de **produção** do worker | Mesmo papel do `@SuzukiLab_Bot`, mas para o canal aberto Suzuki Ofertas. | Servidor, 2ª cópia do worker | Decisão do dono em 06/12 |
 
 ## Contêineres no servidor
