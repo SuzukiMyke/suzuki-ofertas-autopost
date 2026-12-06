@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (ponte Telegram–WhatsApp e worker com canal privado)
+- Feito: causa do "reinicia toda hora" = o `suzuki-mobile-worker` (código em `SuzukiOfertas-AgenteAutomatico`, só local) exigia canal público `@SuzukiLab`; com o canal privado caía a cada poucos segundos (892 reinícios). Correção: o worker aceita o ID numérico do canal privado vindo da variável `SUZUKILAB_CHAT_ID` (só no `compose.yaml` do servidor, fora do repositório), imagem nova `suzuki-mobile-worker:privado-20261206` (derivada da anterior, só o arquivo do worker trocado). Resultado: rodando, 0 reinícios, sem erro. Backup do compose: `compose.yaml.bak-antes-canal-privado`; voltar = imagem `retry-45bce286208b`.
+- Ponte WhatsApp (`hideki-bridge`): sem reinício, no ar; fila limpa por mim antes (backup `queue.json.bak-antes-limpeza-20261205`), nada pendente. Política de reinício dela ficou `no` (a de antes da pausa); religar `unless-stopped` só com o dono ciente.
+- Pendente: ao migrar para o canal do Suzuki Ofertas, trocar `SUZUKILAB_CHAT_ID` no compose do worker e o destino na ponte (`.env`) pelo ID do novo canal privado e reiniciar os dois. Conferir se o texto de consentimento do worker ainda fala "@SuzukiLab".
+
 ## 2026-12-06 · local (troca da conta do monitor + esgotado com imagem)
 - Feito: monitor passou para a conta do número de trabalho (login ok nos 4 canais, serviço ouvindo); lembretes de troca apagados. Aviso de "cupom esgotado" agora usa a imagem do post de origem (tela "o cupom esgotou" do ML), salvo se tiver logo/@ de outro canal; o do Pegue Promo das 10:44 tinha saído só com texto.
 - Pendente: o dono pode apagar o app e a conta antigos em my.telegram.org; ver o próximo cupom ao vivo no laboratório.
