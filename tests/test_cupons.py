@@ -125,3 +125,16 @@ def test_cupons_da_shopee_com_logo_de_outro_canal_saem_so_com_texto(bot, monkeyp
 def test_lista_de_cupom_de_outra_loja_nao_vira_post_do_mercado_livre():
     magalu = _post("🔥 Cupons Magalu", "", "🏷 R$ 100 OFF em R$ 1.000: INFLU100", "🔗 Lista: https://magazinevoce.com.br/x")
     assert cupons.cupons_ml(magalu) == []
+
+
+def test_esgotado_usa_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    cupons.registrar(["MELIF6"], 9)
+    foto = tmp_path / "esgotou.jpg"
+    foto.write_bytes(b"jpg")
+    monkeypatch.setattr(encaminhar.imagem_post, "limpa", lambda arq: True)
+    enviados = []
+    monkeypatch.setattr(encaminhar.tg, "publicar_texto_canal",
+                        lambda canal, texto, foto=None, responder_a=None: enviados.append((foto, responder_a)) or {"message_id": 1})
+    assert encaminhar.processar({"text": ESGOTADO, "foto_local": str(foto)}, automatico=True) == "esgotado avisado"
+    assert enviados[0][0][0] == str(foto) and enviados[0][1] == 9

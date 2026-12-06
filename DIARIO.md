@@ -15,6 +15,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (troca da conta do monitor + esgotado com imagem)
+- Feito: monitor passou para a conta do número de trabalho (login ok nos 4 canais, serviço ouvindo); lembretes de troca apagados. Aviso de "cupom esgotado" agora usa a imagem do post de origem (tela "o cupom esgotou" do ML), salvo se tiver logo/@ de outro canal; o do Pegue Promo das 10:44 tinha saído só com texto.
+- Pendente: o dono pode apagar o app e a conta antigos em my.telegram.org; ver o próximo cupom ao vivo no laboratório.
+
 ## 2026-12-06 · local (cupom que não replicou)
 - Feito: o post de cupom do ML das 00:00 (nerdofertas) não saiu no canal e o log ficou mudo; reproduzindo a mesma mensagem na mão, o código posta certo. Agora o monitor registra qualquer erro do tratamento no log e chama `catch_up` ao conectar (recebe o que saiu com a conexão fora).
 - Corrigido de passagem: lista de cupom de Magalu, Amazon, KaBuM e C&A era lida como lista do ML (título e link do ML). Agora só vale se o post citar Mercado Livre/meli.

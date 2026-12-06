@@ -245,13 +245,15 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
     avisar = (lambda t: None) if automatico else _avisar
     esgotados = cupons.codigos_esgotados(texto)
     if esgotados:   # "❌ CUPOM X ESGOTADO ❌": só avisa dos cupons que o próprio canal postou
-        feitos = []
+        feitos, fotos = [], None
         for codigo in esgotados:
             reg = cupons.postagem_do_cupom(codigo)
             if not reg:
                 continue
+            if fotos is None:   # a imagem do post de origem (tela "o cupom esgotou" do ML); com logo/@ de outro canal sai só texto
+                fotos = imagem_post.escolher(_foto_do_post(m), None) or []
             try:
-                tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(codigo), None, responder_a=reg.get("msg_id"))
+                tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(codigo), fotos or None, responder_a=reg.get("msg_id"))
             except Exception as e:
                 avisar(f"❌ Não consegui avisar que o cupom {codigo} esgotou: {e}")
                 return f"erro ao avisar esgotado: {e}"
