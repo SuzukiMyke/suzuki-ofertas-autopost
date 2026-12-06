@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-05 · local (capas sem repetir foto + 8 fundos novos)
+- Feito: o dono reclamou que a capa repete a mesma foto. Cada post agora usa um fundo diferente do anterior (rodízio por dia e turno, inclusive 10h e 18h do mesmo dia). Fundo novo = salvar `brand/capas/achados-<cena>.jpg`, sem mexer no código. Gerei no Gemini 5 fundos de achados (cozinha, lavanderia, quarto, escritório, varanda) e 3 de réveillon (champanhe dourado, sacada com fogos, mesa verde e dourado); o réveillon deixou de usar o fundo de achados.
+- Decidido (IA): fundos claros demais (banheiro bege, mesa prateada) ficaram de fora, porque o título cream/dourado some neles. Fundo novo precisa ser escuro ou de cor média.
+- Pendente: mais fundos de achados (ideal ~14, hoje 6) e de escolar (janeiro); renovar de tempos em tempos. O Gemini às vezes põe balão em forma de número (ano): conferir antes de salvar.
+
 ## 2026-12-05 · local (posts de cupom: lista do ML, cupons da Shopee e cupom esgotado)
 - Feito: `ofertas/cupons.py`. Lista de cupons do ML vira post do dono (arte do canal dele + link da lista dele); cupons da Shopee viram post com os 2 links de resgate dele (que tambem entram em todo post de produto da Shopee); "cupom esgotado" e avisado como resposta ao post original, so para cupons que o canal postou. Post de produto do ML com cupom sai no formato do dono. Testado nos ~3200 posts dos 4 canais.
 - Decidido (dono): trocar os links de lista por um link so (a lista dele). Os links "Valido na lista" dos outros afiliados nao podem ser convertidos: abrem o perfil social e a lista do outro afiliado, com a tag dele. Avisar esgotado, ja que a operacao e automatica.

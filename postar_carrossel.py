@@ -125,7 +125,7 @@ REVEILLON_EVITA = ["natal", "natalin", "papai noel", "adulto", "sexy", "fantasia
 TEMAS["reveillon"] = {"n": 10, "min_preco": 10, "max_preco": 100, "buscas": BUSCAS_REVEILLON, "so_buscas": True, "palavra": "REVEILLON",
                       "rotulo": "Ideias para o Réveillon", "hashtags": ["#reveillon", "#anonovo", "#ofertas"],
                       "exige": REVEILLON_EXIGE, "evita": REVEILLON_EVITA, "nota_min": 4.5, "vendas_min": 50,
-                      "fundos": [("brand/capas/achados-fundo.jpg", None)],   # TODO: fundo próprio de réveillon feito no Gemini (dourado/prata)
+                      "fundos": [(f"brand/capas/reveillon-{n}.jpg", None) for n in ("champanhe-dourado", "sacada-fogos", "mesa-verde-dourado")],   # feitos no Gemini (05/12/2026); mais um arquivo = mais um nome aqui
                       "titulos": [("foto", "Tudo para o seu Réveillon", ("Tudo para o seu", "*Réveillon*"), None),
                                   ("foto", "Ideias para virar o ano com estilo", ("Ideias para virar", "*o ano com estilo*"), None)]}
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
@@ -150,17 +150,23 @@ CALENDARIO = [
 ]
 
 
-def fundo_do_dia(cfg: dict, quando):
-    """Fundo da capa do tema, alternando por data entre os que existem em `brand/capas/` (dono, 03/12/2026: as imagens do Gemini saíam parecidas; fundos bem diferentes
-    em paleta e cenário). Devolve (caminho, onde termina a madeira ou None) ou (None, None) se nenhum arquivo existir."""
+def fundo_do_dia(cfg: dict, quando, turno: str = ""):
+    """Fundo da capa do tema, alternando entre os que existem em `brand/capas/` (dono, 03/12/2026: fundos bem diferentes em paleta e cenário; 04/12/2026: "não gosto de
+    repetir": cada post usa um fundo diferente do anterior, inclusive os dois do mesmo dia). Devolve (caminho, onde termina a madeira ou None) ou (None, None) se nenhum
+    arquivo existir. Quanto mais arquivos na pasta, mais tempo até repetir."""
     opcoes = [(c, m) for c, m in cfg.get("fundos", []) if Path(c).exists()]
     if not opcoes:
         return None, None
-    return opcoes[quando.toordinal() % len(opcoes)]
+    return opcoes[(quando.toordinal() * 2 + (0 if turno else 1)) % len(opcoes)]
+
+
+def fundos_da_pasta(prefixo: str) -> list[tuple[str, None]]:
+    """Todos os `brand/capas/<prefixo>-*.jpg` (ordem alfabética). Para ganhar um fundo novo basta salvar o arquivo na pasta, sem mexer no código."""
+    return [(str(f).replace("\\", "/"), None) for f in sorted(Path("brand/capas").glob(f"{prefixo}-*.jpg"))]
 
 
 # Carrosséis sem tema (achados do dia): capa com foto de fundo feita no Gemini (se o arquivo existir) em vez da capa desenhada por código, que o dono reprovou.
-FUNDOS_SEM_TEMA = [("brand/capas/achados-fundo.jpg", None)]
+FUNDOS_SEM_TEMA = fundos_da_pasta("achados")   # achados-fundo.jpg, achados-cozinha.jpg...
 
 
 def linhas_do_titulo(titulo: str) -> tuple[str, str]:
@@ -400,11 +406,11 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pronta = TEMAS[tema].get("capa_pronta") if tema else None
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
-    elif tema and kind == "foto" and fundo_do_dia(TEMAS[tema], quando)[0]:   # capa com foto de fundo (Gemini, sem texto) + frase curta
-        fundo, madeira = fundo_do_dia(TEMAS[tema], quando)
+    elif tema and kind == "foto" and fundo_do_dia(TEMAS[tema], quando, turno)[0]:   # capa com foto de fundo (Gemini, sem texto) + frase curta
+        fundo, madeira = fundo_do_dia(TEMAS[tema], quando, turno)
         capa = slide_capa_foto(fundo, *linhas_capa, madeira_ate=madeira)
-    elif not tema and fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando)[0]:   # sem tema: capa com foto + título em duas linhas
-        fundo, madeira = fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando)
+    elif not tema and fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando, turno)[0]:   # sem tema: capa com foto + título em duas linhas
+        fundo, madeira = fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando, turno)
         capa = slide_capa_foto(fundo, *linhas_do_titulo(titulo), madeira_ate=madeira)
     else:
         capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, tuple(l.replace("*", "") for l in (linhas_capa or TEMAS[tema].get("linhas") or ())) or None, selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)

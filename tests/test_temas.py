@@ -1,4 +1,5 @@
 from datetime import date
+from pathlib import Path
 
 import postar_carrossel as pc
 from ofertas import usos
@@ -116,3 +117,21 @@ def test_fundo_da_capa_alterna_por_data_e_cai_para_o_que_existe():
     a, b = pc.fundo_do_dia(cfg, date(2026, 12, 11)), pc.fundo_do_dia(cfg, date(2026, 12, 12))
     assert a[0] != b[0]                                          # dias seguidos: fundos diferentes
     assert pc.fundo_do_dia({"fundos": [("nao/existe.jpg", None)]}, date(2026, 12, 11)) == (None, None)   # sem arquivo: cai na capa desenhada
+
+
+def test_temas_com_fundo_citam_so_arquivos_que_existem():
+    for nome, cfg in pc.TEMAS.items():
+        for caminho, _ in cfg.get("fundos", []):
+            assert Path(caminho).exists(), (nome, caminho)
+    assert len(pc.TEMAS["reveillon"]["fundos"]) >= 3 and len(pc.FUNDOS_SEM_TEMA) >= 6
+
+
+def test_fundos_nao_repetem_entre_posts_seguidos(tmp_path, monkeypatch):
+    fs = []
+    for n in "abc":
+        f = tmp_path / f"{n}.jpg"
+        f.write_bytes(b"x")
+        fs.append((str(f), None))
+    cfg = {"fundos": fs}
+    seq = [pc.fundo_do_dia(cfg, date(2026, 12, d), turno)[0] for d in (11, 12) for turno in ("10h", "")]
+    assert len(set(seq[:3])) == 3 and len(set(seq[1:4])) == 3   # 10h e 18h do mesmo dia usam fundos diferentes; a sequência só repete depois de esgotar o conjunto
