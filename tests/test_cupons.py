@@ -138,3 +138,15 @@ def test_esgotado_usa_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkey
                         lambda canal, texto, foto=None, responder_a=None: enviados.append((foto, responder_a)) or {"message_id": 1})
     assert encaminhar.processar({"text": ESGOTADO, "foto_local": str(foto)}, automatico=True) == "esgotado avisado"
     assert enviados[0][0][0] == str(foto) and enviados[0][1] == 9
+
+
+def test_dois_avisos_de_esgotado_viram_um_post_so(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    original = encaminhar.tg.publicar_texto_canal
+    monkeypatch.setattr(encaminhar.tg, "publicar_texto_canal", lambda canal, texto, foto=None, responder_a=None: original(canal, texto, foto))
+    cupons.registrar(["4UMELI"], 7)
+    cupons.registrar(["MELIB5"], 9)
+    r = encaminhar.avisar_esgotados([{"text": "❌ CUPOM 4UMELI ESGOTADO ❌"}, {"text": "❌ CUPOM MELIB5 ESGOTADO ❌"}])
+    assert r == "esgotado avisado" and len(bot["canal"]) == 1
+    assert "❌ CUPONS 4UMELI e MELIB5 ESGOTADOS ❌" in bot["canal"][0][1]
+    assert cupons.postagem_do_cupom("4UMELI") is None and cupons.postagem_do_cupom("MELIB5") is None

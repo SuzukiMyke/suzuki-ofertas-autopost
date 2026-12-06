@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (avisos de cupom esgotado juntos viram um post só)
+- Feito: o monitor espera 30 s (`MONITOR_JANELA_ESGOTADO_S`) ao ver um "CUPOM X ESGOTADO" e junta os que chegarem nesse intervalo em UM post ("CUPONS X e Y ESGOTADOS"), respondendo ao post mais antigo dos cupons. Veio de 2 posts seguidos (4UMELI e MELIB5) às 20:48.
+- Pendente: só vale para avisos que chegam em até 30 s um do outro.
+
 ## 2026-12-06 - Aviso de cupom esgotado saía sem imagem (sessão do conversor)
 - Causa: a checagem de imagem (`imagem_post.limpa`, Claude haiku) respondia MARCA para a tela do Mercado Livre "o cupom esgotou" (campo de cupom com o código), então saía só texto. O prompt agora diz que telas do app/site das lojas e o código de cupom nelas não são marca. Testado no servidor: a imagem do MELIE9 virou LIMPA; imagens com marca continuam MARCA.
 
