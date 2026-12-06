@@ -85,6 +85,8 @@ def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
         depois = texto[m.end():fim if fim >= 0 else len(texto)].lower()
         if _IGNORAR_ANTES.search(antes) or re.match(r"\s*(off|de desconto)", depois) or "outros meios" in depois:
             continue
+        if re.match(r"\s*(cada|por unidade|a unidade|/\s*un)", depois):   # "R$ 18 CADA": preço da peça, não do conjunto
+            continue
         v = float(m.group(1).replace(".", "").replace(",", "."))
         if re.match(r"\s*(em (até )?\d+\s*x|parcelad|no cart)", depois):   # "R$ 1.989 em até 10x": total parcelado, não é "De"
             parcelados.append(v)

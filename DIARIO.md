@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 - Preço "R$ 18 CADA" não vira preço do conjunto (sessão do conversor)
+- Post do Pegue Promo: "R$ 18 CADA" + "R$ 54 à vista" (3 frigideiras). O conferidor pegou o menor valor (18) e acusou "diferença grande demais". Agora valores seguidos de "cada"/"por unidade" são ignorados em `precos_do_texto`. Teste novo.
+
 ## AAAA-MM-DD · quem (local/nuvem/servidor + assunto)
 - **02/12 (nuvem) — Amazon Creators API (`amazon-creators`).** Pedido da sessão "cena de uso", feito porque é só código e custo zero. `ofertas/amazon.py` pela doc oficial (token LwA `api.amazon.com`, versão 3.1 inclui BR; `POST creatorsapi.amazon/catalog/v1/searchItems`; marketplace `www.amazon.com.br`; 1 req/s). Entra em `_outras_fontes` junto de canal/Awin. **Desligada** sem `AMAZON_CREATORS_CREDENTIAL_ID/SECRET`, `AMAZON_CREATORS_VERSION` (padrão 3.1) e `AMAZON_PARTNER_TAG` (lista vazia, nada muda). Liberei `affiliate-program.amazon.com` na rede da nuvem (dono aprovou no app). **Pendente:** dono gravar as chaves só no servidor; depois, prévia real com produtos da Amazon. Campo do título (`itemInfo.title.displayValue`) é o padrão da PA-API; conferir na primeira resposta real.
 - Feito: ...

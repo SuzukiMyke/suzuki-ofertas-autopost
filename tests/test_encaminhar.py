@@ -38,6 +38,7 @@ def test_link_que_nao_e_de_loja_fica_de_fora():
     ("TV 50\" de R$ 2.499,00 por R$ 1.899,00 🔥", (2499.0, 1899.0)),
     ("Monitor\nDe R$ 719,00\nPor R$ 557,11 no Pix\n💳 R$ 619,00 em outros meios de pagamento", (719.0, 557.11)),
     ("Só o link https://amzn.to/x", (None, None)),
+    ("BARATINHO! R$ 18 CADA\n\nJogo De Frigideiras 3 Peças\n🔥 R$ 54 à vista", (None, 54.0)),
 ])
 def test_precos_do_post(texto, esperado):
     assert encaminhar.precos_do_texto(texto) == esperado
