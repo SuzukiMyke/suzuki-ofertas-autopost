@@ -344,3 +344,19 @@ def test_post_mais_de_10_por_cento_mais_barato_ainda_pergunta(bot, monkeypatch):
 def test_post_mais_caro_que_a_loja_ainda_pergunta(bot, monkeypatch):
     _loja(monkeypatch, 185.53)
     assert encaminhar.processar({"text": _post("Mochila", "Por R$ 200,00", "https://meli.la/x")}) == "aguardando SIM/NÃO"
+
+
+def test_sessao_da_amazon_caida_nao_atrasa_os_posts_seguintes(monkeypatch):
+    monkeypatch.setenv("AMAZON_SITESTRIPE_COOKIE", "x=1")
+    monkeypatch.setenv("AMAZON_PARTNER_TAG", "nossa-20")
+    monkeypatch.setattr(amazon, "_FORA_ATE", 0.0)
+    monkeypatch.setattr(amazon.time, "sleep", lambda s: None)
+    chamadas = []
+
+    class Sessao:
+        def get(self, *a, **k):
+            chamadas.append(1)
+            raise amazon.requests.RequestException("sessão caída")
+    monkeypatch.setattr(amazon, "_sessao_siteStripe", lambda: Sessao())
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS") is None and len(chamadas) == 3
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS") is None and len(chamadas) == 3   # não tentou de novo

@@ -24,6 +24,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 - Ponte WhatsApp (`hideki-bridge`): sem reinício, no ar; fila limpa por mim antes (backup `queue.json.bak-antes-limpeza-20261205`), nada pendente. Política de reinício dela ficou `no` (a de antes da pausa); religar `unless-stopped` só com o dono ciente.
 - Pendente: ao migrar para o canal do Suzuki Ofertas, trocar `SUZUKILAB_CHAT_ID` no compose do worker e o destino na ponte (`.env`) pelo ID do novo canal privado e reiniciar os dois. Conferir se o texto de consentimento do worker ainda fala "@SuzukiLab".
 
+## 2026-12-06 · local (Amazon sem depender do cookie)
+- Decidido (dono: "não quero ficar arrumando cookie"): o post da Amazon nunca depende da sessão da SiteStripe. Com sessão boa sai `amzn.to`; caída, sai o link completo com a nossa tag, sem aviso ao dono (só linha no log) e sem atraso (30 min sem tentar de novo depois de uma falha).
+- Não dá para renovar o cookie sozinho: ele nasce no navegador do dono (ler o cookie do Chrome está bloqueado) e a Amazon derruba a sessão ao ser usada de outro IP. `atualizar_cookie.ps1` segue opcional, só para voltar ao link curto.
+- O site mcpdoafiliado só diz que a Amazon converte "só com a tag"; não mostra como faz o link.
+
 ## 2026-12-06 · local (troca da conta do monitor + esgotado com imagem)
 - Feito: monitor passou para a conta do número de trabalho (login ok nos 4 canais, serviço ouvindo); lembretes de troca apagados. Aviso de "cupom esgotado" agora usa a imagem do post de origem (tela "o cupom esgotou" do ML), salvo se tiver logo/@ de outro canal; o do Pegue Promo das 10:44 tinha saído só com texto.
 - Pendente: o dono pode apagar o app e a conta antigos em my.telegram.org; ver o próximo cupom ao vivo no laboratório.
