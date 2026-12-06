@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (virada para o canal aberto Suzuki Ofertas)
+- Feito (com OK do dono): `TELEGRAM_CANAL=@SuzukiOfertas` e `TELEGRAM_BOT_TOKEN_CANAL` (`@Suzukimonitor_bot`) no `~/.suzuki.env`; `suzuki-autopost` reiniciado (monitor ouvindo 4 canais); ponte do WhatsApp passou a ler o canal Suzuki Ofertas (`TELEGRAM_CHANNEL_ID` no `.env` dela). Cópias de segurança com token apagadas. Para voltar ao teste: `TELEGRAM_CANAL` e `TELEGRAM_CHANNEL_ID` de volta ao Suzuki Lab e reiniciar os dois.
+- Aprendido: sem sudo no servidor; reiniciar o autopost = `kill` no MainPID (systemd sobe de novo e relê o `.env`). O reinício automático por código novo mantém o ambiente antigo (exec), então mudança de variável exige `kill`.
+- Pendente: confirmar o primeiro post real no canal aberto e a chegada no WhatsApp.
+
 ## 2026-12-06 · local (bot que publica no Suzuki Ofertas)
 - Feito: o dono criou `@Suzukimonitor_bot` (admin do canal Suzuki Ofertas, só postar) para o **monitor dos 4 canais** publicar no canal aberto. `telegram_bot.py`: posts no canal passam a sair por `TELEGRAM_BOT_TOKEN_CANAL` se existir; conversa com o dono e botões ficam no `@SzkResposta_bot`. Sem a variável, nada muda. Teste novo em `tests/test_telegram.py`. Na máquina local falham 5 testes que já falhavam antes (3 de `test_telegram` com texto da oferta, 2 de `test_artes` por fonte do Windows).
 - Engano meu: montei uma 2ª cópia do worker de encaminhar para esse bot; era o serviço errado. Parada; o worker de teste segue igual.
