@@ -45,7 +45,7 @@ estrutura e gancho, nunca para copiar ou reeditar.
 
 ## Pull requests e merge (decidido pelo dono em 30/11/2026, ampliado no mesmo dia)
 - Abrir pull request sempre que o trabalho estiver pronto e testado (`python3 -m pytest tests` passando), sem pedir licença; avisar o dono depois.
-- A IA faz o merge sozinha quando: testes passando, a mudança é dela e, se mexer no que o carrossel mostra, a prévia real foi conferida no servidor.
+- A IA faz o merge sozinha quando: testes passando, a mudança é dela e, se mexer no que o carrossel mostra, a prévia real foi conferida no servidor. Para conferir a prévia, usar `conhecimento/checklist-carrossel.md` (5 itens de olhar; experimento de 06/12/2026).
   Nada vai ao Instagram sem o toque em Aprovar, então o toque do dono é a rede de segurança.
 - Só esperar o "ok" do dono se a mudança alterar o **passo de aprovação** (botões/Aprovar/Cancelar, quem pode aprovar, horário de publicação) ou **gastos pagos**
   (contador/teto), ou mexer em segredos e `.github/workflows/`. O servidor faz `git pull` sozinho às 21h07: o que entra na `main` vale já para o carrossel do dia.

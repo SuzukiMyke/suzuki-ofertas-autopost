@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (experimento: checklist do carrossel)
+- Feito: `conhecimento/checklist-carrossel.md` (5 itens de olhar, a partir das 5 regras) e uma linha no `CLAUDE.md` mandando usá-lo ao conferir a prévia. Nenhum código, botão ou aprovação foi alterado. Formato 1080x1350 já tinha teste.
+- Decidido (dono): experimentar. Depois de ~5 carrosséis, anotar aqui quais itens falham mais antes de propor mudança de arte.
+
 ## 2026-12-06 · local (estudo de imagens do dono)
 - Feito: primeira gravação de tela do dono lida com a skill `watch` (motor local, pasta `D:\Cursos\Instagram`): carrossel "5 regras" de design. Nota: `conhecimento/2026-12-06-carrossel-5-regras-flopa-vs-viraliza.md`. Já usamos 1080x1350.
 - Decidido: para carrossel/imagem, melhor o dono mandar capturas de tela de cada slide no chat; vídeo vai por arquivo em `D:\Cursos\Instagram` (o chat não recebe vídeo e o bot só abre links).
