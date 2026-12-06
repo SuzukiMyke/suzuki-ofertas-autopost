@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 - Aviso de cupom esgotado saía sem imagem (sessão do conversor)
+- Causa: a checagem de imagem (`imagem_post.limpa`, Claude haiku) respondia MARCA para a tela do Mercado Livre "o cupom esgotou" (campo de cupom com o código), então saía só texto. O prompt agora diz que telas do app/site das lojas e o código de cupom nelas não são marca. Testado no servidor: a imagem do MELIE9 virou LIMPA; imagens com marca continuam MARCA.
+
 ## 2026-12-06 - Monitor sem limite de posts por hora (sessão do conversor)
 - A geladeira Midea (R$ 2.464) ficou de fora às 19:21 por `limite por hora` (10). Esse teto era meu (PR #118, 05/12), nunca aprovado pelo dono; o Telegram não limita canal por hora. **Decisão do dono: tirar o limite** (`max_por_hora: 0` = sem limite em `monitor_canais.json`). Continuam: produto repetido em 24 h, preço divergente pede SIM/NÃO.
 
