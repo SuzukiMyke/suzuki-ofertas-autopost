@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (bot que publica no Suzuki Ofertas)
+- Feito: o dono criou `@Suzukimonitor_bot` (admin do canal Suzuki Ofertas, só postar) para o **monitor dos 4 canais** publicar no canal aberto. `telegram_bot.py`: posts no canal passam a sair por `TELEGRAM_BOT_TOKEN_CANAL` se existir; conversa com o dono e botões ficam no `@SzkResposta_bot`. Sem a variável, nada muda. Teste novo em `tests/test_telegram.py`. Na máquina local falham 5 testes que já falhavam antes (3 de `test_telegram` com texto da oferta, 2 de `test_artes` por fonte do Windows).
+- Engano meu: montei uma 2ª cópia do worker de encaminhar para esse bot; era o serviço errado. Parada; o worker de teste segue igual.
+- Pendente (dono): gravar o token no servidor; depois `TELEGRAM_CANAL=@SuzukiOfertas` e a ponte do WhatsApp para o canal novo. Ver `conhecimento/bots-e-servicos.md`.
+
 ## 2026-12-06 · local (mapa de bots e serviços)
 - Feito: `conhecimento/bots-e-servicos.md` (qual bot faz o quê, onde roda, canais, plano de migração Lab → Suzuki Ofertas). Descoberta: `@SuzukiAuto_bot` é o bot da ponte do WhatsApp (não está livre; não revogar). Dono decidiu criar um bot novo de produção para o worker. Ler esse arquivo antes de mexer em qualquer bot.
 - Pendente: dono cria o bot novo e me diz o nome; token só no terminal do servidor.

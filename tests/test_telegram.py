@@ -64,6 +64,13 @@ def test_canal_com_foto_usa_sendphoto(rede, tmp_path):
     assert rede[0][0].endswith("/sendPhoto") and tb.AVISO in rede[0][1]["data"]["caption"]
 
 
+def test_canal_pode_sair_por_outro_bot_e_dono_continua_no_principal(rede, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN_CANAL", "999:OUTRO-BOT")
+    tb.publicar_canal(OFERTA)
+    tb.enviar_cola(OFERTA)
+    assert "/bot999:OUTRO-BOT/" in rede[0][0] and f"/bot{TOKEN}/" in rede[1][0]
+
+
 def test_cola_vai_para_o_dono(rede):
     assert tb.enviar_cola(OFERTA)["message_id"] == 7
     assert rede[0][1]["data"]["chat_id"] == CHAT

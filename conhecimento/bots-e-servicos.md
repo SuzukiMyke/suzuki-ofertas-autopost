@@ -12,7 +12,7 @@ Regra: **um bot = um programa ouvindo** (dois ouvintes do mesmo bot dão erro 40
 | `@SuzukiOfertas_bot` | Recebe os dados da **extensão do Chrome** (projeto `SuzukiOfertas-Auto`, adaptador da extensão). | PC do dono, sob demanda | Dono (não conferi se só envia ou também escuta) |
 | `@SzkNotify_bot` | **Avisos de erro** dos canais e pontes. | Não achei no código local | Dono |
 | `@SzkResposta_bot` | **Bot do autopost**: botões de Aprovar/Cancelar do carrossel, encaminhar oferta/colar link no privado e vídeos. Em uso (sem webhook). | Servidor, serviço `suzuki-autopost.service`, token em `~/.suzuki.env` | Conferido no servidor (`getMe`) em 06/12 |
-| *(a criar)* bot de **produção** do worker | Mesmo papel do `@SuzukiLab_Bot`, mas para o canal aberto Suzuki Ofertas. | Servidor, 2ª cópia do worker | Decisão do dono em 06/12 |
+| `@Suzukimonitor_bot` | **Publica no canal Suzuki Ofertas** o que o monitor dos 4 canais e o conversor do autopost geram. Só posta no canal (admin com permissão de postar); botões e conversa com o dono continuam no `@SzkResposta_bot`. Entra pela variável `TELEGRAM_BOT_TOKEN_CANAL` em `~/.suzuki.env`. | Servidor, dentro do `suzuki-autopost.service` | Dono criou e pôs como admin em 06/12; token ainda a gravar |
 
 ## Contêineres no servidor
 - `hideki-bridge-amfhaoie-bridge-1`: ponte Telegram–WhatsApp (reinício automático ligado).
@@ -26,8 +26,8 @@ Regra: **um bot = um programa ouvindo** (dois ouvintes do mesmo bot dão erro 40
 ## Código do worker
 `C:\Projetos\SuzukiOfertas-AgenteAutomatico` (só no PC do dono, fora do GitHub). Variáveis novas: `SUZUKILAB_CHAT_ID` (canal por ID, privado ou aberto) e `SUZUKI_BOT_USERNAME` (nome do bot, sem @).
 
-## Migração Lab → Suzuki Ofertas (a fazer, quando o dono mandar)
-1. Dono cria o bot de produção no BotFather e o põe como admin do canal Suzuki Ofertas.
-2. Eu subo uma 2ª cópia do worker (cofre e dados próprios) com `SUZUKI_BOT_USERNAME` e `SUZUKILAB_CHAT_ID` do canal aberto; o dono cola o token **direto no terminal do servidor**.
-3. Troco o canal lido pela ponte (`TELEGRAM_CHANNEL_ID` no `.env` dela) e reinicio.
-4. O worker de teste continua no Suzuki Lab.
+## Migração Lab → Suzuki Ofertas (monitor dos 4 canais)
+1. Dono grava o token do `@Suzukimonitor_bot` no servidor como `TELEGRAM_BOT_TOKEN_CANAL` (sem passar pelo chat).
+2. Troca `TELEGRAM_CANAL` para `@SuzukiOfertas` no `~/.suzuki.env` e reinicia o `suzuki-autopost` (só quando o dono mandar).
+3. Troca o canal lido pela ponte do WhatsApp (`TELEGRAM_CHANNEL_ID` no `.env` dela) e reinicia.
+- O worker de encaminhar (`@SuzukiLab_Bot`, contêiner `suzuki-mobile-worker`) **não** entra nessa migração: continua só para testes no Suzuki Lab. Uma 2ª cópia dele (`suzuki-mobile-worker-prod`) foi criada por engano e está **parada**; pode ser apagada.
