@@ -366,3 +366,8 @@ def test_sessao_da_amazon_caida_nao_atrasa_os_posts_seguintes(monkeypatch):
 def test_cupom_so_com_numero_nao_e_copiado():
     texto = "Aplique o cupom Abaixo do Valor\nCupom: 200\nInflável R$ 45 à vista"
     assert encaminhar.cupom_do_texto(texto) == "Aplique o cupom Abaixo do Valor"
+
+
+def test_post_de_cupom_nao_espera_e_oferta_espera():
+    assert encaminhar.post_de_cupom({"text": "❌ CUPOM MELIF6 ESGOTADO ❌"})
+    assert not encaminhar.post_de_cupom({"text": POST_ML})

@@ -85,7 +85,7 @@ def _rodar(log) -> None:
             m = mensagem_para_dict(msg)
             if not links_de_loja(m) and not codigos_esgotados(m["text"]):
                 return
-            if ESPERA_S > 0 and not codigos_esgotados(m["text"]):   # aviso de cupom esgotado não espera
+            if ESPERA_S > 0 and not encaminhar.post_de_cupom(m):   # post de cupom (saiu ou esgotou) não espera
                 await asyncio.sleep(ESPERA_S)
                 try:
                     nova_msg = await cliente.get_messages(evento.chat_id, ids=evento.id)

@@ -299,6 +299,13 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
     return None
 
 
+def post_de_cupom(m: dict) -> bool:
+    """O post é de cupom (esgotado, lista do ML ou cupons da Shopee)? O monitor não espera antes de copiar esses (dono, 06/12/2026)."""
+    texto = m.get("text") or m.get("caption") or ""
+    return bool(cupons.codigos_esgotados(texto) or cupons.cupons_ml(texto)
+                or (not cupons.e_produto(texto) and _shopee_so_cupons(links_de_loja(m))))
+
+
 def _avisar(texto: str) -> None:
     try:
         tg.avisar_dono(texto)
