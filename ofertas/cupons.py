@@ -86,8 +86,14 @@ def codigos_esgotados(texto: str) -> list[str]:
     return saida
 
 
-def texto_esgotado(codigo: str) -> str:
-    return f"❌ CUPOM {codigo} ESGOTADO ❌\n\nParabéns a quem aproveitou 👏\n🛎 Ative as notificações do canal para não perder os próximos"
+def texto_esgotado(codigos) -> str:
+    """Um código ou vários (avisos que chegam juntos viram um post só, dono 06/12/2026)."""
+    if isinstance(codigos, str):
+        codigos = [codigos]
+    fim = "\n\nParabéns a quem aproveitou 👏\n🛎 Ative as notificações do canal para não perder os próximos"
+    if len(codigos) == 1:
+        return f"❌ CUPOM {codigos[0]} ESGOTADO ❌" + fim
+    return f"❌ CUPONS {', '.join(codigos[:-1])} e {codigos[-1]} ESGOTADOS ❌" + fim
 
 
 def texto_cupons_shopee(texto_origem: str) -> str:

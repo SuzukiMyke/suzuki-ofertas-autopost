@@ -24,6 +24,8 @@ from ofertas.links import links_de_loja
 # (decidido pelo dono em 06/12/2026; se ainda houver edição depois da espera, fazer o esquema de editar o nosso post).
 ESPERA_S = float(os.environ.get("MONITOR_ESPERA_S", "45"))
 
+JANELA_ESGOTADO_S = float(os.environ.get("MONITOR_JANELA_ESGOTADO_S", "30"))   # avisos de cupom esgotado que chegam juntos viram UM post (dono, 06/12/2026)
+
 SESSAO = Path(os.environ.get("MONITOR_SESSAO", str(Path.home() / ".suzuki-monitor")))   # o telethon acrescenta .session
 
 
@@ -80,10 +82,31 @@ def _rodar(log) -> None:
             log("monitor: nenhum canal válido; desligado")
             return False
 
+        esgotados = []   # avisos de "cupom esgotado" esperando a janela
+
         async def nova(evento):
             msg = evento.message
             m = mensagem_para_dict(msg)
             if not links_de_loja(m) and not codigos_esgotados(m["text"]):
+                return
+            if codigos_esgotados(m["text"]):
+                if msg.photo:
+                    try:
+                        m["foto_local"] = await msg.download_media(
+                            file=str(imagem_post.pasta() / f"{evento.chat_id}_{evento.id}.jpg"))
+                    except Exception:
+                        pass
+                esgotados.append(m)
+                if len(esgotados) > 1:   # o primeiro aviso da janela cuida de todos
+                    return
+                await asyncio.sleep(JANELA_ESGOTADO_S)
+                lote = esgotados[:]
+                esgotados.clear()
+                try:
+                    r = await asyncio.get_running_loop().run_in_executor(None, encaminhar.avisar_esgotados, lote, True)
+                except Exception as e:
+                    r = f"erro inesperado: {type(e).__name__}: {e}"
+                log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: {r} ({len(lote)} aviso(s))")
                 return
             if ESPERA_S > 0 and not encaminhar.post_de_cupom(m):   # post de cupom (saiu ou esgotou) não espera
                 await asyncio.sleep(ESPERA_S)

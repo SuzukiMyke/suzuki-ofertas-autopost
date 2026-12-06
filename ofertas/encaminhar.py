@@ -247,26 +247,8 @@ def _shopee_so_cupons(links: list[str]) -> bool:
 def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> str | None:
     """Posts só de cupom. Devolve o que aconteceu, ou None se não for post de cupom (segue o fluxo de produto)."""
     avisar = (lambda t: None) if automatico else _avisar
-    esgotados = cupons.codigos_esgotados(texto)
-    if esgotados:   # "❌ CUPOM X ESGOTADO ❌": só avisa dos cupons que o próprio canal postou
-        feitos, fotos = [], None
-        for codigo in esgotados:
-            reg = cupons.postagem_do_cupom(codigo)
-            if not reg:
-                continue
-            if fotos is None:   # a imagem do post de origem (tela "o cupom esgotou" do ML); com logo/@ de outro canal sai só texto
-                fotos = imagem_post.escolher(_foto_do_post(m), None) or []
-            try:
-                tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(codigo), fotos or None, responder_a=reg.get("msg_id"))
-            except Exception as e:
-                avisar(f"❌ Não consegui avisar que o cupom {codigo} esgotou: {e}")
-                return f"erro ao avisar esgotado: {e}"
-            cupons.marcar_esgotado(codigo)
-            feitos.append(codigo)
-        if feitos:
-            avisar(f"✅ Avisei que esgotou: {', '.join(feitos)}")
-            return "esgotado avisado"
-        return "esgotado de cupom que não postamos"
+    if cupons.codigos_esgotados(texto):   # "❌ CUPOM X ESGOTADO ❌"
+        return _avisar_esgotados([m], automatico)
     lista = cupons.cupons_ml(texto)
     if lista:   # lista de cupons do ML: imagem e link da lista do dono; só os cupons que ainda não saíram
         novos = cupons.so_novos(lista)
@@ -297,6 +279,42 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
         avisar(f"✅ Cupons da Shopee postados: {_link_do_post(r)}")
         return "cupons da Shopee postados"
     return None
+
+
+def avisar_esgotados(ms: list[dict], automatico: bool = True) -> str:
+    with TRAVA:
+        return _avisar_esgotados(ms, automatico)
+
+
+def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
+    """Avisos de "cupom esgotado" (um ou vários que chegaram juntos): UM post só, respondendo ao post mais antigo do canal que tinha algum desses
+    cupons; só conta cupom que o próprio canal postou. Imagem: a do primeiro aviso que tiver imagem sem logo de outro canal."""
+    avisar = (lambda t: None) if automatico else _avisar
+    feitos, regs = [], []
+    for m in ms:
+        for codigo in cupons.codigos_esgotados(m.get("text") or m.get("caption") or ""):
+            reg = cupons.postagem_do_cupom(codigo)
+            if reg and codigo not in feitos:
+                feitos.append(codigo)
+                regs.append(reg)
+    if not feitos:
+        return "esgotado de cupom que não postamos"
+    ids = [r["msg_id"] for r in regs if r.get("msg_id")]
+    fotos = []
+    for m in ms:   # a tela "o cupom esgotou" do ML; com logo/@ de outro canal sai só texto
+        fotos = imagem_post.escolher(_foto_do_post(m), None) or []
+        if fotos:
+            break
+    try:
+        tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(feitos), fotos or None,
+                                responder_a=min(ids) if ids else None)
+    except Exception as e:
+        avisar(f"❌ Não consegui avisar que o cupom {', '.join(feitos)} esgotou: {e}")
+        return f"erro ao avisar esgotado: {e}"
+    for codigo in feitos:
+        cupons.marcar_esgotado(codigo)
+    avisar(f"✅ Avisei que esgotou: {', '.join(feitos)}")
+    return "esgotado avisado"
 
 
 def post_de_cupom(m: dict) -> bool:
