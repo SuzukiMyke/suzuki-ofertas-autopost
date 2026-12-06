@@ -41,7 +41,7 @@ def _config_monitor() -> dict:
     except (OSError, ValueError):
         c = {}
     return {"canais": c.get("canais") or [], "desconto_minimo": float(c.get("desconto_minimo") or 0),
-            "max_por_hora": int(c.get("max_por_hora") or 10), "repetir_depois_horas": float(c.get("repetir_depois_horas") or 24)}
+            "max_por_hora": int(c["max_por_hora"]) if c.get("max_por_hora") is not None else 10, "repetir_depois_horas": float(c.get("repetir_depois_horas") or 24)}
 
 
 def _arquivo_estado() -> Path:
@@ -417,7 +417,7 @@ def _processar(m: dict, automatico: bool) -> str:
             desconto = 0
         if desconto < cfg["desconto_minimo"]:
             return f"desconto baixo ({desconto:.0f}%)"
-        if len([t for t in estado["postados"] if time.time() - t < 3600]) >= cfg["max_por_hora"]:
+        if cfg["max_por_hora"] > 0 and len([t for t in estado["postados"] if time.time() - t < 3600]) >= cfg["max_por_hora"]:   # 0 = sem limite
             return "limite por hora"
         if not o.get("link_curto_ok", True) and time.time() - estado["aviso_amazon"] > 6 * 3600:   # só no log, no máximo a cada 6 h
             estado["aviso_amazon"] = time.time()

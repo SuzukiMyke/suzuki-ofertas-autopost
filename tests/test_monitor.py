@@ -81,3 +81,7 @@ def test_monitor_diferenca_absurda_pergunta(bot, monkeypatch):
 def test_encaminhado_manual_continua_perguntando(bot, monkeypatch):
     _shopee(monkeypatch, 2089.05)
     assert encaminhar.processar({"text": BIKE}) == "aguardando SIM/NÃO"
+
+
+def test_monitor_sem_limite_por_hora_no_config():
+    assert encaminhar._config_monitor()["max_por_hora"] == 0   # decisão do dono, 06/12/2026
