@@ -348,7 +348,7 @@ def _processar(m: dict, automatico: bool) -> str:
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto, nominal=o.get("fonte") == "netshoes")
     nota = ""
-    aviso_link = "" if o.get("link_curto_ok", True) else "\n(link sem encurtar: a sessão da Amazon caiu; renove AMAZON_SITESTRIPE_COOKIE)"
+    aviso_link = ""   # sessão da Amazon caída não é mais problema do dono (06/12/2026): sai o link completo com a nossa tag, sem aviso
     if o.get("preco") is None:
         if por_post is None:
             avisar("❌ Não consegui conferir o preço na loja e o post não traz preço. Não postei.")
@@ -408,9 +408,9 @@ def _processar(m: dict, automatico: bool) -> str:
             return f"desconto baixo ({desconto:.0f}%)"
         if len([t for t in estado["postados"] if time.time() - t < 3600]) >= cfg["max_por_hora"]:
             return "limite por hora"
-        if aviso_link and time.time() - estado["aviso_amazon"] > 6 * 3600:   # avisa no máximo a cada 6 h
+        if not o.get("link_curto_ok", True) and time.time() - estado["aviso_amazon"] > 6 * 3600:   # só no log, no máximo a cada 6 h
             estado["aviso_amazon"] = time.time()
-            _avisar("⚠️ Monitor: a sessão da Amazon caiu; os posts saem com link sem encurtar. Renove AMAZON_SITESTRIPE_COOKIE.")
+            print("[amazon] sessão da SiteStripe caiu: posts saem com o link completo (renovar o cookie só deixa o link mais curto)")
     o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
     estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:

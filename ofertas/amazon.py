@@ -154,6 +154,9 @@ def _guardar_sessao(s: requests.Session) -> None:
         pass
 
 
+_FORA_ATE = 0.0   # sessão da SiteStripe caída: não perde tempo tentando de novo até esta hora
+
+
 def link_curto(url_longa: str) -> str | None:
     """Link curto oficial (o mesmo do botão 'Texto' da SiteStripe), feito com a sessão da conta de associado
     (AMAZON_SITESTRIPE_COOKIE, renovada sozinha a cada uso). Sem a sessão, ou se ela caiu, devolve None e quem chamou
@@ -164,6 +167,9 @@ def link_curto(url_longa: str) -> str | None:
     if f"tag={tag}" not in url_longa:   # o link curto guarda a URL como veio: sem a tag, sairia sem comissão
         url_longa = re.sub(r"([?&])tag=[^&]*&?", r"\1", url_longa).rstrip("?&")
         url_longa += ("&" if "?" in url_longa else "?") + f"tag={tag}"
+    global _FORA_ATE
+    if time.time() < _FORA_ATE:
+        return None
     s = _sessao_siteStripe()
     for tentativa in range(3):   # a Amazon às vezes responde 503 "Algo deu errado": tenta de novo
         if tentativa:
@@ -178,6 +184,7 @@ def link_curto(url_longa: str) -> str | None:
             curto = None
         if isinstance(curto, str) and curto.startswith("https://") and _leva_a_tag(curto, tag):
             return curto
+    _FORA_ATE = time.time() + 1800   # 30 min sem tentar: o post sai logo com o link completo
     return None
 
 
