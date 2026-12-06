@@ -23,6 +23,7 @@ _CODIGO = re.compile(r"(?<![A-Za-z0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{4,20}(?![A-Za-
 _REGRA = re.compile(r"(?i)(\d{1,3}\s*%\s*OFF|R\$\s*\d[\d.,]*\s*OFF)")
 _PALAVRA_CUPOM = re.compile(r"(?i)cupo[mn]s?|c[oó]digo")
 _PRODUTO = re.compile(r"(?i)^\W*(de|por)\s+R\$|\b[àa] vista\b|\bem at[ée] \d+\s*x\b|\bno pix\b|🛒")
+_DO_ML = re.compile(r"(?i)mercado\s*livre|mercadolivre|meli\b|\bML\b")   # lista de cupom só vale se for do Mercado Livre (não Magalu, Amazon, KaBuM...)
 _ESGOTADO = re.compile(r"(?i)esgotad|acabou|acabaram|encerrad|expirou|expiraram|finalizad")
 
 
@@ -41,7 +42,7 @@ def _limpar_regra(regra: str) -> str:
 def cupons_ml(texto: str) -> list[dict]:
     """Cupons de um post-lista: [{"regra": "10% OFF acima de R$ 199, limite R$ 150 OFF", "codigo": "PROMOTECHCASA"}].
     Entende "regra: CÓDIGO" na mesma linha e "regra" numa linha com "Use o cupom: CÓDIGO" na seguinte. Código sempre igual ao do post."""
-    if not texto or e_produto(texto):
+    if not texto or e_produto(texto) or not _DO_ML.search(texto):
         return []
     linhas = [l.strip() for l in texto.splitlines()]
     achados, vistos = [], set()
