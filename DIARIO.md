@@ -15,6 +15,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ---
 
+## 2026-12-06 · local (cupom que não replicou)
+- Feito: o post de cupom do ML das 00:00 (nerdofertas) não saiu no canal e o log ficou mudo; reproduzindo a mesma mensagem na mão, o código posta certo. Agora o monitor registra qualquer erro do tratamento no log e chama `catch_up` ao conectar (recebe o que saiu com a conexão fora).
+- Corrigido de passagem: lista de cupom de Magalu, Amazon, KaBuM e C&A era lida como lista do ML (título e link do ML). Agora só vale se o post citar Mercado Livre/meli.
+- Pendente: ver no próximo cupom se o monitor trata ao vivo; se continuar mudo, o problema é a conexão do Telethon, não a regra.
+
 ## 2026-12-05 · local (capas sem repetir foto + 8 fundos novos)
 - Feito: o dono reclamou que a capa repete a mesma foto. Cada post agora usa um fundo diferente do anterior (rodízio por dia e turno, inclusive 10h e 18h do mesmo dia). Fundo novo = salvar `brand/capas/achados-<cena>.jpg`, sem mexer no código. Gerei no Gemini 5 fundos de achados (cozinha, lavanderia, quarto, escritório, varanda) e 3 de réveillon (champanhe dourado, sacada com fogos, mesa verde e dourado); o réveillon deixou de usar o fundo de achados.
 - Decidido (IA): fundos claros demais (banheiro bege, mesa prateada) ficaram de fora, porque o título cream/dourado some neles. Fundo novo precisa ser escuro ou de cor média.
