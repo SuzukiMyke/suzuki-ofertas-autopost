@@ -123,7 +123,7 @@ def test_temas_com_fundo_citam_so_arquivos_que_existem():
     for nome, cfg in pc.TEMAS.items():
         for caminho, _ in cfg.get("fundos", []):
             assert Path(caminho).exists(), (nome, caminho)
-    assert len(pc.TEMAS["reveillon"]["fundos"]) >= 3 and len(pc.FUNDOS_SEM_TEMA) >= 6
+    assert len(pc.TEMAS["reveillon"]["fundos"]) >= 3 and len(pc.FUNDOS_SEM_TEMA) >= 5
 
 
 def test_fundos_nao_repetem_entre_posts_seguidos(tmp_path, monkeypatch):

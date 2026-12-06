@@ -25,6 +25,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 - Decidido (IA): fundos claros demais (banheiro bege, mesa prateada) ficaram de fora, porque o título cream/dourado some neles. Fundo novo precisa ser escuro ou de cor média.
 - Pendente: mais fundos de achados (ideal ~14, hoje 6) e de escolar (janeiro); renovar de tempos em tempos. O Gemini às vezes põe balão em forma de número (ano): conferir antes de salvar.
 
+## 2026-12-06 · local (fundos de capa com tema de compra, no lugar dos cenários de casa)
+- Feito: o dono achou estranho capa com cozinha/quarto ("tinha que ser algo de oferta, compra"). Troquei os 5 fundos de casa por 4 de compra, feitos no Gemini: caixas de entrega com sacola amarela, carrinho de compras, caixa de presente com etiquetas em branco, três sacolas lisas (azul marinho/royal/petróleo, amarelo e vermelho da marca). Capas de teste conferidas: título legível nos quatro.
+- Regra para novos fundos: tema compra/oferta/entrega, sem texto nem marca, metade de cima lisa e escura, sem pessoas. Os de réveillon (champanhe, sacada, mesa verde) ficaram; dois mostram taças: perguntei ao dono se prefere trocar.
+- Pendente: ampliar o conjunto (hoje 5 de achados contando o antigo) para não repetir por semanas; escolar (janeiro) sem fundo próprio.
+
 ## 2026-12-05 · local (posts de cupom: lista do ML, cupons da Shopee e cupom esgotado)
 - Feito: `ofertas/cupons.py`. Lista de cupons do ML vira post do dono (arte do canal dele + link da lista dele); cupons da Shopee viram post com os 2 links de resgate dele (que tambem entram em todo post de produto da Shopee); "cupom esgotado" e avisado como resposta ao post original, so para cupons que o canal postou. Post de produto do ML com cupom sai no formato do dono. Testado nos ~3200 posts dos 4 canais.
 - Decidido (dono): trocar os links de lista por um link so (a lista dele). Os links "Valido na lista" dos outros afiliados nao podem ser convertidos: abrem o perfil social e a lista do outro afiliado, com a tag dele. Avisar esgotado, ja que a operacao e automatica.
