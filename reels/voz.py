@@ -8,8 +8,9 @@ import sys
 import wave
 from pathlib import Path
 
-# Ritmo rápido e animado (voz da marca, decisão do dono em 02/12/2026): 1.0 = velocidade normal do Piper. VOZ_VELOCIDADE ajusta (1.0 a 1.35).
-VELOCIDADE_PADRAO = 1.15
+# Ritmo rápido e animado (voz da marca, decisão do dono em 02/12/2026; 06/12: "está muito pausada", subiu de 1.15 para 1.25 e as pausas entre frases ficaram curtas).
+# 1.0 = velocidade normal do Piper. VOZ_VELOCIDADE ajusta (1.0 a 1.35).
+VELOCIDADE_PADRAO = 1.25
 
 
 class VozIndisponivel(RuntimeError):
@@ -53,7 +54,9 @@ def _piper(texto: str, destino: Path) -> None:
     if not m:
         raise VozIndisponivel("voz Piper não instalada (PIPER_MODELO)")
     try:
-        r = subprocess.run([sys.executable, "-m", "piper", "--model", str(m), "--output_file", str(destino)],
+        r = subprocess.run([sys.executable, "-m", "piper", "--model", str(m), "--output_file", str(destino),
+                            "--length-scale", "0.92", "--sentence-silence", "0.08",
+                            "--noise-scale", "0.75", "--noise-w-scale", "0.9"],     # mais variação de entonação (menos "lendo roteiro")
                            input=texto, text=True, capture_output=True, timeout=180)
     except (OSError, subprocess.SubprocessError) as e:
         raise VozIndisponivel(f"Piper falhou: {type(e).__name__}") from None

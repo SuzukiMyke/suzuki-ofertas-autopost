@@ -39,12 +39,14 @@ def _sem_voz(texto, destino):
 
 def test_gancho_so_diz_numeros_verdadeiros():
     ofs = _ofertas()
-    assert roteiro.gancho(ofs) == "3 achados por menos de R$ 60"
+    assert roteiro.gancho(ofs, 0) == "Achados do dia"
     assert roteiro.teto_redondo([60.0]) == 70 and roteiro.teto_redondo([9.9]) == 10      # sempre acima do maior preço
     seg = roteiro.montar(ofs, "OFERTA")
     assert [t for t, _ in seg] == ["gancho", "produto", "produto", "produto", "final"]
-    assert seg[1][1].endswith("para bater vitaminas e sucos.") and "5 por cento" not in seg[2][1]   # desconto pequeno não é falado
-    assert "30 por cento" in seg[3][1] and seg[4][1].startswith("Comente OFERTA")
+    assert "É pra bater vitaminas e sucos." in seg[1][1] and "Tá saindo por R$ 49,90, com 40 por cento de desconto!" in seg[1][1]
+    assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50!" in seg[2][1]      # desconto pequeno não é falado
+    assert seg[3][1].startswith("E pra fechar:") and "30 por cento" in seg[3][1]
+    assert seg[4][1].startswith("Gostou? Comenta OFERTA") and "alteração" not in seg[4][1]     # o aviso não é falado
 
 
 def test_legenda_palavra_por_palavra(tmp_path):
@@ -88,7 +90,7 @@ def test_para_voz_troca_so_o_dinheiro_e_a_legenda_fica_intacta():
     assert roteiro.para_voz("R$ 1 e R$ 1,01") == "um real e um real e um centavo"
     assert roteiro.para_voz("com 40 por cento de desconto") == "com 40 por cento de desconto"
     seg = roteiro.montar([{"id": str(i), "titulo": f"Produto {i}", "preco": 1000.0 + i * 100, "desconto_pct": 0} for i in range(3)], "OFERTA")
-    assert "R$" in seg[0][1] and "reais" not in seg[0][1]    # o texto da tela mantém o formato com R$
+    assert "R$" not in seg[0][1] and not any(c.isdigit() for c in seg[0][1])    # a capa não traz número (dono, 06/12/2026)
 
 
 def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
@@ -98,7 +100,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert "R$" not in recebidos[0] and "reais" in recebidos[0] and "mil" in recebidos[0]
+    assert recebidos[0].startswith("Bora ver as ofertas") and "R$" not in recebidos[0]     # a capa falada é um convite, sem valor
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):
@@ -122,3 +124,25 @@ def test_sintetizar_chama_o_piper_e_depois_acelera(monkeypatch, tmp_path):
     monkeypatch.setattr(voz, "_piper", lambda t, d: (_ for _ in ()).throw(voz.VozIndisponivel("sem voz")))
     with pytest.raises(voz.VozIndisponivel):
         voz.sintetizar("x", tmp_path / "t.wav")
+
+
+def test_foto_pequena_enche_o_quadro_do_reel_em_movimento():
+    from reels.listao import _quadrado
+    q = _quadrado(Image.new("RGB", (300, 300), (200, 30, 30)))
+    assert q.size == (1500, 1500) and q.getpixel((20, 750))[0] > 150      # a borda é foto, não faixa de cor
+
+
+def test_titulo_sem_acento_ganha_acento_para_a_voz_e_a_legenda():
+    assert roteiro.acentuar("Porta Sabonete Liquido") == "Porta Sabonete Líquido"
+    assert roteiro.acentuar("ESCOVA ELETRICA portatil") == "ESCOVA ELÉTRICA portátil"
+    assert roteiro.acentuar("Led Papai Noel") == "Led Papai Noel"                   # o que não está na lista fica como está
+    o = {"id": "z", "titulo": "Sabonete Liquido Natal", "preco": 19.9, "desconto_pct": 0}
+    assert "Líquido" in roteiro.fala_produto(o) and "Tá saindo por R$ 19,90!" in roteiro.fala_produto(o)
+
+
+def test_fala_de_conversa_muda_a_abertura_e_so_usa_dados_reais():
+    o = {"id": "q", "titulo": "Escova Secadora", "preco": 59.5, "desconto_pct": 0}
+    falas = [roteiro.fala_produto(o, i, 4) for i in (1, 2, 3, 4)]
+    assert len({f.split(":")[0] for f in falas}) == 4                      # aberturas diferentes, não soa lista lida
+    assert all("!" in f and "melhor" not in f.lower() for f in falas)
+    assert roteiro.fala_gancho("Achados do dia") == "Bora ver os achados do dia!" and roteiro.fala_gancho("Ofertas de hoje") == "Bora ver as ofertas de hoje!"

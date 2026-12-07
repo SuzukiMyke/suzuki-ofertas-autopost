@@ -2,11 +2,13 @@
 Nunca inventa característica, medida nem promessa.
 
 Tema do listão = o que conseguimos de verdade, no MESMO PATAMAR de preço (decisão do dono, 02/12/2026): nada de 3 produtos baratos
-+ 1 caro "para fechar o valor". O gancho diz o teto de cada produto (barato) ou quanto cabe no total (mais caro)."""
++ 1 caro "para fechar o valor". A capa não traz número: "Achados do dia" (barato) ou "Ofertas do dia" (mais caro)."""
 import math
 import re
+from datetime import date
 
 from artes.estilos import nome_exibicao
+from artes.render import reais
 
 RAZAO_MAX = 5.0        # o mais caro não passa de 5x o mais barato (mesmo patamar)
 TETO_ATE = 100.0       # até este preço por produto o gancho fala "por menos de R$ X" (cada um); acima, fala do total ("cabem em R$ Y")
@@ -57,37 +59,76 @@ def substantivo(precos: list[float]) -> str:
     return "achados" if max(precos) <= TETO_ATE else "ofertas"
 
 
-def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
-    """tipo 'ate' = "N achados por menos de R$ X" (X acima do mais caro; para produtos baratos);
-    tipo 'soma' = "N ofertas que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto.
-    A palavra segue o preço: 'achados' (barato) ou 'ofertas' (mais caro)."""
+TITULOS_ACHADOS = ["Achados do dia", "TOP achados do dia", "Achados baratinhos do dia"]   # só para produtos baratos (até R$ 100 cada)
+TITULOS_OFERTAS = ["Ofertas do dia", "TOP ofertas do dia", "Ofertas de hoje"]              # acima disso nunca é "achado"
+
+
+def gancho(ofertas: list[dict], variante: int | None = None) -> str:
+    """Capa do Reel SEM número nem teto de preço (decisão do dono, 06/12/2026: "vamos parar de quantificar na capa").
+    Barato (até R$ 100 cada): "Achados do dia" e variações; mais caro: "Ofertas do dia". A palavra segue o preço.
+    Nunca "melhores" (só com critério provado) nem número inventado. `variante` escolhe o título; sem ele, alterna por dia."""
     erros = problemas_listao(ofertas)
     if erros:
         raise ValueError("gancho recusado: " + "; ".join(erros))
-    precos = [o["preco"] for o in ofertas]
-    tipo = tipo or ("ate" if max(precos) <= TETO_ATE else "soma")
-    coisa = substantivo(precos)
-    if tipo == "soma":
-        return f"{len(ofertas)} {coisa} que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
-    return f"{len(ofertas)} {coisa} por menos de R$ {_num(teto_redondo(precos))}"
+    titulos = TITULOS_ACHADOS if substantivo([o["preco"] for o in ofertas]) == "achados" else TITULOS_OFERTAS
+    v = date.today().toordinal() if variante is None else variante
+    return titulos[v % len(titulos)]
 
 
-def fala_produto(o: dict) -> str:
-    nome = nome_exibicao(o)
-    if o.get("uso"):
-        return f"{nome}, {o['uso']}."
+# Títulos de loja vêm sem acento e a voz erra a pronúncia (dono, 06/12/2026: "líquido está sem acento"). Só palavras seguras; ampliar quando aparecer outra.
+ACENTOS = {"liquido": "líquido", "liquida": "líquida", "eletrica": "elétrica", "eletrico": "elétrico", "pratico": "prático", "pratica": "prática",
+           "portatil": "portátil", "automatico": "automático", "automatica": "automática", "magico": "mágico", "magica": "mágica",
+           "decoracao": "decoração", "iluminacao": "iluminação", "organizacao": "organização", "descartavel": "descartável",
+           "lavavel": "lavável", "recarregavel": "recarregável", "dobravel": "dobrável", "aco": "aço", "agua": "água", "cafe": "café",
+           "tecnologia": "tecnologia", "ultimo": "último", "unico": "único", "facil": "fácil", "util": "útil", "plastico": "plástico",
+           "eletronico": "eletrônico", "domestico": "doméstico", "infantil": "infantil", "caes": "cães", "pe": "pé", "tenis": "tênis"}
+
+
+def acentuar(texto: str) -> str:
+    def troca(m):
+        w = m.group(0)
+        novo = ACENTOS.get(w.lower())
+        if not novo:
+            return w
+        return novo.upper() if w.isupper() and len(w) > 1 else (novo[0].upper() + novo[1:] if w[0].isupper() else novo)
+    return re.sub(r"[A-Za-zÀ-ÿ]+", troca, texto)
+
+
+ABERTURAS_MEIO = ["Olha só esse:", "Agora esse aqui:", "Bora pro próximo:"]
+PRECOS_FALA = ["Tá saindo por {p}", "Sai por {p}", "Por {p}"]
+
+
+def fala_produto(o: dict, i: int = 1, n: int = 3) -> str:
+    """Fala de conversa (dono, 06/12/2026: "parece que o cara tá lendo um roteiro"): abertura que muda, frases curtas, exclamação.
+    Só dados reais: nome, frase de uso já filtrada, preço e desconto da API. Nada de característica inventada nem elogio com número."""
+    abertura = "Esse aqui, ó:" if i == 1 else ("E pra fechar:" if i == n else ABERTURAS_MEIO[(i - 2) % len(ABERTURAS_MEIO)])
+    partes = [f"{abertura} {acentuar(nome_exibicao(o))}!"]
+    uso = (o.get("uso") or "").strip().rstrip(".")
+    if uso:
+        uso = acentuar(uso)
+        partes.append(f"É pra {uso[5:]}." if uso.lower().startswith("para ") else f"{uso[0].upper()}{uso[1:]}.")
+    preco = PRECOS_FALA[(i - 1) % len(PRECOS_FALA)].format(p=reais(o["preco"]))
     if o.get("desconto_pct", 0) >= 10:
-        return f"{nome}, com {round(o['desconto_pct'])} por cento de desconto."
-    return f"{nome}."
+        preco += f", com {round(o['desconto_pct'])} por cento de desconto"
+    partes.append(preco + "!")
+    return " ".join(partes)
+
+
+def fala_gancho(titulo: str) -> str:
+    """O título na tela é seco ("Achados do dia"); a voz fala como convite."""
+    artigo = "os" if "achados" in titulo.lower() else "as"
+    return f"Bora ver {artigo} {titulo[0].lower()}{titulo[1:]}!"
 
 
 def fechamento(palavra: str) -> str:
-    return f"Comente {palavra} que eu te mando os links."
+    return f"Gostou? Comenta {palavra} que eu te mando os links!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
-    """[(tipo, texto)]: 'gancho', 'produto' (um por oferta) e 'final'."""
-    return [("gancho", gancho(ofertas))] + [("produto", fala_produto(o)) for o in ofertas] + [("final", fechamento(palavra))]
+    """[(tipo, texto)]: 'gancho' (o título da tela), 'produto' (um por oferta, a fala) e 'final'."""
+    n = len(ofertas)
+    return ([("gancho", gancho(ofertas))] + [("produto", fala_produto(o, i, n)) for i, o in enumerate(ofertas, 1)]
+            + [("final", fechamento(palavra))])
 
 
 # ---------- texto para a VOZ: valores por extenso (a legenda continua mostrando "R$ 3.100") ----------
