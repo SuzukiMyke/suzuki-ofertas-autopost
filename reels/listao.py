@@ -6,16 +6,17 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from montar_post_cena import AMARELO, AZUL, W, fonte
+from artes.carrossel import _logo, _quebrar
 from artes.estilos import nome_exibicao
 from artes.render import reais
 from reels import legenda, roteiro, voz
 from reels.reel import FADE, FPS, H, quadro_final, quadro_gancho, quadro_produto
 
 FONTES_DIR = Path("/usr/share/fonts/opentype/inter")
-MIN_GANCHO, MIN_PRODUTO, MIN_FINAL = 2.4, 3.4, 2.8
+MIN_GANCHO, MIN_PRODUTO, MIN_FINAL = 2.6, 4.2, 2.8   # produto: 2 cortes de ~2 s
 RECUO_FALA = 0.15   # a fala começa um instante depois da cena
 
 
@@ -37,11 +38,11 @@ def sobreposicao_produto(o: dict, i: int, n: int) -> Image.Image:
     fr = fonte("Inter-Black.otf", 34)
     d.rounded_rectangle([W - 56 - 150, 430, W - 56, 498], 34, fill=(1, 30, 80, 215))
     d.text((W - 56 - 75, 464), f"{i} / {n}", font=fr, fill="white", anchor="mm")
-    fp = fonte("Inter-Black.otf", 96)
+    fp = fonte("Inter-Black.otf", 52)       # selo de preço PEQUENO: o Reel não é panfleto (dono, 06/12/2026)
     preco = reais(o["preco"])
     wp = d.textlength(preco, font=fp)
-    d.rounded_rectangle([56, 1160, 56 + wp + 70, 1300], 36, fill=AMARELO)
-    d.text((56 + 35, 1232), preco, font=fp, fill=AZUL, anchor="lm")
+    d.rounded_rectangle([56, 1580, 56 + wp + 56, 1668], 30, fill=(255, 255, 255, 235))
+    d.text((56 + 28, 1624), preco, font=fp, fill=AZUL, anchor="lm")
     return img
 
 
@@ -49,6 +50,53 @@ def _cena_foto(png: Path, dur: float, saida: Path) -> None:
     frames = round((dur + FADE) * FPS)
     _ffmpeg(["-i", str(png), "-vf", f"scale={W}:{H},zoompan=z='min(zoom+0.0005,1.07)':d={frames}:s={W}x{H}:fps={FPS},setsar=1,format=yuv420p",
              "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", str(FPS), "-an", str(saida)])
+
+
+def camada_gancho(titulo: str) -> Image.Image:
+    """Título grande no alto, sobre um escurecido, e o logo pequeno: vai POR CIMA da primeira foto em movimento."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    cam = Image.new("RGBA", (W, 900))
+    dc = ImageDraw.Draw(cam)
+    for y in range(900):
+        dc.line([(0, y), (W, y)], fill=(1, 30, 80, int(225 * (1 - y / 900) ** 1.4)))
+    img.alpha_composite(cam, (0, 0))
+    d = ImageDraw.Draw(img)
+    f = fonte("Inter-Black.otf", 104)
+    linhas = _quebrar(d, titulo, f, W - 140)[:4]
+    for i, l in enumerate(linhas):
+        d.text((W / 2, 250 + i * 124), l, font=f, fill="white", anchor="mm", stroke_width=5, stroke_fill=(1, 45, 107, 255))
+    _logo(img, W - 56 - 150, 1700, 150)
+    return img
+
+
+def _quadrado(foto: Image.Image, lado: int = 1500) -> Image.Image:
+    """Foto inteira dentro de um quadrado (sem cortar nem deformar); o que sobra nas bordas é a própria foto desfocada."""
+    f = foto.convert("RGB")
+    q = ImageOps.fit(f, (lado, lado), Image.LANCZOS).filter(ImageFilter.GaussianBlur(40))
+    f = ImageOps.contain(f, (lado, lado), Image.LANCZOS)     # também AUMENTA foto pequena, para encher o quadro
+    q.paste(f, ((lado - f.width) // 2, (lado - f.height) // 2))
+    return q
+
+
+def _cena_movimento(foto: Image.Image, camada: Path, dur: float, saida: Path, tmp: Path, variante: int = 0) -> None:
+    """Cena sem parada: fundo desfocado da própria foto + foto em zoom lento, e um CORTE no meio para um plano mais
+    fechado (outro recorte e outro sentido de movimento). `variante` alterna o lado para cada produto não repetir."""
+    png = tmp / f"mov{saida.stem}.png"
+    _quadrado(foto).save(png)
+    frames = round((dur + FADE) * FPS)
+    a = frames // 2
+    b = frames - a
+    sinal = 1 if variante % 2 == 0 else -1
+    z1 = f"z='1.0+0.0014*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+    z2 = f"z='1.45+0.0010*on':x='iw/2-(iw/zoom/2)+({sinal}*on*1.2)':y='ih/2-(ih/zoom/2)-on*0.6'"
+    fc = (f"[0:v]split=3[a][b][c];"
+          f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=45:6,eq=brightness=-0.15,setsar=1,format=yuv420p[bg];"
+          f"[b]zoompan={z1}:d={a}:s=1000x1000:fps={FPS}[f1];"
+          f"[c]zoompan={z2}:d={b}:s=1000x1000:fps={FPS}[f2];"
+          f"[f1][f2]concat=n=2:v=1:a=0,setsar=1[fg];"
+          f"[bg][fg]overlay=40:460,format=yuv420p[m];[m][1:v]overlay=0:0,format=yuv420p[v]")
+    _ffmpeg(["-i", str(png), "-i", str(camada), "-filter_complex", fc, "-map", "[v]", "-frames:v", str(frames),
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", str(FPS), "-an", str(saida)])
 
 
 def _cena_clipe(clipe: Path, camada: Path, dur: float, saida: Path) -> None:
@@ -59,7 +107,7 @@ def _cena_clipe(clipe: Path, camada: Path, dur: float, saida: Path) -> None:
 
 
 def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, destino: Path,
-                  clipes: dict[str, Path] | None = None, sintetizar=voz.sintetizar) -> tuple[Path, bool]:
+                  clipes: dict[str, Path] | None = None, sintetizar=voz.sintetizar, movimento: bool = True) -> tuple[Path, bool]:
     """Devolve (arquivo, com_voz). `clipes`: {id da oferta: arquivo de vídeo do produto em uso}."""
     clipes = clipes or {}
     seg = roteiro.montar(ofertas, palavra)
@@ -88,14 +136,21 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
         for k, (tipo, texto) in enumerate(seg):
             png, mp4 = tmp / f"q{k}.png", tmp / f"c{k}.mp4"
             if tipo == "gancho":
-                quadro_gancho(texto).save(png); _cena_foto(png, dur[k], mp4)
+                if movimento:
+                    camada_gancho(texto).save(png); _cena_movimento(fotos[0], png, dur[k], mp4, tmp, 1)
+                else:
+                    quadro_gancho(texto).save(png); _cena_foto(png, dur[k], mp4)
             elif tipo == "final":
-                quadro_final(palavra).save(png); _cena_foto(png, dur[k], mp4)
+                qf = quadro_final(palavra).convert("RGBA")
+                ImageDraw.Draw(qf).text((W / 2, 1760), "Preço sujeito a alteração", font=fonte("Inter-Black.otf", 38), fill="white", anchor="mm")
+                qf.convert("RGB").save(png); _cena_foto(png, dur[k], mp4)
             else:
                 o, f = ofertas[k - 1], fotos[k - 1]
                 clipe = clipes.get(o["id"])
                 if clipe and Path(clipe).exists():
                     sobreposicao_produto(o, k, n).save(png); _cena_clipe(Path(clipe), png, dur[k], mp4)
+                elif movimento:
+                    sobreposicao_produto(o, k, n).save(png); _cena_movimento(f, png, dur[k], mp4, tmp, k)
                 else:
                     quadro_produto(o, f, k, n, compacto=True).convert("RGB").save(png); _cena_foto(png, dur[k], mp4)
             cenas.append(mp4)

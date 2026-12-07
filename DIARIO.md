@@ -9,6 +9,10 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 ## 2026-12-06 - Aviso de cupom de resgate (Nerd Ofertas) não vira produto (sessão do conversor)
 - O post "Próximo Cupom 20% OFF Mercado Livre / Resgate válido até 23h59 / Tutorial" (link meli.la do app) saiu como "Uber Gift Card R$ 50" com o texto do cupom: o conversor tratou o link da campanha como produto. Agora, no monitor, post sem preço com "resgate"/"tutorial" + cupom é ignorado (log: "aviso de cupom de resgate: ignorado"). **Pendente (dono):** definir se esses avisos devem sair no nosso canal (e com qual link/imagem nossa).
 
+## 2026-12-06 · local (Reel base em movimento implementado, aguarda ok do dono)
+- `reels/listao.py`: gancho e produtos agora em movimento (fundo desfocado da própria foto, zoom lento e CORTE para plano fechado no meio de cada produto), selo de preço pequeno (sem tarja grande) e "Preço sujeito a alteração" no fecho. `movimento=False` volta ao estilo antigo; clipes de IA continuam entrando no lugar da foto. Só `previa_listao.py` usa isso (prévia no Telegram, nada publica). Testes: 23 passando (`tests/test_listao*.py`, `tests/test_reels.py`).
+- Prévia local de 20 s com 3 produtos reais do cache (preços de exemplo). **Pendente (dono):** aprovar o visual; depois eu gero a prévia no servidor com produtos e preços da API, com voz Piper, e só então liga no fluxo diário (1 Reel por dia).
+
 ## 2026-12-06 · local (Reels: decisões e desenho do Reel base)
 - Decidido pelo dono: **1 Reel por dia** (não 3); Reel não pode ser "panfleto"; clipe de IA só com custo avisado antes. Canva (plano atual) esgotou o limite de IA com 2 clipes; vidIQ rende ~3 clipes/mês e está zerado até 02/01. A API de afiliado da Shopee não traz vídeo (conferido).
 - Desenho do Reel base sem IA e pesquisa de IA de vídeo (Kling/Seedance/Wan/Veo, preços aproximados) em `conhecimento/2026-12-06-desenho-reel-base-1-por-dia.md`. Regra "produto nunca se mexe sozinho" na skill `reel-listao`.

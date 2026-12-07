@@ -122,3 +122,9 @@ def test_sintetizar_chama_o_piper_e_depois_acelera(monkeypatch, tmp_path):
     monkeypatch.setattr(voz, "_piper", lambda t, d: (_ for _ in ()).throw(voz.VozIndisponivel("sem voz")))
     with pytest.raises(voz.VozIndisponivel):
         voz.sintetizar("x", tmp_path / "t.wav")
+
+
+def test_foto_pequena_enche_o_quadro_do_reel_em_movimento():
+    from reels.listao import _quadrado
+    q = _quadrado(Image.new("RGB", (300, 300), (200, 30, 30)))
+    assert q.size == (1500, 1500) and q.getpixel((20, 750))[0] > 150      # a borda é foto, não faixa de cor
