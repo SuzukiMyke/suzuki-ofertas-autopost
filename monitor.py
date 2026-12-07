@@ -63,6 +63,24 @@ def mensagem_para_dict(msg) -> dict:
             "reply_markup": {"inline_keyboard": [botoes]} if botoes else {}}
 
 
+LOJAS_SEM_FOTO = ("magalu", "netshoes", "awin")   # sem API: a foto oficial vem da prévia do link no Telegram
+
+
+async def foto_da_loja(cliente, url: str, nome: str) -> str | None:
+    """Foto oficial do produto: a prévia que o próprio Telegram monta para o link (og:image da página da loja). A Magalu
+    barra o nosso servidor com captcha (não contornamos); o Telegram abre o link como qualquer usuário."""
+    from telethon.tl.functions.messages import GetWebPageRequest
+    try:
+        r = await cliente(GetWebPageRequest(url=url, hash=0))
+        pagina = getattr(r, "webpage", r)
+        foto = getattr(pagina, "photo", None)
+        if not foto:
+            return None
+        return await cliente.download_media(foto, file=str(imagem_post.pasta() / f"loja_{nome}.jpg"))
+    except Exception:
+        return None
+
+
 def _rodar(log) -> None:
     from telethon import TelegramClient, events
 
@@ -121,6 +139,12 @@ def _rodar(log) -> None:
                 m = mensagem_para_dict(msg)
                 if not links_de_loja(m):
                     return
+            for u in links_de_loja(m):   # lojas sem API (Magalu...): foto oficial pela prévia do Telegram, de reserva da do post
+                if encaminhar.loja(u) in LOJAS_SEM_FOTO:
+                    m["foto_loja_local"] = await foto_da_loja(cliente, u, f"{evento.chat_id}_{evento.id}")
+                    if not m["foto_loja_local"]:
+                        log(f"monitor: sem foto oficial na prévia do link ({encaminhar.loja(u)})")
+                    break
             if msg.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
                 try:
                     m["foto_local"] = await msg.download_media(

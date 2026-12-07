@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Magalu/Netshoes/Awin: foto oficial pela prévia do Telegram (sessão do conversor)
+- Dono: posts da Magalu saíam só com texto (a imagem do post tem logo de outro canal, e essas lojas não têm API com foto). A Magalu mostra captcha ao servidor (não contornamos). Agora o monitor pede ao Telegram a prévia do link (`GetWebPage`, og:image da loja) e usa essa foto quando a do post não serve. Se a prévia não trouxer foto, o log diz "sem foto oficial na prévia do link" e o post ainda sai só texto. **Não testado ao vivo**: conferir no próximo post da Magalu; se o log reclamar, pensar em outra fonte de foto.
+
 ## 2026-12-07 - Amazon: cupom da página não gera mais tanta confirmação, e o SIM posta o preço do post (sessão do conversor)
 - Dono: a API da Amazon não considera o cupom da página, então o monitor achava o preço do post "errado" e pedia SIM/NÃO demais; e ao tocar SIM saía o preço cheio. Agora, para a Amazon, vale o preço do post até 70% abaixo do da API (`CUPOM_MAX_AMAZON = 0.30`; outras lojas seguem 40%), e quando ainda pergunta (desconto maior ou preço que mudou), a prévia já mostra o preço do post e o SIM publica exatamente esse. Outras lojas: o SIM segue postando o preço da loja. Testes novos.
 

@@ -402,3 +402,13 @@ def test_amazon_com_desconto_enorme_pergunta_e_o_sim_posta_o_preco_do_post(bot, 
     assert "Por R$ 20,00" in texto   # a prévia já mostra o que vai sair
     encaminhar.decidir("fs", chave, "c1", 5, None)
     assert "Por R$ 20,00" in bot["canal"][0][1] and "100,00" not in bot["canal"][0][1]
+
+
+def test_magalu_sem_foto_do_post_usa_a_foto_oficial_achada_pelo_monitor(bot, monkeypatch):
+    monkeypatch.setitem(encaminhar.CONVERSORES, "magalu", lambda url: {
+        "fonte": "magalu", "id": "241869700", "titulo": None, "foto": None, "preco": None, "preco_original": None,
+        "link_afiliado": "https://www.magazinevoce.com.br/magazinemykesuzuki/tv/p/241869700/", "confia_no_post": True})
+    texto = "Smart TV 55\n🔥 R$ 2.399 no Pix\nhttps://www.magazinevoce.com.br/outra/tv/p/241869700/"
+    m = {"text": texto, "foto_loja_local": "/tmp/loja_oficial.jpg"}
+    assert encaminhar.processar(m, automatico=True) == "postado"
+    assert bot["canal"][0][2] == ["/tmp/loja_oficial.jpg"]
