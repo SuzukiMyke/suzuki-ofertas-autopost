@@ -85,3 +85,18 @@ def test_encaminhado_manual_continua_perguntando(bot, monkeypatch):
 
 def test_monitor_sem_limite_por_hora_no_config():
     assert encaminhar._config_monitor()["max_por_hora"] == 0   # decisão do dono, 06/12/2026
+
+
+def test_foto_oficial_resolve_o_encurtador_e_pede_a_previa_da_loja(monkeypatch):
+    import asyncio
+    pedidas = []
+
+    async def fake(cliente, url, nome):
+        pedidas.append(url)
+        return "/tmp/loja.jpg" if "magazineluiza" in url else None
+    monkeypatch.setattr(monitor, "foto_da_loja", fake)
+    monkeypatch.setattr(monitor.encaminhar, "cadeia", lambda u: [u])
+    monkeypatch.setattr(monitor.encaminhar, "melhor_da_cadeia", lambda c: ("magalu", "https://www.magazineluiza.com.br/jogo/p/241923300/"))
+    m = {"text": "Jogo\nhttps://ofertou.ai/qcWr-Magalu"}
+    assert asyncio.run(monitor.foto_oficial(None, m, "x")) == "/tmp/loja.jpg"
+    assert pedidas == ["https://www.magazineluiza.com.br/jogo/p/241923300/"]

@@ -81,6 +81,28 @@ async def foto_da_loja(cliente, url: str, nome: str) -> str | None:
         return None
 
 
+async def foto_oficial(cliente, m: dict, nome: str, log=print) -> str | None:
+    """Lojas sem API (Magalu, Netshoes, Awin): foto oficial pela prévia do Telegram. O link do post costuma ser um
+    encurtador (ofertou.ai...): abre até a loja e pede a prévia da página final; se não vier foto, tenta o link original."""
+    loop = asyncio.get_running_loop()
+    for u in links_de_loja(m):
+        tipo, alvo = encaminhar.loja(u), u
+        if tipo == "encurtador":
+            try:
+                tipo, alvo = await loop.run_in_executor(None, lambda: encaminhar.melhor_da_cadeia(encaminhar.cadeia(u)))
+            except Exception:
+                tipo = None
+        if tipo not in LOJAS_SEM_FOTO:
+            continue
+        for tentativa in dict.fromkeys([alvo, u]):
+            foto = await foto_da_loja(cliente, tentativa, nome)
+            if foto:
+                return foto
+        log(f"monitor: sem foto oficial na prévia do link ({tipo})")
+        return None
+    return None
+
+
 def _rodar(log) -> None:
     from telethon import TelegramClient, events
 
@@ -139,12 +161,7 @@ def _rodar(log) -> None:
                 m = mensagem_para_dict(msg)
                 if not links_de_loja(m):
                     return
-            for u in links_de_loja(m):   # lojas sem API (Magalu...): foto oficial pela prévia do Telegram, de reserva da do post
-                if encaminhar.loja(u) in LOJAS_SEM_FOTO:
-                    m["foto_loja_local"] = await foto_da_loja(cliente, u, f"{evento.chat_id}_{evento.id}")
-                    if not m["foto_loja_local"]:
-                        log(f"monitor: sem foto oficial na prévia do link ({encaminhar.loja(u)})")
-                    break
+            m["foto_loja_local"] = await foto_oficial(cliente, m, f"{evento.chat_id}_{evento.id}", log)
             if msg.photo:   # imagem do post: o conversor decide se reaproveita (sem logo de outro canal)
                 try:
                     m["foto_local"] = await msg.download_media(
