@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (estudo: live de automação e FFmpeg com Codex)
+- Feito: nota `conhecimento/2026-12-06-live-automacao-e-ffmpeg-com-agente.md` (2 vídeos, UMA FONTE; da live de 92 min li só trechos). Útil: "crítico" que dá nota ao roteiro antes de entregar (gancho 8+, reescreve até 3x, senão avisa o humano) e FFmpeg com agente (comprimir, tirar ruído, volume, cortar silêncio).
+- Pendente (dono): se quer o crítico de nota na prévia do Reel/carrossel (mexe no que ele vê, então só com ok). Nenhum código mudou.
+
 ## 2026-12-06 · local (teste do Remotion para o Reel base)
 - Feito (a pedido do dono): molde de Reel no Remotion em `experimentos/remotion-reel/` (não usado pelo servidor). Render de 19 s em 32 s, custo zero; trocar o JSON de produtos/preços gerou outro Reel com o mesmo molde. Licença conferida: grátis até 3 pessoas. Resultado e limites na nota `2026-12-06-videos-de-ia-com-agente-codex-remotion-para-reels.md`.
 - Pendente (dono): decidir se o Remotion vira o gerador do Reel base (exige Node + Chromium no servidor, só com o dono presente) ou se seguimos no FFmpeg/Pillow.
