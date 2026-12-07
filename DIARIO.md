@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 - Aviso de cupom de resgate (Nerd Ofertas) não vira produto (sessão do conversor)
+- O post "Próximo Cupom 20% OFF Mercado Livre / Resgate válido até 23h59 / Tutorial" (link meli.la do app) saiu como "Uber Gift Card R$ 50" com o texto do cupom: o conversor tratou o link da campanha como produto. Agora, no monitor, post sem preço com "resgate"/"tutorial" + cupom é ignorado (log: "aviso de cupom de resgate: ignorado"). **Pendente (dono):** definir se esses avisos devem sair no nosso canal (e com qual link/imagem nossa).
+
 ## 2026-12-06 · local (avisos de cupom esgotado juntos viram um post só)
 - Feito: o monitor espera 30 s (`MONITOR_JANELA_ESGOTADO_S`) ao ver um "CUPOM X ESGOTADO" e junta os que chegarem nesse intervalo em UM post ("CUPONS X e Y ESGOTADOS"), respondendo ao post mais antigo dos cupons. Veio de 2 posts seguidos (4UMELI e MELIB5) às 20:48.
 - Pendente: só vale para avisos que chegam em até 30 s um do outro.

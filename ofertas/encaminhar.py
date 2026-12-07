@@ -117,6 +117,7 @@ def titulo_do_texto(texto: str) -> str | None:
     return next((c for c in candidatas if not c.isupper()), candidatas[0] if candidatas else None)
 
 
+_RESGATE = re.compile(r"(?i)\bresgat(e|ar)\b|tutorial")
 _CUPOM = re.compile(r"\bcupo[mn]s?\b|\bc[oó]digo\b", re.I)
 
 
@@ -278,6 +279,10 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
         cupons.registrar([chave], r.get("message_id"))
         avisar(f"✅ Cupons da Shopee postados: {_link_do_post(r)}")
         return "cupons da Shopee postados"
+    if automatico and not cupons.e_produto(texto) and _RESGATE.search(texto) and _CUPOM.search(texto):
+        # "Próximo Cupom 20% OFF ... Resgate válido até 23h59 + tutorial": o link é do app/campanha, não de produto. Antes virava
+        # um "Uber Gift Card" com o texto do cupom (06/12/2026). Fica de fora até o dono definir o formato do post de resgate.
+        return "aviso de cupom de resgate (sem produto): ignorado"
     return None
 
 
