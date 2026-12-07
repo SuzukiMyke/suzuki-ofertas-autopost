@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (estudo: 11 vídeos de vídeo com IA no Codex/Remotion)
+- Feito: nota `conhecimento/2026-12-06-videos-de-ia-com-agente-codex-remotion-para-reels.md`. Remotion (aberto, grátis, o agente monta o vídeo por código; o mesmo molde roda com preço/oferta novos) aparece em 3 criadores; plugins pagos (Topview, Pollo, Higgsfield) são UMA FONTE e com link de afiliado. O arquivo local era o carrossel das 5 regras, já estudado. As 2 lives da DIO (3 h) são aula de programação: só li a descrição.
+- Não seguir: postar 8/dia no automático, dar login das redes ao agente, "API ilimitada" revendida, voz clonada de político.
+- Pendente (dono): decidir se testamos o Remotion no Reel base (custo zero; precisa Node e conferir a licença) e a conta de API de vídeo. Nenhum código mudou.
+
 ## 2026-12-06 - Aviso de cupom de resgate (Nerd Ofertas) não vira produto (sessão do conversor)
 - O post "Próximo Cupom 20% OFF Mercado Livre / Resgate válido até 23h59 / Tutorial" (link meli.la do app) saiu como "Uber Gift Card R$ 50" com o texto do cupom: o conversor tratou o link da campanha como produto. Agora, no monitor, post sem preço com "resgate"/"tutorial" + cupom é ignorado (log: "aviso de cupom de resgate: ignorado"). **Pendente (dono):** definir se esses avisos devem sair no nosso canal (e com qual link/imagem nossa).
 
