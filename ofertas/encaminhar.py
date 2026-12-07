@@ -310,15 +310,14 @@ def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
                 regs.append(reg)
     if not feitos:
         return "esgotado de cupom que não postamos"
-    ids = [r["msg_id"] for r in regs if r.get("msg_id")]
     fotos = []
     for m in ms:   # a tela "o cupom esgotou" do ML; com logo/@ de outro canal sai só texto
         fotos = imagem_post.escolher(_foto_do_post(m), None) or []
         if fotos:
             break
     try:
-        tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(feitos), fotos or None,
-                                responder_a=min(ids) if ids else None)
+        # post solto (sem mencionar o post do cupom): foto + dizeres bastam (dono, 07/12/2026)
+        tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(feitos), fotos or None)
     except Exception as e:
         avisar(f"❌ Não consegui avisar que o cupom {', '.join(feitos)} esgotou: {e}")
         return f"erro ao avisar esgotado: {e}"
