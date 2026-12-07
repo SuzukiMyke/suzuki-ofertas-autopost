@@ -412,3 +412,17 @@ def test_magalu_sem_foto_do_post_usa_a_foto_oficial_achada_pelo_monitor(bot, mon
     m = {"text": texto, "foto_loja_local": "/tmp/loja_oficial.jpg"}
     assert encaminhar.processar(m, automatico=True) == "postado"
     assert bot["canal"][0][2] == ["/tmp/loja_oficial.jpg"]
+
+
+def test_preco_sem_rs_depois_de_de_e_por():
+    texto = ("AS CUMBUCA ETERNA BEM PARCELADINHA\n\nConjunto com 03 Bowls Tigelas de Inox c/ Tampa Electrolux\n"
+             "- aplique o cupom de R$26,51 no anuncio\n\nde 159,90 por 63,39\nem até 8x sem juros\nhttps://link.amazon/B01OBpXeE")
+    assert encaminhar.precos_do_texto(texto) == (159.9, 63.39)
+
+
+def test_amazon_post_com_cupom_no_anuncio_sai_com_o_preco_final(bot, monkeypatch):
+    _amazon(monkeypatch, 89.90)   # a API mostra o preço sem o cupom do anúncio
+    texto = "Bowls Electrolux\n- aplique o cupom de R$26,51 no anuncio\n\nde 159,90 por 63,39\nhttps://link.amazon/B01OBpXeE"
+    assert encaminhar.processar({"text": texto}, automatico=True) == "postado"
+    post = bot["canal"][0][1]
+    assert "Por R$ 63,39" in post and "De R$ 159,90" in post and "89,90" not in post

@@ -28,7 +28,9 @@ CUPOM_MAX_AMAZON = 0.30   # Amazon: a API só mostra o preço sem o cupom da pá
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter,
               "awin": parceiros.converter_awin, "netshoes": parceiros.converter_netshoes, "magalu": parceiros.converter_magalu}
 CUPOM_PROPRIO = "SUZUKI"   # cupom nominal do dono (Netshoes): vale no lugar do cupom do canal de origem
-_VALOR = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)")
+# "R$ 63,39" e também "de 159,90 por 63,39" (sem R$, com centavos, logo depois de "de"/"por")
+_VALOR = re.compile(r"(?i)(?:R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)"
+                    r"|(?<=\bde )(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)|(?<=\bpor )(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d))")
 _IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
 
 
@@ -88,7 +90,7 @@ def precos_do_texto(texto: str) -> tuple[float | None, float | None]:
             continue
         if re.match(r"\s*(cada|por unidade|a unidade|/\s*un)", depois):   # "R$ 18 CADA": preço da peça, não do conjunto
             continue
-        v = float(m.group(1).replace(".", "").replace(",", "."))
+        v = float((m.group(1) or m.group(2) or m.group(3)).replace(".", "").replace(",", "."))
         if re.match(r"\s*(em (até )?\d+\s*x|parcelad|no cart)", depois):   # "R$ 1.989 em até 10x": total parcelado, não é "De"
             parcelados.append(v)
             continue
