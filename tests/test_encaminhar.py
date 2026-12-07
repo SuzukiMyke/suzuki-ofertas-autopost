@@ -426,3 +426,16 @@ def test_amazon_post_com_cupom_no_anuncio_sai_com_o_preco_final(bot, monkeypatch
     assert encaminhar.processar({"text": texto}, automatico=True) == "postado"
     post = bot["canal"][0][1]
     assert "Por R$ 63,39" in post and "De R$ 159,90" in post and "89,90" not in post
+
+
+def test_post_da_amazon_leva_o_convite_do_prime_no_fim(bot, monkeypatch):
+    _amazon(monkeypatch, 100.0)
+    assert encaminhar.processar({"text": POST_AMAZON.format(p="95,00")}, automatico=True) == "postado"
+    post = bot["canal"][0][1]
+    assert post.endswith("🛒 Aproveite a oferta:\nhttps://amzn.to/NOSSO\n\n🔗 Torne-se Prime, 30 dias de teste !\n" + encaminhar.PRIME_AMAZON)
+
+
+def test_post_de_outra_loja_nao_leva_o_prime(bot, monkeypatch):
+    _loja(monkeypatch, 148.50)
+    encaminhar.processar({"text": POST_ML})
+    assert "Prime" not in bot["canal"][0][1]

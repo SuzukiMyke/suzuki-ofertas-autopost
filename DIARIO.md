@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Posts da Amazon levam o convite do Prime (sessão do conversor)
+- Dono: todo post da Amazon termina com "Torne-se Prime, 30 dias de teste !" + o link do Prime dele, como ele fazia na mão. Em `texto_canal` (só `fonte == amazon`); o link está em `PRIME_AMAZON` (env `AMAZON_PRIME_LINK` troca). Outras lojas não mudam. Testes novos.
+
 ## 2026-12-07 - Preço escrito sem R$ ("de 159,90 por 63,39") agora é lido (sessão do conversor)
 - Post da Amazon (bowls Electrolux): "aplique o cupom de R$26,51 no anuncio / de 159,90 por 63,39". O leitor só entendia valores com "R$", então ignorou o preço do post e saiu o da API (R$ 89,90, sem o cupom do anúncio). Agora `precos_do_texto` também lê números com centavos logo depois de "de" e "por". Resultado: sai De R$ 159,90 / Por R$ 63,39. Testes novos.
 
