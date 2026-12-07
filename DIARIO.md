@@ -9,6 +9,11 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 ## 2026-12-06 - Aviso de cupom de resgate (Nerd Ofertas) não vira produto (sessão do conversor)
 - O post "Próximo Cupom 20% OFF Mercado Livre / Resgate válido até 23h59 / Tutorial" (link meli.la do app) saiu como "Uber Gift Card R$ 50" com o texto do cupom: o conversor tratou o link da campanha como produto. Agora, no monitor, post sem preço com "resgate"/"tutorial" + cupom é ignorado (log: "aviso de cupom de resgate: ignorado"). **Pendente (dono):** definir se esses avisos devem sair no nosso canal (e com qual link/imagem nossa).
 
+## 2026-12-06 · local (Reels: decisões e desenho do Reel base)
+- Decidido pelo dono: **1 Reel por dia** (não 3); Reel não pode ser "panfleto"; clipe de IA só com custo avisado antes. Canva (plano atual) esgotou o limite de IA com 2 clipes; vidIQ rende ~3 clipes/mês e está zerado até 02/01. A API de afiliado da Shopee não traz vídeo (conferido).
+- Desenho do Reel base sem IA e pesquisa de IA de vídeo (Kling/Seedance/Wan/Veo, preços aproximados) em `conhecimento/2026-12-06-desenho-reel-base-1-por-dia.md`. Regra "produto nunca se mexe sozinho" na skill `reel-listao`.
+- Pendente: dono decide conta de API de vídeo ou plano Pro do Canva; implementar o Reel base em `reels/listao.py`. Servidor: o `~/.suzuki.env` tem uma linha 16 com cookies colados que o shell lê como comando inválido (limpar).
+
 ## 2026-12-06 · local (pesquisa de Reels virais de achadinhos/ofertas)
 - Feito: skill `ig-viral` + vidIQ (2 buscas, 10 créditos de 125; sem gasto em R$). 24 Reels de contas pequenas e médias no Brasil; nota em `conhecimento/2026-12-06-reels-virais-achadinhos-e-ofertas-br.md`.
 - Achado: o gancho com teto de preço (o nosso "menos de R$ 20") já é o padrão forte; falta produto em uso e problema antes do produto. Nenhum Reel novo foi gerado.
