@@ -43,8 +43,9 @@ def test_gancho_so_diz_numeros_verdadeiros():
     assert roteiro.teto_redondo([60.0]) == 70 and roteiro.teto_redondo([9.9]) == 10      # sempre acima do maior preço
     seg = roteiro.montar(ofs, "OFERTA")
     assert [t for t, _ in seg] == ["gancho", "produto", "produto", "produto", "final"]
-    assert seg[1][1].endswith("para bater vitaminas e sucos.") and "5 por cento" not in seg[2][1]   # desconto pequeno não é falado
-    assert "30 por cento" in seg[3][1] and seg[4][1].startswith("Comente OFERTA")
+    assert "Serve para bater vitaminas e sucos." in seg[1][1] and "Sai por R$ 49,90, com 40 por cento de desconto." in seg[1][1]
+    assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50." in seg[2][1]      # desconto pequeno não é falado
+    assert "30 por cento" in seg[3][1] and seg[4][1].startswith("Comente OFERTA") and "sujeitos a alteração" in seg[4][1]
 
 
 def test_legenda_palavra_por_palavra(tmp_path):
@@ -128,3 +129,11 @@ def test_foto_pequena_enche_o_quadro_do_reel_em_movimento():
     from reels.listao import _quadrado
     q = _quadrado(Image.new("RGB", (300, 300), (200, 30, 30)))
     assert q.size == (1500, 1500) and q.getpixel((20, 750))[0] > 150      # a borda é foto, não faixa de cor
+
+
+def test_titulo_sem_acento_ganha_acento_para_a_voz_e_a_legenda():
+    assert roteiro.acentuar("Porta Sabonete Liquido") == "Porta Sabonete Líquido"
+    assert roteiro.acentuar("ESCOVA ELETRICA portatil") == "ESCOVA ELÉTRICA portátil"
+    assert roteiro.acentuar("Led Papai Noel") == "Led Papai Noel"                   # o que não está na lista fica como está
+    o = {"id": "z", "titulo": "Sabonete Liquido Natal", "preco": 19.9, "desconto_pct": 0}
+    assert "Líquido" in roteiro.fala_produto(o) and "Sai por R$ 19,90." in roteiro.fala_produto(o)

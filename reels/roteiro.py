@@ -8,6 +8,7 @@ import re
 from datetime import date
 
 from artes.estilos import nome_exibicao
+from artes.render import reais
 
 RAZAO_MAX = 5.0        # o mais caro não passa de 5x o mais barato (mesmo patamar)
 TETO_ATE = 100.0       # até este preço por produto o gancho fala "por menos de R$ X" (cada um); acima, fala do total ("cabem em R$ Y")
@@ -74,17 +75,40 @@ def gancho(ofertas: list[dict], variante: int | None = None) -> str:
     return titulos[v % len(titulos)]
 
 
+# Títulos de loja vêm sem acento e a voz erra a pronúncia (dono, 06/12/2026: "líquido está sem acento"). Só palavras seguras; ampliar quando aparecer outra.
+ACENTOS = {"liquido": "líquido", "liquida": "líquida", "eletrica": "elétrica", "eletrico": "elétrico", "pratico": "prático", "pratica": "prática",
+           "portatil": "portátil", "automatico": "automático", "automatica": "automática", "magico": "mágico", "magica": "mágica",
+           "decoracao": "decoração", "iluminacao": "iluminação", "organizacao": "organização", "descartavel": "descartável",
+           "lavavel": "lavável", "recarregavel": "recarregável", "dobravel": "dobrável", "aco": "aço", "agua": "água", "cafe": "café",
+           "tecnologia": "tecnologia", "ultimo": "último", "unico": "único", "facil": "fácil", "util": "útil", "plastico": "plástico",
+           "eletronico": "eletrônico", "domestico": "doméstico", "infantil": "infantil", "caes": "cães", "pe": "pé", "tenis": "tênis"}
+
+
+def acentuar(texto: str) -> str:
+    def troca(m):
+        w = m.group(0)
+        novo = ACENTOS.get(w.lower())
+        if not novo:
+            return w
+        return novo.upper() if w.isupper() and len(w) > 1 else (novo[0].upper() + novo[1:] if w[0].isupper() else novo)
+    return re.sub(r"[A-Za-zÀ-ÿ]+", troca, texto)
+
+
 def fala_produto(o: dict) -> str:
-    nome = nome_exibicao(o)
-    if o.get("uso"):
-        return f"{nome}, {o['uso']}."
+    """Nome + para que serve (já filtrado) + preço e desconto reais da API. Nada inventado: só dados da loja."""
+    partes = [f"{acentuar(nome_exibicao(o))}."]
+    uso = (o.get("uso") or "").strip().rstrip(".")
+    if uso:
+        partes.append(f"Serve {acentuar(uso)}." if uso.lower().startswith("para ") else f"{acentuar(uso)[0].upper()}{acentuar(uso)[1:]}.")
+    preco = f"Sai por {reais(o['preco'])}"
     if o.get("desconto_pct", 0) >= 10:
-        return f"{nome}, com {round(o['desconto_pct'])} por cento de desconto."
-    return f"{nome}."
+        preco += f", com {round(o['desconto_pct'])} por cento de desconto"
+    partes.append(preco + ".")
+    return " ".join(partes)
 
 
 def fechamento(palavra: str) -> str:
-    return f"Comente {palavra} que eu te mando os links."
+    return f"Comente {palavra} que eu te mando os links. Preços sujeitos a alteração."
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
