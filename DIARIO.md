@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Foto da Magalu: o link do post era um encurtador (sessão do conversor)
+- O post do GTA VI (Nerd Ofertas, link ofertou.ai/...-Magalu) saiu sem foto: o PR #167 só buscava a prévia de links já reconhecidos como Magalu, e o encurtador não era. Agora `monitor.foto_oficial` abre o encurtador até a loja e pede a prévia da página final ao Telegram (se falhar, tenta o link original); sem foto, o log diz "sem foto oficial na prévia do link". **Ainda não confirmado ao vivo** que a Magalu deixa o Telegram ver a foto: conferir o log do próximo post da Magalu.
+
 ## 2026-12-07 - Posts da Amazon levam o convite do Prime (sessão do conversor)
 - Dono: todo post da Amazon termina com "Torne-se Prime, 30 dias de teste !" + o link do Prime dele, como ele fazia na mão. Em `texto_canal` (só `fonte == amazon`); o link está em `PRIME_AMAZON` (env `AMAZON_PRIME_LINK` troca). Outras lojas não mudam. Testes novos.
 
