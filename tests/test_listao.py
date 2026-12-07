@@ -39,7 +39,7 @@ def _sem_voz(texto, destino):
 
 def test_gancho_so_diz_numeros_verdadeiros():
     ofs = _ofertas()
-    assert roteiro.gancho(ofs) == "3 achados por menos de R$ 60"
+    assert roteiro.gancho(ofs, 0) == "Achados do dia"
     assert roteiro.teto_redondo([60.0]) == 70 and roteiro.teto_redondo([9.9]) == 10      # sempre acima do maior preço
     seg = roteiro.montar(ofs, "OFERTA")
     assert [t for t, _ in seg] == ["gancho", "produto", "produto", "produto", "final"]
@@ -88,7 +88,7 @@ def test_para_voz_troca_so_o_dinheiro_e_a_legenda_fica_intacta():
     assert roteiro.para_voz("R$ 1 e R$ 1,01") == "um real e um real e um centavo"
     assert roteiro.para_voz("com 40 por cento de desconto") == "com 40 por cento de desconto"
     seg = roteiro.montar([{"id": str(i), "titulo": f"Produto {i}", "preco": 1000.0 + i * 100, "desconto_pct": 0} for i in range(3)], "OFERTA")
-    assert "R$" in seg[0][1] and "reais" not in seg[0][1]    # o texto da tela mantém o formato com R$
+    assert "R$" not in seg[0][1] and not any(c.isdigit() for c in seg[0][1])    # a capa não traz número (dono, 06/12/2026)
 
 
 def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
@@ -98,7 +98,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert "R$" not in recebidos[0] and "reais" in recebidos[0] and "mil" in recebidos[0]
+    assert recebidos[0] in roteiro.TITULOS_OFERTAS and "R$" not in recebidos[0]     # a capa falada é o título, sem valor
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):

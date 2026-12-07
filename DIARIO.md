@@ -11,6 +11,7 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 
 ## 2026-12-06 · local (Reel base em movimento implementado, aguarda ok do dono)
 - `reels/listao.py`: gancho e produtos agora em movimento (fundo desfocado da própria foto, zoom lento e CORTE para plano fechado no meio de cada produto), selo de preço pequeno (sem tarja grande) e "Preço sujeito a alteração" no fecho. `movimento=False` volta ao estilo antigo; clipes de IA continuam entrando no lugar da foto. Só `previa_listao.py` usa isso (prévia no Telegram, nada publica). Testes: 23 passando (`tests/test_listao*.py`, `tests/test_reels.py`).
+- Capa sem número (dono, 06/12/2026): `roteiro.gancho` agora devolve "Achados do dia" / "TOP achados do dia" / "Achados baratinhos do dia" (barato) ou "Ofertas do dia" / "TOP ofertas do dia" / "Ofertas de hoje" (acima de R$ 100). Não usamos "melhores" (regra do `contexto-redes`). Voz Piper (pt_BR-faber-medium, licença CC0) instalada só neste PC fora do repositório; testes 23 passando.
 - Prévia local de 20 s com 3 produtos reais do cache (preços de exemplo). **Pendente (dono):** aprovar o visual; depois eu gero a prévia no servidor com produtos e preços da API, com voz Piper, e só então liga no fluxo diário (1 Reel por dia).
 
 ## 2026-12-06 · local (Reels: decisões e desenho do Reel base)

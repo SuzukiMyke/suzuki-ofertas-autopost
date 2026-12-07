@@ -23,8 +23,9 @@ um pedido só ("Comente PALAVRA"); nada de gasto sem avisar; **nada é publicado
 
 ## 2. Gancho honesto (os 5 primeiros segundos)
 Teste: *a pessoa toca em qualquer um dos produtos: o que eu disse bate?* Se não, reescreva.
-- **Produtos baratos** (até R$ 100 cada): "{n} achados por menos de R$ X" (X = próximo número redondo acima do mais caro).
-- **Produtos mais caros** do mesmo patamar: "{n} **ofertas** que cabem em R$ Y" (Y = próximo número redondo acima da SOMA; ex.: soma R$ 3.000 -> "cabem em R$ 3.100").
+- **A capa NÃO tem número nem teto de preço** (dono, 06/12/2026: "vamos parar de quantificar na capa"). Títulos (`roteiro.TITULOS_ACHADOS` e `TITULOS_OFERTAS`):
+  barato (até R$ 100 cada) = "Achados do dia", "TOP achados do dia", "Achados baratinhos do dia"; mais caro = "Ofertas do dia", "TOP ofertas do dia", "Ofertas de hoje". Alternam por dia.
+  O dono sugeriu também "Melhores ofertas do dia": **não usamos "melhores"** (só com critério provado, `contexto-redes`); "TOP" ficou porque é gíria, sem prometer ranking.
 - **A palavra segue o preço (regra do dono): "achado" é coisa BARATA (até R$ 100 cada).** Acima disso não existe "achado": use "ofertas". Vale para gancho, fala, legenda e título.
 - Pode ter curiosidade, desde que **verdadeira**. O molde "eu testei / eu fiz" só se testamos de verdade.
 - **Proibido:** teto de outro patamar; "baratinho" para o que não é; superlativos ("melhor", "incrível", "perfeito"); número inventado ("9 em cada 10");

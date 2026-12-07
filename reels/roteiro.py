@@ -2,9 +2,10 @@
 Nunca inventa característica, medida nem promessa.
 
 Tema do listão = o que conseguimos de verdade, no MESMO PATAMAR de preço (decisão do dono, 02/12/2026): nada de 3 produtos baratos
-+ 1 caro "para fechar o valor". O gancho diz o teto de cada produto (barato) ou quanto cabe no total (mais caro)."""
++ 1 caro "para fechar o valor". A capa não traz número: "Achados do dia" (barato) ou "Ofertas do dia" (mais caro)."""
 import math
 import re
+from datetime import date
 
 from artes.estilos import nome_exibicao
 
@@ -57,19 +58,20 @@ def substantivo(precos: list[float]) -> str:
     return "achados" if max(precos) <= TETO_ATE else "ofertas"
 
 
-def gancho(ofertas: list[dict], tipo: str | None = None) -> str:
-    """tipo 'ate' = "N achados por menos de R$ X" (X acima do mais caro; para produtos baratos);
-    tipo 'soma' = "N ofertas que cabem em R$ Y" (Y acima da SOMA; para produtos mais caros). Sem `tipo`: 'ate' até R$ 100 por produto.
-    A palavra segue o preço: 'achados' (barato) ou 'ofertas' (mais caro)."""
+TITULOS_ACHADOS = ["Achados do dia", "TOP achados do dia", "Achados baratinhos do dia"]   # só para produtos baratos (até R$ 100 cada)
+TITULOS_OFERTAS = ["Ofertas do dia", "TOP ofertas do dia", "Ofertas de hoje"]              # acima disso nunca é "achado"
+
+
+def gancho(ofertas: list[dict], variante: int | None = None) -> str:
+    """Capa do Reel SEM número nem teto de preço (decisão do dono, 06/12/2026: "vamos parar de quantificar na capa").
+    Barato (até R$ 100 cada): "Achados do dia" e variações; mais caro: "Ofertas do dia". A palavra segue o preço.
+    Nunca "melhores" (só com critério provado) nem número inventado. `variante` escolhe o título; sem ele, alterna por dia."""
     erros = problemas_listao(ofertas)
     if erros:
         raise ValueError("gancho recusado: " + "; ".join(erros))
-    precos = [o["preco"] for o in ofertas]
-    tipo = tipo or ("ate" if max(precos) <= TETO_ATE else "soma")
-    coisa = substantivo(precos)
-    if tipo == "soma":
-        return f"{len(ofertas)} {coisa} que cabem em R$ {_num(teto_redondo([sum(precos)]))}"
-    return f"{len(ofertas)} {coisa} por menos de R$ {_num(teto_redondo(precos))}"
+    titulos = TITULOS_ACHADOS if substantivo([o["preco"] for o in ofertas]) == "achados" else TITULOS_OFERTAS
+    v = date.today().toordinal() if variante is None else variante
+    return titulos[v % len(titulos)]
 
 
 def fala_produto(o: dict) -> str:

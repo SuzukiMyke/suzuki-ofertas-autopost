@@ -156,7 +156,8 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
             cenas.append(mp4)
         # 3) legenda e junção (xfade), áudio e legenda queimada
         inicio = [round(sum(dur[:k]) - FADE * k, 3) for k in range(len(seg))]
-        legenda.gerar_ass([(inicio[k] + RECUO_FALA, inicio[k] + RECUO_FALA + fala_d[k], seg[k][1]) for k in range(len(seg))], tmp / "leg.ass")
+        legenda.gerar_ass([(inicio[k] + RECUO_FALA, inicio[k] + RECUO_FALA + fala_d[k], seg[k][1]) for k in range(len(seg))
+                           if not (movimento and seg[k][0] == "gancho")], tmp / "leg.ass")   # o título já está grande na tela: sem legenda repetida
         total = sum(dur) + FADE
         cmd = []
         for c in cenas:
