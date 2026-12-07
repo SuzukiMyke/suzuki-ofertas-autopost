@@ -21,6 +21,7 @@ from ofertas import amazon, cupons, imagem_post, mercadolivre, parceiros, shopee
 from ofertas.links import cadeia, links_de_loja, loja, melhor_da_cadeia
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
+PRIME_AMAZON = os.environ.get("AMAZON_PRIME_LINK", "https://link.amazon/B0a8aZSgJ")   # teste grátis do Prime (link do dono)
 TOLERANCIA = 1.00   # R$
 DESCONTO_CONTA_MAX = 0.90   # post até 10% abaixo do preço público (desconto da conta logada): posta direto
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
@@ -189,6 +190,8 @@ def texto_canal(o: dict) -> str:
     if o.get("fonte") == "shopee":   # o dono põe os links de resgate de cupom em todo post da Shopee
         linhas += ["", cupons.texto_resgate_shopee()]
     linhas += ["", "🛒 Aproveite a oferta:", o["link_afiliado"]]
+    if o.get("fonte") == "amazon":   # o dono põe o convite do Prime (link dele) em todo post da Amazon (07/12/2026)
+        linhas += ["", "🔗 Torne-se Prime, 30 dias de teste !", PRIME_AMAZON]
     return "\n".join(linhas)
 
 
