@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (estudo: mais 3 vídeos, voz de IA e Remotion)
+- Feito: mais um vídeo de Remotion (agora 4 criadores, CONFIRMADO) na nota do Remotion e nota nova `conhecimento/2026-12-06-voz-ia-elevenlabs-vs-piper.md` (Reel da voz "Adão" da ElevenLabs + vídeo de 2023 desatualizado + preços de blogs). Plano grátis da ElevenLabs não tem licença comercial; Starter ~US$ 6/mês (a conferir no site oficial). Piper segue como voz do Reel.
+- Pendente (dono): se quer comparar Piper x ElevenLabs (gasto novo, custo avisado antes; conta criada por ele). Nenhum código mudou.
+
 ## 2026-12-06 · local (crítico de nota: anotado para o futuro)
 - Decidido (dono): **deixar para depois** o "crítico" que dá nota ao gancho/fala do Reel e do carrossel antes da prévia ir ao Telegram (reescreve até 3x; se não passa, avisa em vez de mandar). Motivo: ainda há pouco volume de Reels reais para saber se ajuda. Não muda o Aprovar.
 - Retomar quando houver ~10 Reels/carrosséis reais na prévia (junto com o checklist do carrossel). Só implementar com ok do dono (muda o que ele vê). Detalhes em `conhecimento/2026-12-06-live-automacao-e-ffmpeg-com-agente.md`.

@@ -71,3 +71,11 @@ Não criei skill nova: o método ainda não foi testado por nós. Se o teste do 
 - Sem voz nem música (a voz Piper e a trilha continuariam vindo do `reels/` atual). Falta: encaixar voz/legenda sincronizada, clipe, e decidir
   se vale trocar o FFmpeg/Pillow (que já funciona no servidor) por isto. Ganho real: animação de texto e transições bem mais fáceis de escrever e ajustar.
 - Risco: Node e Chromium no servidor Ubuntu (mudança no servidor: só com o dono presente).
+
+## Complemento: 4º vídeo sobre Remotion (`jMRw4xbLcTo`, 21 min, mais tarde no mesmo dia)
+- Mesmo método dos outros: instalar o Remotion como plugin dentro do Codex, **uma pasta por projeto**, imagens com nome simples na pasta e citadas no pedido,
+  pedir **cena a cena com duração em segundos** ("essa cena dura 2 s; ao fim os logos saem um para cada lado") e corrigir com **captura de tela marcada** apontando o problema.
+  Ele também diz que "só dá certo com permissão": deixa acesso total porque o PC é só para IA e recomenda revisar permissões em PC pessoal.
+- Mostra um erro típico: ao mexer numa cena o agente mudou outra (texto em 3 linhas); foi preciso pedir "mantenha o resto como estava".
+  Regra para nós: ao pedir ajuste de Reel, dizer o que NÃO pode mudar.
+- Com isso o Remotion passa a ter **4 criadores independentes** (CONFIRMADO). O criador vende curso; é demonstração, sem resultado de audiência.
