@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Amazon: cupom da página não gera mais tanta confirmação, e o SIM posta o preço do post (sessão do conversor)
+- Dono: a API da Amazon não considera o cupom da página, então o monitor achava o preço do post "errado" e pedia SIM/NÃO demais; e ao tocar SIM saía o preço cheio. Agora, para a Amazon, vale o preço do post até 70% abaixo do da API (`CUPOM_MAX_AMAZON = 0.30`; outras lojas seguem 40%), e quando ainda pergunta (desconto maior ou preço que mudou), a prévia já mostra o preço do post e o SIM publica exatamente esse. Outras lojas: o SIM segue postando o preço da loja. Testes novos.
+
 ## 2026-12-06 · local (estudo: mais 3 vídeos, voz de IA e Remotion)
 - Feito: mais um vídeo de Remotion (agora 4 criadores, CONFIRMADO) na nota do Remotion e nota nova `conhecimento/2026-12-06-voz-ia-elevenlabs-vs-piper.md` (Reel da voz "Adão" da ElevenLabs + vídeo de 2023 desatualizado + preços de blogs). Plano grátis da ElevenLabs não tem licença comercial; Starter ~US$ 6/mês (a conferir no site oficial). Piper segue como voz do Reel.
 - Pendente (dono): se quer comparar Piper x ElevenLabs (gasto novo, custo avisado antes; conta criada por ele). Nenhum código mudou.

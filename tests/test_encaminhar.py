@@ -378,3 +378,27 @@ def test_aviso_de_cupom_de_resgate_nao_vira_produto():
              "•Tutorial:\n1️⃣ Entre no APP do Meli aqui: https://meli.la/2YYnfQC\n2️⃣ Clique em “mais” no rodapé do APP")
     m = {"text": texto}
     assert "ignorado" in encaminhar.processar(m, automatico=True)
+
+
+def _amazon(monkeypatch, preco):
+    o = {"fonte": "amazon", "titulo": "Fone Bluetooth", "foto": "https://f/2.jpg", "preco": preco, "preco_original": None,
+         "pix": False, "preco_outros": None, "link_afiliado": "https://amzn.to/NOSSO"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "amazon", lambda url: dict(o))
+
+
+POST_AMAZON = "Fone Bluetooth\n🔥 R$ {p} com cupom\n\nCompre aqui: https://amzn.to/abc123"
+
+
+def test_amazon_com_cupom_na_pagina_posta_direto_com_o_preco_do_post(bot, monkeypatch):
+    _amazon(monkeypatch, 100.0)   # a API mostra o preço sem o cupom da página
+    assert encaminhar.processar({"text": POST_AMAZON.format(p="45,00")}, automatico=True) == "postado"
+    assert "Por R$ 45,00" in bot["canal"][0][1] and bot["sim_nao"] == []
+
+
+def test_amazon_com_desconto_enorme_pergunta_e_o_sim_posta_o_preco_do_post(bot, monkeypatch):
+    _amazon(monkeypatch, 100.0)
+    assert encaminhar.processar({"text": POST_AMAZON.format(p="20,00")}, automatico=True) == "aguardando SIM/NÃO"
+    texto, chave = bot["sim_nao"][0]
+    assert "Por R$ 20,00" in texto   # a prévia já mostra o que vai sair
+    encaminhar.decidir("fs", chave, "c1", 5, None)
+    assert "Por R$ 20,00" in bot["canal"][0][1] and "100,00" not in bot["canal"][0][1]
