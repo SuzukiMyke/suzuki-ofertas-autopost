@@ -23,7 +23,7 @@ independentes; UMA FONTE = um criador só; CONFLITO = divergem.
 - **Método de ajuste** (CONFIRMADO, 2 criadores): a primeira versão quase nunca fica boa; pedir **um ajuste por vez, dizendo o segundo
   exato** ("no segundo 14 a legenda cobre o rosto"); dizer quando aprovou, para o agente repetir o que deu certo. Um dos criadores gastou
   ~5 h para chegar ao resultado ("não é apertar botão"); a edição final rodou em ~14 min.
-- Nenhum dos vídeos fala de licença do Remotion; **não conferi** (verificar antes de usar no servidor).
+- **Licença (conferida na página oficial de preços do Remotion):** grátis para pessoa física e empresa de até 3 pessoas, uso comercial ilimitado; acima disso é pago. É "código disponível" (source-available), não open source de verdade. Para nós, hoje, grátis.
 
 ## 2. Plugins pagos ligando o agente a vídeo de IA (UMA FONTE cada; todos com link de afiliado na descrição)
 - **Topview:** com a foto do produto o agente gera 3 variações de anúncio (avatar feminino, masculino, produto), com sincronia labial;
@@ -62,3 +62,12 @@ dá para...", "Um pedido já pode acionar uma produção inteira...", mostrar o 
    `ig-viral`; manter só estrutura e gancho, nunca copiar nem reeditar o vídeo de outro criador.
 
 Não criei skill nova: o método ainda não foi testado por nós. Se o teste do item 1 funcionar, vale uma skill `reel-remotion`.
+
+## Teste feito em 06/12/2026 (resultado)
+- Molde de Reel vertical no Remotion em `experimentos/remotion-reel/`: gancho, 3 produtos (zoom lento, nome, selo de preço pequeno, legenda
+  palavra por palavra) e fecho com "Preço sujeito a alteração". Fotos de exemplo, não produtos reais.
+- Instalação: `npm install` e pronto (Node 24 já havia). Render de 19 s em **32 s** (10 MB), sem custo. Trocar os dados por um JSON (outro gancho,
+  2 produtos, outros preços) gerou outro Reel com o mesmo molde em ~30 s: **o ponto de "molde fixo, dado novo" funcionou**.
+- Sem voz nem música (a voz Piper e a trilha continuariam vindo do `reels/` atual). Falta: encaixar voz/legenda sincronizada, clipe, e decidir
+  se vale trocar o FFmpeg/Pillow (que já funciona no servidor) por isto. Ganho real: animação de texto e transições bem mais fáceis de escrever e ajustar.
+- Risco: Node e Chromium no servidor Ubuntu (mudança no servidor: só com o dono presente).

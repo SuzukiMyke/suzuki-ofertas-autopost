@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (teste do Remotion para o Reel base)
+- Feito (a pedido do dono): molde de Reel no Remotion em `experimentos/remotion-reel/` (não usado pelo servidor). Render de 19 s em 32 s, custo zero; trocar o JSON de produtos/preços gerou outro Reel com o mesmo molde. Licença conferida: grátis até 3 pessoas. Resultado e limites na nota `2026-12-06-videos-de-ia-com-agente-codex-remotion-para-reels.md`.
+- Pendente (dono): decidir se o Remotion vira o gerador do Reel base (exige Node + Chromium no servidor, só com o dono presente) ou se seguimos no FFmpeg/Pillow.
+
 ## 2026-12-06 · local (estudo: 11 vídeos de vídeo com IA no Codex/Remotion)
 - Feito: nota `conhecimento/2026-12-06-videos-de-ia-com-agente-codex-remotion-para-reels.md`. Remotion (aberto, grátis, o agente monta o vídeo por código; o mesmo molde roda com preço/oferta novos) aparece em 3 criadores; plugins pagos (Topview, Pollo, Higgsfield) são UMA FONTE e com link de afiliado. O arquivo local era o carrossel das 5 regras, já estudado. As 2 lives da DIO (3 h) são aula de programação: só li a descrição.
 - Não seguir: postar 8/dia no automático, dar login das redes ao agente, "API ilimitada" revendida, voz clonada de político.
