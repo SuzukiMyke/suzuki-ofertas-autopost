@@ -24,6 +24,7 @@ CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrosse
 TOLERANCIA = 1.00   # R$
 DESCONTO_CONTA_MAX = 0.90   # post até 10% abaixo do preço público (desconto da conta logada): posta direto
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
+CUPOM_MAX_AMAZON = 0.30   # Amazon: a API só mostra o preço sem o cupom da página; vale o post até 70% abaixo (dono, 07/12/2026)
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter,
               "awin": parceiros.converter_awin, "netshoes": parceiros.converter_netshoes, "magalu": parceiros.converter_magalu}
 CUPOM_PROPRIO = "SUZUKI"   # cupom nominal do dono (Netshoes): vale no lugar do cupom do canal de origem
@@ -382,6 +383,7 @@ def _processar(m: dict, automatico: bool) -> str:
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto, nominal=o.get("fonte") == "netshoes")
     nota = ""
+    cupom_max = CUPOM_MAX_AMAZON if o.get("fonte") == "amazon" else CUPOM_MAX
     aviso_link = ""   # sessão da Amazon caída não é mais problema do dono (06/12/2026): sai o link completo com a nossa tag, sem aviso
     if o.get("preco") is None:
         if por_post is None:
@@ -400,13 +402,15 @@ def _processar(m: dict, automatico: bool) -> str:
         # Shopee não mostra (decisão do dono, 05/12/2026). Loja mais barata que o post: vale a loja.
         if por_post > o["preco"]:
             motivo = None
-        elif por_post >= CUPOM_MAX * o["preco"]:
+        elif por_post >= cupom_max * o["preco"]:
             o.update({"preco": por_post, "preco_outros": None,
                       "pix": bool(re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I))})
             o["preco_original"] = de_post or o.get("preco_original")
             motivo = None
         else:
             motivo = f"Diferença grande demais: no post {reais(por_post)}, na loja {reais(o['preco'])}. Confira."
+            if o.get("fonte") == "amazon":   # o cupom da página não aparece na API: a prévia (e o SIM) usam o preço do post
+                o.update({"preco": por_post, "preco_outros": None})
     elif o["cupom"] and por_post is not None and o["preco"] - por_post > TOLERANCIA:
         # cupom de código só vale no carrinho: confiamos no post (decisão do dono, 04/12/2026) e postamos com o preço do
         # post + a linha do cupom. Diferença grande demais para um cupom (> 40%) ainda pergunta.
@@ -414,7 +418,7 @@ def _processar(m: dict, automatico: bool) -> str:
         o.update({"preco": por_post, "preco_outros": None, "pix": "pix" in texto.lower()})
         o["preco_original"] = o.get("preco_original") or de_post
         nota = f"\n(com cupom, segundo o post; sem cupom a loja mostra {reais(sem_cupom)})"
-        motivo = None if por_post >= CUPOM_MAX * sem_cupom else (
+        motivo = None if por_post >= cupom_max * sem_cupom else (
             f"Desconto do cupom grande demais: post {reais(por_post)}, loja sem cupom {reais(sem_cupom)}. Confira.")
     elif (not o.get("pix") and por_post is not None and o["preco"] - por_post > TOLERANCIA
           and re.search(r"\bpix\b|\b[àa] vista\b", texto, re.I)):
@@ -431,6 +435,8 @@ def _processar(m: dict, automatico: bool) -> str:
         motivo = None
     elif por_post is not None and abs(o["preco"] - por_post) > TOLERANCIA:
         motivo = f"O preço mudou: no post {reais(por_post)}, na loja agora {reais(o['preco'])}."
+        if por_post < o["preco"] and o.get("fonte") == "amazon":   # idem: o SIM publica o preço do post, o mesmo da prévia
+            o.update({"preco": por_post, "preco_outros": None})
     else:
         motivo = None
     if automatico:
