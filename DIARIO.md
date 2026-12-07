@@ -13,6 +13,7 @@ Formato de cada entrada (poucas linhas, sem enfeite):
 - Feito: skill `ig-viral` + vidIQ (2 buscas, 10 créditos de 125; sem gasto em R$). 24 Reels de contas pequenas e médias no Brasil; nota em `conhecimento/2026-12-06-reels-virais-achadinhos-e-ofertas-br.md`.
 - Achado: o gancho com teto de preço (o nosso "menos de R$ 20") já é o padrão forte; falta produto em uso e problema antes do produto. Nenhum Reel novo foi gerado.
 - Pendente (dono): decidir se a próxima versão do Reel parte de foto real recortada (FFmpeg) ou testa clipe de IA (custo avisado antes).
+- Atualização (a pedido do dono, "veja os vídeos"): assisti a 8 Reels pelo vidIQ (80 créditos, restam 35 até 02/01; sem gasto em R$). Todos mostram o produto em USO; quase nenhum mostra preço por item (preço vira gancho ou âncora); o nosso Reel de teste (foto de anúncio + tarja de preço) é o "panfleto" que o dono descreveu. Detalhes na "Parte 2" da mesma nota. Não podemos dizer "testei": falta produto em mãos, então a saída é clipe de IA a partir da foto real (custo avisado antes).
 
 ## 2026-12-06 · local (avisos de cupom esgotado juntos viram um post só)
 - Feito: o monitor espera 30 s (`MONITOR_JANELA_ESGOTADO_S`) ao ver um "CUPOM X ESGOTADO" e junta os que chegarem nesse intervalo em UM post ("CUPONS X e Y ESGOTADOS"), respondendo ao post mais antigo dos cupons. Veio de 2 posts seguidos (4UMELI e MELIB5) às 20:48.
