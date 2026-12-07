@@ -58,7 +58,7 @@ def test_le_codigo_de_cupom_esgotado_sem_confundir_com_a_palavra():
     assert cupons.codigos_esgotados(_post("ACABOU A BRIGA P/ ENCHER GARRAFAS", "Bebedouro Philco", "🔥 R$ 443 à vista")) == []
 
 
-def test_esgotado_so_avisa_de_cupom_que_o_canal_postou_e_responde_ao_post(bot, monkeypatch, tmp_path):
+def test_esgotado_so_avisa_de_cupom_que_o_canal_postou_sem_mencionar_o_post(bot, monkeypatch, tmp_path):
     monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
     respostas = []
     original = encaminhar.tg.publicar_texto_canal
@@ -68,7 +68,7 @@ def test_esgotado_so_avisa_de_cupom_que_o_canal_postou_e_responde_ao_post(bot, m
     assert bot["canal"] == []
     cupons.registrar(["MELIF6"], 9)   # o canal tinha postado o cupom (mensagem 9)
     assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado avisado"
-    assert respostas == [9] and "❌ CUPOM MELIF6 ESGOTADO ❌" in bot["canal"][0][1]
+    assert respostas == [None] and "❌ CUPOM MELIF6 ESGOTADO ❌" in bot["canal"][0][1]
     assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"   # só avisa uma vez
     assert len(bot["canal"]) == 1
 
@@ -137,7 +137,7 @@ def test_esgotado_usa_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkey
     monkeypatch.setattr(encaminhar.tg, "publicar_texto_canal",
                         lambda canal, texto, foto=None, responder_a=None: enviados.append((foto, responder_a)) or {"message_id": 1})
     assert encaminhar.processar({"text": ESGOTADO, "foto_local": str(foto)}, automatico=True) == "esgotado avisado"
-    assert enviados[0][0][0] == str(foto) and enviados[0][1] == 9
+    assert enviados[0][0][0] == str(foto) and enviados[0][1] is None
 
 
 def test_dois_avisos_de_esgotado_viram_um_post_so(bot, monkeypatch, tmp_path):

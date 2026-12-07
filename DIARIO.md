@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Aviso de cupom esgotado sem mencionar o post (sessão do conversor)
+- Dono: o aviso "CUPOM X ESGOTADO" saía como resposta (citando o post do cupom); basta a foto com os dizeres. Agora sai como post solto, sem `responder_a`. Continua juntando avisos que chegam em até 30 s.
+
 ## 2026-12-07 - Foto da Magalu: o link do post era um encurtador (sessão do conversor)
 - O post do GTA VI (Nerd Ofertas, link ofertou.ai/...-Magalu) saiu sem foto: o PR #167 só buscava a prévia de links já reconhecidos como Magalu, e o encurtador não era. Agora `monitor.foto_oficial` abre o encurtador até a loja e pede a prévia da página final ao Telegram (se falhar, tenta o link original); sem foto, o log diz "sem foto oficial na prévia do link". **Ainda não confirmado ao vivo** que a Magalu deixa o Telegram ver a foto: conferir o log do próximo post da Magalu.
 
