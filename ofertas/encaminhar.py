@@ -451,6 +451,7 @@ def _processar(m: dict, automatico: bool) -> str:
         if not o.get("link_curto_ok", True) and time.time() - estado["aviso_amazon"] > 6 * 3600:   # só no log, no máximo a cada 6 h
             estado["aviso_amazon"] = time.time()
             print("[amazon] sessão da SiteStripe caiu: posts saem com o link completo (renovar o cookie só deixa o link mais curto)")
+    o["foto"] = o.get("foto") or m.get("foto_loja_local")   # lojas sem API: foto oficial achada pelo monitor
     o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
     estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:
