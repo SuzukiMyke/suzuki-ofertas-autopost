@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-06 · local (crítico de nota: anotado para o futuro)
+- Decidido (dono): **deixar para depois** o "crítico" que dá nota ao gancho/fala do Reel e do carrossel antes da prévia ir ao Telegram (reescreve até 3x; se não passa, avisa em vez de mandar). Motivo: ainda há pouco volume de Reels reais para saber se ajuda. Não muda o Aprovar.
+- Retomar quando houver ~10 Reels/carrosséis reais na prévia (junto com o checklist do carrossel). Só implementar com ok do dono (muda o que ele vê). Detalhes em `conhecimento/2026-12-06-live-automacao-e-ffmpeg-com-agente.md`.
+
 ## 2026-12-06 · local (estudo: live de automação e FFmpeg com Codex)
 - Feito: nota `conhecimento/2026-12-06-live-automacao-e-ffmpeg-com-agente.md` (2 vídeos, UMA FONTE; da live de 92 min li só trechos). Útil: "crítico" que dá nota ao roteiro antes de entregar (gancho 8+, reescreve até 3x, senão avisa o humano) e FFmpeg com agente (comprimir, tirar ruído, volume, cortar silêncio).
 - Pendente (dono): se quer o crítico de nota na prévia do Reel/carrossel (mexe no que ele vê, então só com ok). Nenhum código mudou.
