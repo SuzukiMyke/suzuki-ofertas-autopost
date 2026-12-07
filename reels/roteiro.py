@@ -121,7 +121,7 @@ def fala_gancho(titulo: str) -> str:
 
 
 def fechamento(palavra: str) -> str:
-    return f"Gostou? Comenta {palavra} que eu te mando os links! Preços sujeitos a alteração."
+    return f"Gostou? Comenta {palavra} que eu te mando os links!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:

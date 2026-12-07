@@ -46,7 +46,7 @@ def test_gancho_so_diz_numeros_verdadeiros():
     assert "É pra bater vitaminas e sucos." in seg[1][1] and "Tá saindo por R$ 49,90, com 40 por cento de desconto!" in seg[1][1]
     assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50!" in seg[2][1]      # desconto pequeno não é falado
     assert seg[3][1].startswith("E pra fechar:") and "30 por cento" in seg[3][1]
-    assert seg[4][1].startswith("Gostou? Comenta OFERTA") and "sujeitos a alteração" in seg[4][1]
+    assert seg[4][1].startswith("Gostou? Comenta OFERTA") and "alteração" not in seg[4][1]     # o aviso não é falado
 
 
 def test_legenda_palavra_por_palavra(tmp_path):
