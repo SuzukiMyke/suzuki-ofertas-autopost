@@ -43,9 +43,10 @@ def test_gancho_so_diz_numeros_verdadeiros():
     assert roteiro.teto_redondo([60.0]) == 70 and roteiro.teto_redondo([9.9]) == 10      # sempre acima do maior preço
     seg = roteiro.montar(ofs, "OFERTA")
     assert [t for t, _ in seg] == ["gancho", "produto", "produto", "produto", "final"]
-    assert "Serve para bater vitaminas e sucos." in seg[1][1] and "Sai por R$ 49,90, com 40 por cento de desconto." in seg[1][1]
-    assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50." in seg[2][1]      # desconto pequeno não é falado
-    assert "30 por cento" in seg[3][1] and seg[4][1].startswith("Comente OFERTA") and "sujeitos a alteração" in seg[4][1]
+    assert "É pra bater vitaminas e sucos." in seg[1][1] and "Tá saindo por R$ 49,90, com 40 por cento de desconto!" in seg[1][1]
+    assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50!" in seg[2][1]      # desconto pequeno não é falado
+    assert seg[3][1].startswith("E pra fechar:") and "30 por cento" in seg[3][1]
+    assert seg[4][1].startswith("Gostou? Comenta OFERTA") and "sujeitos a alteração" in seg[4][1]
 
 
 def test_legenda_palavra_por_palavra(tmp_path):
@@ -99,7 +100,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert recebidos[0] in roteiro.TITULOS_OFERTAS and "R$" not in recebidos[0]     # a capa falada é o título, sem valor
+    assert recebidos[0].startswith("Bora ver as ofertas") and "R$" not in recebidos[0]     # a capa falada é um convite, sem valor
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):
@@ -136,4 +137,12 @@ def test_titulo_sem_acento_ganha_acento_para_a_voz_e_a_legenda():
     assert roteiro.acentuar("ESCOVA ELETRICA portatil") == "ESCOVA ELÉTRICA portátil"
     assert roteiro.acentuar("Led Papai Noel") == "Led Papai Noel"                   # o que não está na lista fica como está
     o = {"id": "z", "titulo": "Sabonete Liquido Natal", "preco": 19.9, "desconto_pct": 0}
-    assert "Líquido" in roteiro.fala_produto(o) and "Sai por R$ 19,90." in roteiro.fala_produto(o)
+    assert "Líquido" in roteiro.fala_produto(o) and "Tá saindo por R$ 19,90!" in roteiro.fala_produto(o)
+
+
+def test_fala_de_conversa_muda_a_abertura_e_so_usa_dados_reais():
+    o = {"id": "q", "titulo": "Escova Secadora", "preco": 59.5, "desconto_pct": 0}
+    falas = [roteiro.fala_produto(o, i, 4) for i in (1, 2, 3, 4)]
+    assert len({f.split(":")[0] for f in falas}) == 4                      # aberturas diferentes, não soa lista lida
+    assert all("!" in f and "melhor" not in f.lower() for f in falas)
+    assert roteiro.fala_gancho("Achados do dia") == "Bora ver os achados do dia!" and roteiro.fala_gancho("Ofertas de hoje") == "Bora ver as ofertas de hoje!"

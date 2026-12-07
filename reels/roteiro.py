@@ -94,26 +94,41 @@ def acentuar(texto: str) -> str:
     return re.sub(r"[A-Za-zÀ-ÿ]+", troca, texto)
 
 
-def fala_produto(o: dict) -> str:
-    """Nome + para que serve (já filtrado) + preço e desconto reais da API. Nada inventado: só dados da loja."""
-    partes = [f"{acentuar(nome_exibicao(o))}."]
+ABERTURAS_MEIO = ["Olha só esse:", "Agora esse aqui:", "Bora pro próximo:"]
+PRECOS_FALA = ["Tá saindo por {p}", "Sai por {p}", "Por {p}"]
+
+
+def fala_produto(o: dict, i: int = 1, n: int = 3) -> str:
+    """Fala de conversa (dono, 06/12/2026: "parece que o cara tá lendo um roteiro"): abertura que muda, frases curtas, exclamação.
+    Só dados reais: nome, frase de uso já filtrada, preço e desconto da API. Nada de característica inventada nem elogio com número."""
+    abertura = "Esse aqui, ó:" if i == 1 else ("E pra fechar:" if i == n else ABERTURAS_MEIO[(i - 2) % len(ABERTURAS_MEIO)])
+    partes = [f"{abertura} {acentuar(nome_exibicao(o))}!"]
     uso = (o.get("uso") or "").strip().rstrip(".")
     if uso:
-        partes.append(f"Serve {acentuar(uso)}." if uso.lower().startswith("para ") else f"{acentuar(uso)[0].upper()}{acentuar(uso)[1:]}.")
-    preco = f"Sai por {reais(o['preco'])}"
+        uso = acentuar(uso)
+        partes.append(f"É pra {uso[5:]}." if uso.lower().startswith("para ") else f"{uso[0].upper()}{uso[1:]}.")
+    preco = PRECOS_FALA[(i - 1) % len(PRECOS_FALA)].format(p=reais(o["preco"]))
     if o.get("desconto_pct", 0) >= 10:
         preco += f", com {round(o['desconto_pct'])} por cento de desconto"
-    partes.append(preco + ".")
+    partes.append(preco + "!")
     return " ".join(partes)
 
 
+def fala_gancho(titulo: str) -> str:
+    """O título na tela é seco ("Achados do dia"); a voz fala como convite."""
+    artigo = "os" if "achados" in titulo.lower() else "as"
+    return f"Bora ver {artigo} {titulo[0].lower()}{titulo[1:]}!"
+
+
 def fechamento(palavra: str) -> str:
-    return f"Comente {palavra} que eu te mando os links. Preços sujeitos a alteração."
+    return f"Gostou? Comenta {palavra} que eu te mando os links! Preços sujeitos a alteração."
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
-    """[(tipo, texto)]: 'gancho', 'produto' (um por oferta) e 'final'."""
-    return [("gancho", gancho(ofertas))] + [("produto", fala_produto(o)) for o in ofertas] + [("final", fechamento(palavra))]
+    """[(tipo, texto)]: 'gancho' (o título da tela), 'produto' (um por oferta, a fala) e 'final'."""
+    n = len(ofertas)
+    return ([("gancho", gancho(ofertas))] + [("produto", fala_produto(o, i, n)) for i, o in enumerate(ofertas, 1)]
+            + [("final", fechamento(palavra))])
 
 
 # ---------- texto para a VOZ: valores por extenso (a legenda continua mostrando "R$ 3.100") ----------

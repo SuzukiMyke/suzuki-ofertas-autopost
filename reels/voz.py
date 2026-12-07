@@ -55,7 +55,8 @@ def _piper(texto: str, destino: Path) -> None:
         raise VozIndisponivel("voz Piper não instalada (PIPER_MODELO)")
     try:
         r = subprocess.run([sys.executable, "-m", "piper", "--model", str(m), "--output_file", str(destino),
-                            "--length-scale", "0.92", "--sentence-silence", "0.08"],
+                            "--length-scale", "0.92", "--sentence-silence", "0.08",
+                            "--noise-scale", "0.75", "--noise-w-scale", "0.9"],     # mais variação de entonação (menos "lendo roteiro")
                            input=texto, text=True, capture_output=True, timeout=180)
     except (OSError, subprocess.SubprocessError) as e:
         raise VozIndisponivel(f"Piper falhou: {type(e).__name__}") from None
