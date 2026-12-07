@@ -371,3 +371,10 @@ def test_cupom_so_com_numero_nao_e_copiado():
 def test_post_de_cupom_nao_espera_e_oferta_espera():
     assert encaminhar.post_de_cupom({"text": "❌ CUPOM MELIF6 ESGOTADO ❌"})
     assert not encaminhar.post_de_cupom({"text": POST_ML})
+
+
+def test_aviso_de_cupom_de_resgate_nao_vira_produto():
+    texto = ("🔥 Próximo Cupom 20% OFF Mercado Livre\n\n🕐 Resgate válido até 23h59 para utilizar após a meia-noite.\n\n"
+             "•Tutorial:\n1️⃣ Entre no APP do Meli aqui: https://meli.la/2YYnfQC\n2️⃣ Clique em “mais” no rodapé do APP")
+    m = {"text": texto}
+    assert "ignorado" in encaminhar.processar(m, automatico=True)
