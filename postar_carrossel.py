@@ -229,6 +229,7 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
             achadas = awin.escolher_ofertas(buscar(), historico, por_loja=3)
         except Exception as e:  # rede, formato, chave ausente...
             print(f"[{nome}] fonte ignorada: {type(e).__name__}: {str(e)[:120]}")
+            FALHAS.append(f"fonte {nome} ({type(e).__name__})")
             continue
         achadas = [o for o in achadas if not pl.parecido_recente(o, recentes)]
         try:
@@ -246,19 +247,26 @@ BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "
                "beleza", "pet", "ferramentas", "garrafa térmica"]   # variedade para montar os temas baratos
 
 
+FALHAS: list[str] = []   # falhas que sobraram depois das tentativas (busca da Shopee, fonte ignorada): vão no aviso da prévia ao dono
+TENTATIVAS_BUSCA = 5     # a Shopee devolve 'System Error 10000' em ~40% das buscas (medido em 07/12/2026); 3 tentativas não bastavam
+
+
 def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, min_desconto: float, buscas: list[str] | None = None) -> list[dict]:
     ofertas = shopee.buscar_ofertas()
     if tema_ativo:   # tema barato: a lista dos mais vendidos quase não tem produto barato, então busca por categoria
         vistos = {o["id"] for o in ofertas}
         for kw in (buscas or BUSCAS_TEMA):
             extra = []
-            for tentativa in range(3):   # a Shopee falha de vez em quando ('System Error'); tenta de novo
+            for tentativa in range(TENTATIVAS_BUSCA):   # a Shopee falha de vez em quando ('System Error'); tenta de novo, esperando mais a cada vez
                 try:
                     extra = shopee.buscar_ofertas(keyword=kw, paginas=1, limite=40)
                     break
                 except Exception as e:
-                    print(f"[tema] busca '{kw}' falhou ({type(e).__name__}), tentativa {tentativa + 1}")
-                    time.sleep(2)
+                    if tentativa == TENTATIVAS_BUSCA - 1:
+                        print(f"[tema] busca '{kw}' falhou {TENTATIVAS_BUSCA}x: {type(e).__name__}: {str(e)[:150]}")
+                        FALHAS.append(f"busca '{kw}' na Shopee")
+                    else:
+                        time.sleep(2 * (tentativa + 1))
             ofertas += [o for o in extra if o["id"] not in vistos and not vistos.add(o["id"])]
     return [o for o in filtrar_e_ranquear(ofertas, historico, reprovadas=carregar_reprovadas(), min_desconto=min_desconto)
             if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
@@ -354,18 +362,38 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     return escolhidas
 
 
+def aviso_da_geracao(n: int, pedido: int, falhas: list[str]) -> str:
+    """Frase para o dono na prévia quando algo ficou de fora: carrossel com menos produtos que o pedido ou fonte/busca que falhou.
+    Vazio quando tudo correu bem (sem enfeite). É a checagem que faltava: ontem saiu um carrossel de 4 produtos e ninguém ficou sabendo."""
+    partes = []
+    if n < pedido:
+        partes.append(f"saiu com {n} de {pedido} produtos")
+    if falhas:
+        partes.append("falhou: " + "; ".join(dict.fromkeys(falhas)))
+    return ("Atenção, " + " | ".join(partes) + ".") if partes else ""
+
+
 def id_do_post(dia: str, turno: str = "") -> str:
     """Um carrossel por dia ('2026-11-30-carrossel'); com --turno, vários no mesmo dia ('2026-11-30-carrossel-12h')."""
     return f"{dia}-carrossel" + (f"-{turno}" if turno else "")
 
 
 def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tema_forcado=None):
+    FALHAS.clear()
+    quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
+    dia = quando.date().isoformat()
+    id_post = id_do_post(dia, turno)
+    existente = pl.ler_dados(pl.caminho_agenda(id_post)) if not prever else None
+    if existente and existente.get("status") not in ("rejeitado", "cancelado", "falhou") and not forcar:
+        # antes de buscar nada: reiniciar o servidor perto do horário refazia todas as buscas (e os avisos de falha) à toa
+        sys.exit(f"Já existe carrossel para {dia} (status {existente['status']}): nada a fazer.")
     historico = pl.ler_dados("historico.json", {})
     recentes = pl.ler_dados("titulos_recentes.json", [])
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
     if tema:
         n = TEMAS[tema].get("n", n)   # decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
+    pedido = n
     ofertas = escolher(n, historico, recentes, tema) if tema else []
     if tema and len(ofertas) < 4:
         print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
@@ -375,12 +403,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     if len(ofertas) < 4:
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo 4): nenhum carrossel gerado.")
     n = len(ofertas)
-    quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
-    dia = quando.date().isoformat()
-    id_post = id_do_post(dia, turno)
-    existente = pl.ler_dados(pl.caminho_agenda(id_post)) if not prever else None
-    if existente and existente.get("status") not in ("rejeitado", "cancelado", "falhou") and not forcar:
-        sys.exit(f"Já existe carrossel para {dia} (status {existente['status']}): nada a fazer.")
+    aviso = aviso_da_geracao(n, pedido, FALHAS)
 
     cache = Path("saida/fotos")
     fotos = [baixar_foto(o["foto"], cache) for o in ofertas]
@@ -437,7 +460,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
     registrar(ofertas, historico, caminho=TMP / "historico.json")
-    tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo, ag["legenda"])
+    tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo, ag["legenda"], aviso)
     arquivos.update({pl.caminho_agenda(id_post): ag, "historico.json": json.loads((TMP / "historico.json").read_text()),
                      "titulos_recentes.json": recentes[-60:] + [{"dia": dia, "titulo": o["titulo"]} for o in ofertas]})
     pl.salvar_dados(arquivos, f"Carrossel {id_post}: {n} produtos")
