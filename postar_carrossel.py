@@ -27,7 +27,8 @@ TMP = Path("saida/carrossel")
 PALAVRAS = ["QUERO", "OFERTA", "LINK", "ACHADO", "PROMO"]
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
 LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 800 px); abaixo disso fica borrado
-MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
+POR_LOJA_CANAL = 12
+MAX_OUTRAS_FONTES = 8   # o canal do dono é a fonte principal (dono, 07/12/2026): até o carrossel inteiro pode vir dele, da Awin e da Amazon; a Shopee completa
 # Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
 # O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
 # Título do carrossel SEM número de produtos, só a frase (dono, 06 e 07/12/2026: "parar de quantificar na capa"; o carrossel ainda saía "5 ofertas que valem o clique").
@@ -227,7 +228,9 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     saida: list[dict] = []
     for nome, buscar in (("canal", canal.buscar_ofertas), ("awin", awin.buscar_ofertas), ("amazon", amazon.buscar_ofertas)):
         try:
-            achadas = awin.escolher_ofertas(buscar(), historico, por_loja=3)
+            # canal: só 3 por loja cortava 292 ofertas em 9 (diag de 07/12/2026). Ele só tem Amazon, Mercado Livre e Shopee e já é a fonte principal; a mistura
+            # de produtos continua garantida por `cabe` (sem dois do mesmo tipo). Awin e Amazon (API) seguem com 3 por loja.
+            achadas = awin.escolher_ofertas(buscar(), historico, por_loja=POR_LOJA_CANAL if nome == "canal" else 3)
         except Exception as e:  # rede, formato, chave ausente...
             print(f"[{nome}] fonte ignorada: {type(e).__name__}: {str(e)[:120]}")
             FALHAS.append(f"fonte {nome} ({type(e).__name__})")
@@ -386,6 +389,17 @@ def _avisar_sem_produtos(id_post: str, achou: int, minimo: int, prever: bool = F
         print(f"aviso ao dono falhou: {type(e).__name__}")
 
 
+def marcar_ja_no_canal(ofertas: list[dict]) -> int:
+    """Produto que NÃO veio do canal mas já está nele (mesmo produto, pelo título, nas últimas 24 h) leva `ja_no_canal`: depois de ir ao Instagram
+    ele não é repostado no canal (dono, 07/12/2026: "posta só dos produtos que ainda não foram no canal"). Os do próprio canal já eram pulados."""
+    n = 0
+    for o in ofertas:
+        if o.get("fonte") != "canal" and any(_mesmo_produto(o, c) for c in canal.ULTIMAS):
+            o["ja_no_canal"] = True
+            n += 1
+    return n
+
+
 def aviso_da_geracao(n: int, pedido: int, falhas: list[str]) -> str:
     """Frase para o dono na prévia quando algo ficou de fora: carrossel com menos produtos que o pedido ou fonte/busca que falhou.
     Vazio quando tudo correu bem (sem enfeite). É a checagem que faltava: ontem saiu um carrossel de 4 produtos e ninguém ficou sabendo."""
@@ -429,6 +443,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
         _avisar_sem_produtos(id_post, len(ofertas), minimo, prever)
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo {minimo}): nenhum carrossel gerado.")
     n = len(ofertas)
+    marcar_ja_no_canal(ofertas)
     aviso = aviso_da_geracao(n, pedido, FALHAS)
 
     cache = Path("saida/fotos")

@@ -7,6 +7,7 @@ Regras decididas pelo dono em 30/11/2026: só postagens das últimas 24 h, preç
 import html
 import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -70,8 +71,19 @@ def interpretar(bloco: str, agora: datetime | None = None) -> dict | None:
     return None if e_saude(o) else o
 
 
-def buscar_ofertas(agora: datetime | None = None, paginas: int = 2) -> list[dict]:
-    """Lê as últimas postagens do canal (20 por página) e devolve as ofertas aproveitáveis."""
+PAGINAS_MAX = 60   # 20 posts por página. O canal posta dezenas por hora (07/12/2026: 292 ofertas aproveitáveis em 24 h = ~28 páginas); 2 páginas cobriam menos de 1 h
+_CACHE: tuple | None = None
+ULTIMAS: list[dict] = []   # todas as ofertas lidas na última chamada (antes de qualquer filtro): serve para saber o que JÁ está no canal
+
+
+def buscar_ofertas(agora: datetime | None = None, paginas: int = PAGINAS_MAX) -> list[dict]:
+    """Lê o canal do mais novo para o mais antigo, página a página, até passar das HORAS_MAX, e devolve as ofertas aproveitáveis."""
+    global ULTIMAS, _CACHE
+    if agora is None and _CACHE and time.time() - _CACHE[0] < 300:   # a mesma geração chama duas vezes (tema e carrossel normal): lê o canal uma vez só
+        ULTIMAS = list(_CACHE[1])
+        return list(_CACHE[1])
+    usar_cache = agora is None
+    agora = agora or datetime.now(timezone.utc)
     ofertas, antes = [], None
     for _ in range(paginas):
         r = requests.get(f"https://t.me/s/{CANAL}" + (f"?before={antes}" if antes else ""), timeout=30,
@@ -83,6 +95,10 @@ def buscar_ofertas(agora: datetime | None = None, paginas: int = 2) -> list[dict
         ofertas += [o for o in (interpretar(b, agora) for b in blocos) if o]
         ids = [int(i) for i in re.findall(r'data-post="[^"/]+/(\d+)"', r.text)]
         antes = min(ids) if ids else None
-        if not antes:
+        datas = [datetime.fromisoformat(d) for d in re.findall(r'<time[^>]*datetime="([^"]+)"', r.text)]
+        if not antes or (datas and agora - min(datas) > timedelta(hours=HORAS_MAX)):   # já passou da janela de 24 h: o resto é mais velho
             break
+    ULTIMAS = list(ofertas)
+    if usar_cache:
+        _CACHE = (time.time(), list(ofertas))
     return ofertas

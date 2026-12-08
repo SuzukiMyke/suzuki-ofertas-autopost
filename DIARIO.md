@@ -6,6 +6,12 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Carrossel usa o canal Suzuki Ofertas como fonte principal (sessão do Reel)
+- Dono: "o canal tem bastante itens para você aproveitar... se usar produtos que já estavam no canal, não republica; posta só dos que ainda não foram". Medido em 07/12: o canal tinha **292 ofertas aproveitáveis em 24 h** (185 Amazon, 82 Mercado Livre, 25 Shopee) e o carrossel só usava ~4: `canal.buscar_ofertas` lia 2 páginas (menos de 1 h do canal, 29 ofertas), `awin.escolher_ofertas(por_loja=3)` cortava para 9 e `MAX_OUTRAS_FONTES = 5`.
+- Agora: `canal.buscar_ofertas` lê até passar de 24 h (até 60 páginas; cache de 5 min porque a geração chama 2 vezes), `POR_LOJA_CANAL = 12`, `MAX_OUTRAS_FONTES = 8`. Prévia real no servidor: **8 de 8 produtos vindos do canal**. Awin e Amazon (API) seguem com 3 por loja; a mistura de tipos continua por `cabe`.
+- **Não repostar:** produto do canal já era pulado em `aprovar_e_publicar`; agora também o produto que NÃO veio do canal mas já está nele (mesmo produto pelo título, últimas 24 h): `postar_carrossel.marcar_ja_no_canal` põe `ja_no_canal` e `aprovar_e_publicar.deve_postar_no_canal` não o envia ao canal. Só vai ao canal o que ainda não foi nele.
+- Os dois carrosséis das 10h de 08/12 que o dono recusou (6 e 5 produtos) saíram ANTES de mínimo-8 e canal chegarem ao servidor.
+
 ## 2026-12-07 - Carrossel: mínimo de 8 produtos, fundo liso completa (sessão do Reel)
 - Dono recusou o carrossel das 10h de 08/12 duas vezes (4 e 6 produtos): "precisa ser no mínimo 8 produtos, não menos que isso". As gerações de 21:09, 22:38 etc. eram automáticas do servidor (cada recusa libera nova geração) e usavam o código antigo (Amazon fora, busca com 3 tentativas).
 - Agora: (1) `escolher` põe foto com cenário primeiro e usa foto de fundo liso da Shopee, no cartão de estúdio (o mesmo da Amazon), só para COMPLETAR; (2) `MINIMO_PRODUTOS = 8` (menor só se o pedido for menor, ex.: `--produtos 5`): abaixo disso o carrossel NÃO vai para aprovação e o dono recebe UM aviso por carrossel no Telegram com o motivo (marca em `saida/sem-produtos-<id>.txt`); o servidor tenta de novo a cada ciclo. Antes o mínimo era 4. Prévia real no servidor: 8 produtos, título "Ofertas que valem o clique" sem número, visual conferido.
