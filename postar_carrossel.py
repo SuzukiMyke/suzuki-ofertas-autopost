@@ -30,20 +30,21 @@ LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 8
 MAX_OUTRAS_FONTES = 5   # de cada carrossel, até 5 vêm do canal do dono e da Awin; o resto, da Shopee
 # Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
 # O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
-TITULOS = [("afirmacao", "{n} achadinhos com preço bom hoje", "{n} ofertas com preço bom hoje"),
-           ("pergunta", "Qual desses {n} achados você levaria?", "Qual dessas {n} ofertas você levaria?"),
-           ("afirmacao", "{n} ofertas que valem o clique", "{n} ofertas que valem o clique"),
-           ("pergunta", "Você já viu esses {n} preços hoje?", "Você já viu esses {n} preços hoje?"),
-           ("afirmacao", "{n} achados para garantir hoje", "{n} ofertas para garantir hoje"),
-           ("pergunta", "Qual desses {n} você compraria?", "Qual dessas {n} ofertas você compraria?")]
+# Título do carrossel SEM número de produtos, só a frase (dono, 06 e 07/12/2026: "parar de quantificar na capa"; o carrossel ainda saía "5 ofertas que valem o clique").
+TITULOS = [("afirmacao", "Achadinhos com preço bom hoje", "Ofertas com preço bom hoje"),
+           ("pergunta", "Qual desses achados você levaria?", "Qual dessas ofertas você levaria?"),
+           ("afirmacao", "Ofertas que valem o clique", "Ofertas que valem o clique"),
+           ("pergunta", "Você já viu esses preços hoje?", "Você já viu esses preços hoje?"),
+           ("afirmacao", "Achados para garantir hoje", "Ofertas para garantir hoje"),
+           ("pergunta", "Qual desses você compraria?", "Qual dessas ofertas você compraria?")]
 # "Achado" é coisa BARATA (até R$ 100 por produto); acima disso o texto diz "oferta" (decisão do dono, 02/12/2026; skill contexto-redes).
 # Cada modelo tem a forma "achado" (barato) e a forma "oferta" (mais caro), com a concordância certa.
 
 
 # Temas por dia da semana (ideia de um vídeo, 01/12/2026; teste decidido com o dono). Só no carrossel principal (sem --turno).
 # Quarta: tudo até R$ 30. Sexta: combo que cabe em R$ 200. Sem oferta suficiente (mínimo 4), o carrossel sai normal.
-TEMAS = {"ate30": {"max_preco": 30, "titulo": "{n} achados até R$ 30"},
-         "combo200": {"max_preco": 90, "orcamento": 200, "titulo": "{n} achados que cabem em R$ 200"}}
+TEMAS = {"ate30": {"max_preco": 30, "titulo": "Achados até R$ 30"},
+         "combo200": {"max_preco": 90, "orcamento": 200, "titulo": "Achados que cabem em R$ 200"}}
 # Temas sazonais (dono, 02/12/2026). Só buscam por palavras do tema (não misturam canal/Awin, que não são curados para o tema) e aceitam foto de fundo branco
 # (a capa não usa foto de produto). A palavra é do tema, não do preço: "presentes", "material escolar", nunca "achados". Cada tema tem VÁRIOS títulos de capa:
 # "top" (Top 8, sem valor fixo) e "ate" (até R$ X); o título do dia roda por data.
@@ -131,7 +132,7 @@ TEMAS["reveillon"] = {"n": 10, "min_preco": 10, "max_preco": 100, "buscas": BUSC
 TEMAS["escolar"] = {"max_preco": 150, "buscas": BUSCAS_ESCOLAR, "so_buscas": True, "amazon": True, "capa": "escolar", "palavra": "ESCOLAR",
                     "rotulo": "Material escolar para a volta às aulas", "hashtags": ["#materialescolar", "#voltaasaulas", "#ofertas"],
                     "exige": ESCOLAR_EXIGE, "evita": ESCOLAR_EVITA,
-                    "titulos": [("top", "Top {n} de material escolar"), ("top", "Volta às aulas: {n} ofertas de material escolar")]}
+                    "titulos": [("top", "Top material escolar"), ("top", "Volta às aulas: ofertas de material escolar")]}
 # CALENDÁRIO: ÚNICA fonte de verdade de "que tema sai em que dia" (dono, 03/12/2026). A primeira regra que casar vale; sem regra = carrossel normal (achados do dia).
 # dias: weekday() (segunda=0 ... domingo=6); de/ate: (mês, dia) inclusive; turno: "10h" ou "18h"; tema: nome em TEMAS, ou (tema_semana_ímpar, tema_semana_par) pela semana ISO.
 # Ver CALENDARIO.md para a tabela dia a dia.

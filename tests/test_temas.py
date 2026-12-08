@@ -135,3 +135,10 @@ def test_fundos_nao_repetem_entre_posts_seguidos(tmp_path, monkeypatch):
     cfg = {"fundos": fs}
     seq = [pc.fundo_do_dia(cfg, date(2026, 12, d), turno)[0] for d in (11, 12) for turno in ("10h", "")]
     assert len(set(seq[:3])) == 3 and len(set(seq[1:4])) == 3   # 10h e 18h do mesmo dia usam fundos diferentes; a sequência só repete depois de esgotar o conjunto
+
+
+def test_titulo_de_tema_nunca_leva_o_numero_de_produtos():
+    """Dono (06 e 07/12/2026): a capa não quantifica ('5 ofertas que valem o clique'). Teto de preço do tema continua (é o tema, não a quantidade)."""
+    for nome, cfg in pc.TEMAS.items():
+        titulos = [cfg["titulo"]] if "titulo" in cfg else [t[1] for t in cfg.get("titulos", [])]
+        assert all("{n}" not in t for t in titulos), nome
