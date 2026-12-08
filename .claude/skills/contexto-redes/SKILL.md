@@ -25,6 +25,9 @@ Público: brasileiro que compra pela internet e quer preço bom sem perder tempo
 - Sem travessão, sem jargão de IA ("descubra", "revolucione"), sem exagero. Passe o texto por `ig-human`.
 - Na VOZ (Reel): números e valores por extenso (`reels/roteiro.py` → `para_voz`: "R$ 3.100" vira "três mil e cem reais").
 
+## Relatório de crescimento (dono, 08/12/2026): ler antes de planejar conteúdo
+O dono mandou o relatório do perfil e pediu para levá-lo em conta daqui para frente: `conhecimento/2026-12-08-relatorio-guia-crescimento-perfil.md`. Resumo: o gargalo é descoberta (0 Reels, 16% das views de não-seguidores); 1 tema por post; legenda com preço e desconto; **CTA fixo "Comenta QUERO + o número"**; Reel é o formato de alcance; conferir preço e foto no dia; nunca seguir em massa/automação. Onde o relatório bate com decisão anterior (nº de produtos, Reels por dia, preço no Reel), perguntar ao dono antes de mudar.
+
 ## Vocabulário (o que cada palavra promete)
 | Palavra | Pode usar quando | Nunca |
 |---|---|---|
