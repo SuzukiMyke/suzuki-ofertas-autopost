@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Link curto da Awin funcionando (sessão do conversor)
+- O link da Nike seguia completo mesmo com o token gravado: o endereço da API estava errado (`/publisher/` no singular dava 404; o certo é `/publishers/`). Teste ao vivo no servidor com a Nike: a Awin devolveu `tidd.ly/...`. Corrigido e com teste do endereço. Vale para Nike, Kabum e as demais lojas da Awin.
+- A Netshoes (Rakuten) NÃO passa por esse encurtador: o link dela é o deeplink `click.linksynergy.com/deeplink?...` (ainda longo). Encurtar exige outro caminho (a Rakuten não tem API de link curto como a Awin); ver com o dono se incomoda.
+
 ## 2026-12-07 - Capa do carrossel: dono não gostou; prompts para o Codex (sessão do Reel)
 - O carrossel das 10h de 08/12 (8 produtos, canal + mínimo 8) ficou aguardando porque o dono não gostou da capa (carrinho sobre fundo azul). Ele vai pedir uma nova ao Codex: prompts (capa inteira e só fundo, paleta da marca, sem número) em `conhecimento/prompts-capa-carrossel-codex.md`.
 - Pendente (dono): gerar a capa e salvar em `brand/capas/`; depois, ligar no carrossel (`capa_pronta`/`fundos` em `postar_carrossel.py`) e gerar a prévia. O carrossel de 08/12 10h segue aguardando.

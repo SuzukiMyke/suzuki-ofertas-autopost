@@ -172,8 +172,10 @@ def test_awin_usa_link_curto_da_api_e_cai_para_o_completo(monkeypatch):
         ok = True
         def json(self):
             return {"url": "https://www.awin1.com/cread.php?...", "shortUrl": "https://tidd.ly/abc123"}
-    monkeypatch.setattr(requests, "post", lambda *a, **k: R())
+    chamadas = []
+    monkeypatch.setattr(requests, "post", lambda *a, **k: chamadas.append(a[0]) or R())
     assert parceiros.converter_awin(url)["link_afiliado"] == "https://tidd.ly/abc123"
+    assert chamadas[0].startswith("https://api.awin.com/publishers/")   # "publishers" no plural (o singular dava 404)
 
     def cai(*a, **k):
         raise requests.RequestException("fora do ar")
