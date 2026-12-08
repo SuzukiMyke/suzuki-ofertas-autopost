@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Título do carrossel sem número de produtos + por que saem poucos produtos (sessão do Reel)
+- Dono: "eu tinha dito para não ficar mencionando o número de produtos, apenas a frase". O carrossel ainda saía "5 ofertas que valem o clique". Agora `TITULOS` e os títulos dos temas `ate30`, `combo200` e `escolar` não têm `{n}` (ex.: "Achados até R$ 30", "Ofertas que valem o clique"); o teto de preço do tema continua (é o tema, não a quantidade). Testes ajustados.
+- PR #176 mergeado depois de prévia real no servidor (worktree do branch, `--prever`, nada enviado): a Amazon entra e o cartão de estúdio fica bom. **Mas a prévia das 10h de 08/12 saiu com só 5 produtos, e a causa não é falha de busca:** a Shopee devolve 160 candidatos e `escolher` só aceita foto "com cenário" (`tem_cenario`); passaram 4 de 50. Sobram os produtos do canal, da Awin e 3 da Amazon. **Decisão do dono pendente:** aceitar foto de fundo liso da Shopee em cartão de estúdio (como a Amazon já aparece) para fechar 8, ou manter só foto com cenário e aceitar carrossel menor. A nova geração das 10h de 08/12 não foi pedida na fila: sairia de novo com 5 e o dono recusa carrossel incompleto.
+
 ## 2026-12-07 - Carrossel: Amazon ficava de fora e a busca da Shopee falhava em silêncio (sessão do Reel, a pedido da sessão do conversor)
 - **Causa 1:** `amazon.normalizar` não devolvia `comissao_pct`, `vendas` e `avaliacao`; o ranking (`agrupar_repetidos`) levantava `KeyError: 'comissao_pct'` e a fonte Amazon era ignorada em TODO carrossel (desde que entrou). Agora os campos vêm com 0 (a API não os traz), como na Awin e no canal.
 - **Causa 2:** a Shopee devolve `System Error 10000` em ~40% das buscas por categoria (medido com chamadas reais no servidor, 07/12); eram 3 tentativas com 2 s fixos e algumas palavras ('garrafa térmica', 'beleza') esgotavam. Por isso o carrossel das 10h de 08/12 saiu com **4 produtos** (o normal é 8; o mínimo aceito é 4) sem aviso. Agora: 5 tentativas com espera crescente e a mensagem real do erro no log.

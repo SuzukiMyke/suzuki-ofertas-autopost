@@ -13,9 +13,9 @@ def _of(preco, i="a"):
 def test_nenhum_titulo_chama_de_achado_um_conjunto_caro():
     for estilo, achado, oferta in pc.TITULOS:
         assert "achad" not in oferta.lower()        # a forma usada acima de R$ 100 nunca diz "achado"
-        assert "{n}" in achado and "{n}" in oferta
-    assert [t[2] for t in pc.TITULOS if t[0] == "pergunta"] == ["Qual dessas {n} ofertas você levaria?", "Você já viu esses {n} preços hoje?",
-                                                                 "Qual dessas {n} ofertas você compraria?"]                  # concordância certa
+        assert "{n}" not in achado and "{n}" not in oferta and not any(c.isdigit() for c in achado + oferta)   # título sem número (dono, 07/12/2026)
+    assert [t[2] for t in pc.TITULOS if t[0] == "pergunta"] == ["Qual dessas ofertas você levaria?", "Você já viu esses preços hoje?",
+                                                                 "Qual dessas ofertas você compraria?"]                  # concordância certa
 
 
 def test_legenda_de_conjunto_caro_diz_ofertas_e_sem_hashtag_de_achadinho():
