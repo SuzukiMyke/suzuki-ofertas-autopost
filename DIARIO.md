@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Relatório e Guia de Crescimento do perfil entra como diretriz (sessão do Reel)
+- Dono trouxe o PDF do relatório (8 seguidores, 0 Reels, 28 views de não-seguidores em 28 dias) e pediu para considerá-lo daqui para frente. Resumo e regras em `conhecimento/2026-12-08-relatorio-guia-crescimento-perfil.md`; ponteiro na skill `contexto-redes`.
+- Choques com decisões anteriores, **esperam o dono**: carrossel temático de 5-6 itens (vs mínimo 8), 3 Reels/semana de 3-5 produtos (vs 1/dia), preço e total no gancho (vs sem número), CTA fixo QUERO + número (vs palavra alternada). Nada de código mudou ainda.
+- Também: o carrossel das 10h de 08/12 foi devolvido de "rejeitado" para "aguardando" a pedido do dono.
+
 ## 2026-12-08 - Link curto da Amazon: partida automática oculta no PC + vigia com alerta (sessão do conversor)
 - PC do dono: `suzuki-amazon-link-curto.cmd` na pasta Inicializar do Windows roda `pythonw` (sem janela; log em `~/.suzuki-amazon-pc/servico.log`) a partir de uma CÓPIA do script em `~/.suzuki-amazon-pc/` (a pasta do projeto troca de branch). Para atualizar o serviço: copiar `pc/amazon_curto_pc.py` para lá e reiniciar o PC (ou matar o pythonw).
 - Vigia no servidor (`ofertas/vigia_amazon.py`, chamado a cada 5 min pelo `servidor.py`): `/saude` do PC faz um teste de verdade (pede o link curto de um produto fixo). 2 falhas seguidas = Telegram "🔴 INCIDENTE | Link curto Amazon" (PC fora do ar, login caído...); voltou = "🟢 RECUPERADO". Estado em `~/.suzuki-vigia-amazon.json`.
