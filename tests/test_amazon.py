@@ -58,3 +58,38 @@ def test_oferta_da_amazon_passa_pelo_ranking_como_as_outras_fontes():
     o = amazon.normalizar(ITEM)
     assert {"comissao_pct", "vendas", "avaliacao"} <= set(o)
     assert [x["id"] for x in awin.escolher_ofertas([o], {}, por_loja=3)] == ["amazon:B0TEST"]     # não levanta KeyError
+
+
+def test_link_curto_pelo_servico_do_pc_e_pausa_quando_cai(monkeypatch):
+    monkeypatch.setenv("AMAZON_PARTNER_TAG", "nossa-20")
+    monkeypatch.setenv("AMAZON_CURTO_PC_URL", "http://192.168.0.9:8765")
+    monkeypatch.setenv("AMAZON_CURTO_PC_TOKEN", "t")
+    monkeypatch.delenv("AMAZON_SITESTRIPE_COOKIE", raising=False)
+    monkeypatch.setattr(amazon, "_PC_FORA_ATE", 0.0)
+    monkeypatch.setattr(amazon, "_FORA_ATE", 0.0)
+    chamadas = []
+
+    class R:
+        def __init__(self, status=200, corpo=None, loc=None):
+            self.status_code, self._corpo, self.headers = status, corpo or {}, ({"Location": loc} if loc else {})
+        def json(self):
+            return self._corpo
+        def close(self):
+            pass
+
+    def falso(url, **k):
+        chamadas.append(url)
+        if url.endswith("/curto"):
+            return R(corpo={"ok": True, "curto": "https://amzn.to/abc"})
+        return R(status=301, loc="https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20")   # o link curto abre com a nossa tag
+    monkeypatch.setattr(amazon.requests, "get", falso)
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20") == "https://amzn.to/abc"
+
+    def cai(url, **k):
+        chamadas.append(url)
+        raise amazon.requests.RequestException("PC desligado")
+    monkeypatch.setattr(amazon.requests, "get", cai)
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20") is None
+    n = len(chamadas)
+    assert amazon.link_curto("https://www.amazon.com.br/dp/B09VLGXSKS?tag=nossa-20") is None
+    assert len(chamadas) == n   # pausa de 5 min: não tenta de novo na hora

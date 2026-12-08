@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Link curto da Amazon pelo PC do dono (sessão do conversor)
+- Pesquisa: não existe API da Amazon para link curto (amzn.to/link.amazon só nascem no SiteStripe, logado). Decisão do dono: automatizar o login; NUNCA encurtador de terceiros na Amazon (risco à conta).
+- `pc/amazon_curto_pc.py` roda no PC do dono: Chrome com perfil PRÓPRIO (`~/.suzuki-amazon-pc/perfil`), logado uma vez (`login`), e um servidor HTTP na rede de casa (`servir`, porta 8765, token em `~/.suzuki-amazon-pc/token.txt`, só o IP do servidor). `ofertas/amazon.py::_link_curto_pc` pede o link curto a ele (`AMAZON_CURTO_PC_URL`/`AMAZON_CURTO_PC_TOKEN` no `~/.suzuki.env`); PC desligado, sessão caída ou erro: 5 min de pausa e o post sai com o link completo + tag (como antes). O método do cookie ficou só como reserva.
+- Testado ao vivo (login feito pelo dono; servidor -> PC -> Amazon devolveu `amzn.to/...`). **Em observação:** quanto tempo o login dura (a ideia é que um perfil só da automação não perca a sessão como o cookie copiado perdia). Se cair, rodar `login` de novo no PC.
+
 ## 2026-12-08 - Magalu com link curto (is.gd) (sessão do conversor)
 - Dono mostrou que o Pegue Promo divulga a Magalu (geladeira Midea, cupom INFLU100) por is.gd, no mesmo esquema da Netshoes, e pediu o mesmo. `converter_magalu` agora encurta o link da loja `magazinemykesuzuki` pelo is.gd; falhou, sai o link completo. Termos da Magazine Você sobre encurtador não achados (pesquisa sem resultado): risco aceito pelo dono, como na Rakuten.
 

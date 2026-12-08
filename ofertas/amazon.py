@@ -159,18 +159,44 @@ def _guardar_sessao(s: requests.Session) -> None:
 _FORA_ATE = 0.0   # sessão da SiteStripe caída: não perde tempo tentando de novo até esta hora
 
 
+_PC_FORA_ATE = 0.0
+
+
+def _link_curto_pc(url_longa: str) -> str | None:
+    """Link curto pelo serviço do PC do dono (pc/amazon_curto_pc.py: Chrome próprio, logado na conta de afiliados).
+    Precisa de AMAZON_CURTO_PC_URL e AMAZON_CURTO_PC_TOKEN no servidor. PC desligado ou sessão caída: None (5 min de pausa)."""
+    base, token = os.environ.get("AMAZON_CURTO_PC_URL", ""), os.environ.get("AMAZON_CURTO_PC_TOKEN", "")
+    global _PC_FORA_ATE
+    if not base or not token or time.time() < _PC_FORA_ATE:
+        return None
+    try:
+        r = requests.get(base.rstrip("/") + "/curto", params={"url": url_longa, "token": token}, timeout=25)
+        corpo = r.json() if r.status_code == 200 else {}
+    except (requests.RequestException, ValueError):
+        _PC_FORA_ATE = time.time() + 300
+        return None
+    curto = corpo.get("curto") if corpo.get("ok") else None
+    if isinstance(curto, str) and curto.startswith("https://"):
+        return curto
+    _PC_FORA_ATE = time.time() + 300
+    return None
+
+
 def link_curto(url_longa: str) -> str | None:
     """Link curto oficial (o mesmo do botão 'Texto' da SiteStripe), feito com a sessão da conta de associado
     (AMAZON_SITESTRIPE_COOKIE, renovada sozinha a cada uso). Sem a sessão, ou se ela caiu, devolve None e quem chamou
     usa o link limpo com a nossa tag."""
     tag = os.environ.get("AMAZON_PARTNER_TAG", "")
-    if not os.environ.get("AMAZON_SITESTRIPE_COOKIE") or not tag:
+    if not (os.environ.get("AMAZON_SITESTRIPE_COOKIE") or os.environ.get("AMAZON_CURTO_PC_URL")) or not tag:
         return None
     if f"tag={tag}" not in url_longa:   # o link curto guarda a URL como veio: sem a tag, sairia sem comissão
         url_longa = re.sub(r"([?&])tag=[^&]*&?", r"\1", url_longa).rstrip("?&")
         url_longa += ("&" if "?" in url_longa else "?") + f"tag={tag}"
+    curto = _link_curto_pc(url_longa)
+    if curto and _leva_a_tag(curto, tag):
+        return curto
     global _FORA_ATE
-    if time.time() < _FORA_ATE:
+    if time.time() < _FORA_ATE or not os.environ.get("AMAZON_SITESTRIPE_COOKIE"):
         return None
     s = _sessao_siteStripe()
     for tentativa in range(3):   # a Amazon às vezes responde 503 "Algo deu errado": tenta de novo
