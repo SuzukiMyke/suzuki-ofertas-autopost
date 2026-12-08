@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - AliExpress ligado ao conversor dos 4 canais; Netshoes com RAKUTEN_ID (sessão do conversor)
+- `ofertas/aliexpress.py`: abre o link do post (inclusive s.click de outro afiliado) até o produto, pede o link de afiliado (tracking do dono) e título/foto oficiais à API de afiliados (assinatura HMAC-SHA256). Preço: vale o do post (a API não traz cupom/preço do app), como Awin/Magalu. **Testado ao vivo no servidor** (produto real: título em português, foto e link s.click saíram). Chaves em `ALIEXPRESS_*` no `~/.suzuki.env`.
+- `RAKUTEN_ID` gravado no servidor (id do deeplink, não o SID do painel). `AWIN_API_TOKEN` também gravado: o link curto da Awin ainda precisa ser conferido num post real.
+- Pendente: ver o primeiro post real de AliExpress, Netshoes, Nike e Kabum no canal; Reserva/Decathlon (Awin) seguem sem MID.
+
 ## 2026-12-07 - Awin com link curto (sessão do conversor)
 - Dono achou o link completo da Awin gigante no canal. `parceiros._link_curto_awin` pede o link curto (tidd.ly) à API Link Builder da Awin quando `AWIN_API_TOKEN` está no `~/.suzuki.env`; sem token ou com falha, sai o link completo. **Não testado ao vivo** (formato da API conferido só pela documentação de memória): ver o primeiro post da Nike/Kabum depois que o dono gravar o token.
 - Pendentes do dono: gravar `AWIN_API_TOKEN`, `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET` no servidor; mandar o Tracking ID do AliExpress e um link de Netshoes gerado no painel da Rakuten (o `id=` do link; o SID 4770252 do painel NÃO é o id do deeplink). Depois: conversor do AliExpress e `RAKUTEN_ID`.
