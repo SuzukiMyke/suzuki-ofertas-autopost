@@ -314,7 +314,11 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
             cand = sorted(cand, key=lambda o: o.get("vendas") or 0, reverse=True)
     boas = filtrar_fotos(cand[:(150 if (t and t.get("categorias")) else 60)], lambda url: min(baixar_foto(url, cache).size))
     if not (t and t.get("so_buscas")):   # a capa não usa mais foto de produto: no tema de presentes, fundo branco também vale (cartão da marca)
-        boas = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]  # na Shopee, fundo liso ainda espera o cenário por IA
+        # Foto com cenário vem primeiro. Fundo liso (a maioria da Shopee: só 4 de 50 têm cenário) COMPLETA o carrossel no cartão de estúdio,
+        # o mesmo que a Amazon já usa. Antes ficava de fora e o carrossel saía com 4 a 6 produtos (dono, 07/12/2026: "como combinado", 8 produtos).
+        com_cenario = [o for o in boas if tem_cenario(baixar_foto(o["foto"], cache))]
+        ids = {o["id"] for o in com_cenario}
+        boas = com_cenario + [o for o in boas if o["id"] not in ids]
     escolhidas: list[dict] = []
 
     genericas = set(t.get("genericas", ())) if t else set()   # palavras do próprio tema não contam como "tipo" (todo item de decoração tem "Natal")
@@ -363,6 +367,25 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     return escolhidas
 
 
+MINIMO_PRODUTOS = 8   # dono, 07/12/2026: "precisa ser no mínimo 8 produtos, não menos que isso" (ele recusava os de 4 e de 6). Menos que isso: não envia para aprovar, avisa.
+
+
+def _avisar_sem_produtos(id_post: str, achou: int, minimo: int, prever: bool = False) -> None:
+    """Carrossel que não fecha o mínimo NÃO vai para aprovação: o dono é avisado UMA vez por carrossel, com o motivo (o servidor tenta de novo a cada reinício)."""
+    if prever:
+        return
+    marca = Path("saida") / f"sem-produtos-{id_post}.txt"
+    if marca.exists():
+        return
+    motivo = ("; ".join(dict.fromkeys(FALHAS)) or "poucos produtos passaram nos filtros (foto, preço no mesmo patamar, sem repetir nas últimas 24 h)")
+    try:
+        tg.avisar_dono(f"⚠️ Carrossel {id_post} NÃO foi gerado: só {achou} produtos (mínimo {minimo}). Motivo: {motivo}. O servidor tenta de novo no próximo ciclo.")
+        marca.parent.mkdir(parents=True, exist_ok=True)
+        marca.write_text(str(achou))
+    except Exception as e:   # aviso é só um extra: nunca derruba a geração
+        print(f"aviso ao dono falhou: {type(e).__name__}")
+
+
 def aviso_da_geracao(n: int, pedido: int, falhas: list[str]) -> str:
     """Frase para o dono na prévia quando algo ficou de fora: carrossel com menos produtos que o pedido ou fonte/busca que falhou.
     Vazio quando tudo correu bem (sem enfeite). É a checagem que faltava: ontem saiu um carrossel de 4 produtos e ninguém ficou sabendo."""
@@ -395,14 +418,16 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     if tema:
         n = TEMAS[tema].get("n", n)   # decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
     pedido = n
+    minimo = min(MINIMO_PRODUTOS, n)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
-    if tema and len(ofertas) < 4:
+    if tema and len(ofertas) < minimo:
         print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
         tema = None
     if not tema:
         ofertas = escolher(n, historico, recentes)
-    if len(ofertas) < 4:
-        sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo 4): nenhum carrossel gerado.")
+    if len(ofertas) < minimo:
+        _avisar_sem_produtos(id_post, len(ofertas), minimo, prever)
+        sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo {minimo}): nenhum carrossel gerado.")
     n = len(ofertas)
     aviso = aviso_da_geracao(n, pedido, FALHAS)
 
