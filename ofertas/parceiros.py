@@ -116,4 +116,5 @@ def converter_magalu(url: str) -> dict:
     if slug.lower() == "botdoafiliado":   # marcador de bot de afiliado no lugar do nome do produto
         slug = "produto"
     link = f"https://www.magazinevoce.com.br/{MAGALU_LOJA}/{slug}/p/{codigo}/" + "".join(f"{x}/" for x in resto)
+    link = _curto_isgd(link) or link   # o Pegue Promo e a extensão do dono encurtam a Magalu pelo is.gd (08/12/2026)
     return _oferta("magalu", codigo.lower(), link)

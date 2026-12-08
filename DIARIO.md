@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Magalu com link curto (is.gd) (sessão do conversor)
+- Dono mostrou que o Pegue Promo divulga a Magalu (geladeira Midea, cupom INFLU100) por is.gd, no mesmo esquema da Netshoes, e pediu o mesmo. `converter_magalu` agora encurta o link da loja `magazinemykesuzuki` pelo is.gd; falhou, sai o link completo. Termos da Magazine Você sobre encurtador não achados (pesquisa sem resultado): risco aceito pelo dono, como na Rakuten.
+
 ## 2026-12-08 - Netshoes com link curto (is.gd) (sessão do conversor)
 - Dono mostrou que a extensão SuzukiOfertas-Hideki já encurta a Netshoes pelo is.gd (aparece `is.gd/0wqgkM`). O bot agora faz igual: `parceiros._curto_isgd` (gratuito, sem chave) no link da Rakuten; falhou, sai o link completo. Testado ao vivo no servidor: gerou exatamente `is.gd/0wqgkM` (o mesmo da extensão, o is.gd devolve o mesmo código para o mesmo endereço). Só a Netshoes usa is.gd; a Awin usa o tidd.ly da própria API. Risco de termos da Rakuten sobre encurtador: o dono já usa na extensão e pediu.
 
