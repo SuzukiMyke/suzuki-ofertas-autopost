@@ -159,3 +159,23 @@ def test_netshoes_com_cupom_nominal_conhecido_posta_direto_com_suzuki(bot, monke
     post = _netshoes(monkeypatch, _post("Chinelo Havaianas", "Por R$ 89 no Pix", "⚠️ Use o cupom: PROMOS10", "https://tinyurl.com/x"))
     assert encaminhar.processar({"text": post}) == "postado"
     assert "⚠️ Use o cupom: SUZUKI" in bot["canal"][0][1] and bot["sim_nao"] == []
+
+
+def test_awin_usa_link_curto_da_api_e_cai_para_o_completo(monkeypatch):
+    import requests
+    url = "https://www.nike.com.br/tenis-air-max/p?cor=preto"
+    monkeypatch.delenv("AWIN_API_TOKEN", raising=False)
+    assert parceiros.converter_awin(url)["link_afiliado"].startswith("https://www.awin1.com/cread.php?")   # sem token: completo
+    monkeypatch.setenv("AWIN_API_TOKEN", "x")
+
+    class R:
+        ok = True
+        def json(self):
+            return {"url": "https://www.awin1.com/cread.php?...", "shortUrl": "https://tidd.ly/abc123"}
+    monkeypatch.setattr(requests, "post", lambda *a, **k: R())
+    assert parceiros.converter_awin(url)["link_afiliado"] == "https://tidd.ly/abc123"
+
+    def cai(*a, **k):
+        raise requests.RequestException("fora do ar")
+    monkeypatch.setattr(requests, "post", cai)
+    assert parceiros.converter_awin(url)["link_afiliado"].startswith("https://www.awin1.com/cread.php?")   # API caiu: completo

@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Awin com link curto (sessão do conversor)
+- Dono achou o link completo da Awin gigante no canal. `parceiros._link_curto_awin` pede o link curto (tidd.ly) à API Link Builder da Awin quando `AWIN_API_TOKEN` está no `~/.suzuki.env`; sem token ou com falha, sai o link completo. **Não testado ao vivo** (formato da API conferido só pela documentação de memória): ver o primeiro post da Nike/Kabum depois que o dono gravar o token.
+- Pendentes do dono: gravar `AWIN_API_TOKEN`, `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET` no servidor; mandar o Tracking ID do AliExpress e um link de Netshoes gerado no painel da Rakuten (o `id=` do link; o SID 4770252 do painel NÃO é o id do deeplink). Depois: conversor do AliExpress e `RAKUTEN_ID`.
+
 ## 2026-12-07 - Aviso de cupom esgotado sem mencionar o post (sessão do conversor)
 - Dono: o aviso "CUPOM X ESGOTADO" saía como resposta (citando o post do cupom); basta a foto com os dizeres. Agora sai como post solto, sem `responder_a`. Continua juntando avisos que chegam em até 30 s.
 

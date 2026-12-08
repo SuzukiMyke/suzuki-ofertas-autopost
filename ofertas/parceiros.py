@@ -50,6 +50,23 @@ def _id_pela_url(url: str) -> str:
     return (p.hostname or "").lower().removeprefix("www.") + p.path.rstrip("/").lower()
 
 
+def _link_curto_awin(mid: str, destino: str) -> str | None:
+    """Link curto (tidd.ly) pela API de Link Builder da Awin; precisa de AWIN_API_TOKEN no servidor. Qualquer falha: None
+    e o post sai com o link completo (dono achou o link longo demais no canal, 07/12/2026)."""
+    token = os.environ.get("AWIN_API_TOKEN", "")
+    if not token:
+        return None
+    try:
+        import requests
+        r = requests.post(f"https://api.awin.com/publisher/{AWIN_ID}/linkbuilder/generate", timeout=10,
+                          headers={"Authorization": f"Bearer {token}"},
+                          json={"advertiserId": int(mid), "destinationUrl": destino, "shorten": True})
+        curto = (r.json() or {}).get("shortUrl") if r.ok else None
+    except Exception:
+        return None
+    return curto if isinstance(curto, str) and curto.startswith("https://") else None
+
+
 def converter_awin(url: str) -> dict:
     p = urlsplit(url)
     dominio = _base(p.hostname or "", AWIN)
@@ -59,7 +76,7 @@ def converter_awin(url: str) -> dict:
     limpa = limpar_query(url)
     if p.path.strip("/") == "":
         raise ValueError("o link da loja não leva a um produto (é a página inicial)")
-    link = f"https://www.awin1.com/cread.php?awinmid={mid}&awinaffid={AWIN_ID}&ued={quote(limpa, safe='')}"
+    link = _link_curto_awin(mid, limpa) or f"https://www.awin1.com/cread.php?awinmid={mid}&awinaffid={AWIN_ID}&ued={quote(limpa, safe='')}"
     return _oferta(f"awin-{nome.lower().replace(' ', '')}", hashlib.sha1(_id_pela_url(url).encode()).hexdigest()[:12], link)
 
 
