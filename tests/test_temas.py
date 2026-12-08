@@ -32,11 +32,11 @@ def test_tabela_do_calendario_so_cita_temas_que_existem():
 
 
 def test_temas_sazonais_palavra_legenda_e_titulos_sem_achado():
-    assert pc.palavra_do_post(date(2026, 12, 3), tema="natal50") == "PRESENTE"
-    assert pc.palavra_do_post(date(2026, 12, 3), tema="escolar") == "ESCOLAR"
+    assert pc.palavra_do_post(date(2026, 12, 3), tema="natal50") == "QUERO"
+    assert pc.palavra_do_post(date(2026, 12, 3), tema="escolar") == "QUERO"
     ofs = [{"id": "1", "titulo": "Caneca", "preco": 20.0, "loja": "Loja A"}]
     leg = pc.legenda_carrossel(ofs, "Top 1 presentes de Natal", "PRESENTE", None, "natal50")
-    assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comente PRESENTE" in leg
+    assert "Ideias de presente de Natal: Loja A" in leg and "#presentedenatal" in leg and "#achadinhos" not in leg and "Comenta PRESENTE" in leg
     leg2 = pc.legenda_carrossel(ofs, "Top 1 de material escolar", "ESCOLAR", None, "escolar")
     assert "Material escolar para a volta às aulas" in leg2 and "#materialescolar" in leg2 and "achad" not in leg2.lower()
     for nome in ("natal50", "natal100", "natal_decor", "reveillon", "escolar"):

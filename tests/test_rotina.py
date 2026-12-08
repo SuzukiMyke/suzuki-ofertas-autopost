@@ -92,7 +92,7 @@ def test_carrossel_lâminas_legenda_e_resumo():
     assert all(im.size == (1080, 1350) for im in lam)
     assert resumo(lam, colunas=3).width > 3 * 300
     leg = pc.legenda_carrossel([o, o, o], "3 achadinhos com preço bom hoje")
-    assert "Comente QUERO" in leg and "#publi" not in leg and o["link_afiliado"] not in leg and "Preço sujeito a alteração" in leg
+    assert "Comenta QUERO" in leg and "#publi" not in leg and o["link_afiliado"] not in leg and "Preço sujeito a alteração" in leg
 
 
 def test_foto_quase_toda_branca_com_icones_na_borda_conta_como_fundo_liso():
@@ -118,7 +118,7 @@ def test_titulos_do_teste_e_legenda_com_salvar_e_aviso():
     ofertas = [{"id": "a", "titulo": "Fone Bluetooth Sem Fio", "loja": "Shopee", "fonte": "shopee"},
                {"id": "b", "titulo": "Tênis Corrida Azul", "loja": "adidas BR", "fonte": "awin"}]
     leg = pc.legenda_carrossel(ofertas, "Qual desses 2 achados você levaria?")
-    assert "Preço sujeito a alteração" in leg and "Salve este post" in leg and "Comente QUERO" in leg
+    assert "Preço sujeito a alteração" in leg and "Comenta QUERO + o número" in leg
     assert "Achadinhos e ofertas de hoje: Shopee, adidas." in leg and "#shopee" not in leg
 
 
@@ -126,12 +126,8 @@ def test_palavra_do_dia_em_rodizio_e_aparece_na_legenda_e_no_slide():
     from datetime import date
     import postar_carrossel as pc
     from artes.carrossel import slide_final
-    assert set(pc.PALAVRAS) >= {"QUERO", "OFERTA"} and all(p.isalpha() and p.isupper() and p.isascii() for p in pc.PALAVRAS)
-    dias = [pc.palavra_do_post(date(2026, 12, d)) for d in range(1, 11)]
-    assert set(dias) == set(pc.PALAVRAS)                                             # em 10 dias passam todas
-    assert all(a != b for a, b in zip(dias, dias[1:]))                                # nunca repete em dias seguidos
-    d = date(2026, 12, 1)
-    assert pc.palavra_do_post(d, "10h") != pc.palavra_do_post(d)                      # 10h e 18h do mesmo dia diferem
+    # relatório de crescimento (08/12/2026): CTA fixo, sempre QUERO
+    assert {pc.palavra_do_post(date(2026, 12, d), t) for d in range(1, 11) for t in ("", "10h")} == {"QUERO"}
     leg = pc.legenda_carrossel([{"id": "a", "titulo": "Fone", "loja": "Shopee", "fonte": "shopee"}], "Título", "OFERTA")
-    assert "Comente OFERTA" in leg and "Comente QUERO" not in leg
+    assert "Comenta OFERTA" in leg
     assert slide_final("OFERTA").size == (1080, 1350)

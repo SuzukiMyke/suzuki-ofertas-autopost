@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Relatório de crescimento aplicado ao carrossel e ao Reel (sessão do Reel)
+- Dono: "seguir o relatório" nos 5 pontos que batiam com decisões antigas. **Carrossel:** padrão 6 produtos, mínimo 5 (antes 8), temas de Natal/Réveillon limitados a 6; **CTA fixo "QUERO"** (`palavra_do_post` sempre QUERO); legenda com preço e desconto por produto, "Comenta QUERO + o número que eu mando o link" e "Segue @suzukiofertas", sem o "Salve este post" (uma ação só). **Reel:** fecho "Comenta QUERO e o número do achado" e cartão final "COMENTE QUERO + O NÚMERO"; segue com 3 produtos e preço em selo.
+- Ainda NÃO feito: Reel 3x por semana no fluxo diário (o Reel nem está ligado ainda), valor total no gancho/capa, capa nova do Codex, enquete diária nos Stories, comentário fixado.
+- Efeito imediato: o carrossel das 10h de 08/12 (8 produtos) segue aguardando como foi gerado.
+
 ## 2026-12-08 - Relatório e Guia de Crescimento do perfil entra como diretriz (sessão do Reel)
 - Dono trouxe o PDF do relatório (8 seguidores, 0 Reels, 28 views de não-seguidores em 28 dias) e pediu para considerá-lo daqui para frente. Resumo e regras em `conhecimento/2026-12-08-relatorio-guia-crescimento-perfil.md`; ponteiro na skill `contexto-redes`.
 - Choques com decisões anteriores, **esperam o dono**: carrossel temático de 5-6 itens (vs mínimo 8), 3 Reels/semana de 3-5 produtos (vs 1/dia), preço e total no gancho (vs sem número), CTA fixo QUERO + número (vs palavra alternada). Nada de código mudou ainda.

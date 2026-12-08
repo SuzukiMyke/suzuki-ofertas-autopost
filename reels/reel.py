@@ -38,7 +38,7 @@ def quadro_final(palavra: str) -> Image.Image:
         d.text((W / 2, 880 + i * 112), l, font=f, fill="white", anchor="mm")
     d.rectangle([W / 2 - 100, 1090, W / 2 + 100, 1098], fill=AMARELO)
     fc = fonte("Inter-Black.otf", 78)
-    t = f"COMENTE {palavra}"
+    t = f"COMENTE {palavra} + O NÚMERO"
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 1160, W / 2 + wt / 2 + 56, 1290], 65, fill=VERMELHO)
     d.text((W / 2, 1225), t, font=fc, fill="white", anchor="mm")

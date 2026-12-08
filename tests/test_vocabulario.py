@@ -25,9 +25,8 @@ def test_legenda_de_conjunto_caro_diz_ofertas_e_sem_hashtag_de_achadinho():
     assert "Achadinhos e ofertas de hoje:" in barato and "#achadinhos" in barato
 
 
-def test_palavra_achado_so_em_conjunto_barato():
-    dia = next(d for d in (date(2026, 12, x) for x in range(1, 12)) if pc.palavra_do_post(d) == "ACHADO")
-    assert pc.palavra_do_post(dia, barato=True) == "ACHADO" and pc.palavra_do_post(dia, barato=False) == "QUERO"
+def test_palavra_sempre_quero():
+    assert pc.palavra_do_post(date(2026, 12, 3), barato=False) == "QUERO"
 
 
 def test_frase_de_uso_nao_pode_falar_de_preco_nem_oferta():

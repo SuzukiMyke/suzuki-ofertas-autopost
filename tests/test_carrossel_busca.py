@@ -87,9 +87,9 @@ def test_fundo_liso_completa_o_carrossel_com_cenario_primeiro(monkeypatch):
 def test_menos_de_8_produtos_nao_vai_para_aprovacao_e_avisa_uma_vez(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(pc.pl, "ler_dados", lambda caminho, padrao=None: padrao)
-    def poucos(*a, **k):                                                                         # o caso de 07/12: saiu com 6, depois de uma busca falhar
+    def poucos(*a, **k):                                                                         # relatório de 08/12: mínimo 5; aqui saiu com 3, depois de uma busca falhar
         pc.FALHAS.append("busca 'beleza' na Shopee")
-        return [{"id": str(i)} for i in range(6)]
+        return [{"id": str(i)} for i in range(3)]
     monkeypatch.setattr(pc, "escolher", poucos)
     avisos = []
     monkeypatch.setattr(pc.tg, "avisar_dono", lambda t: avisos.append(t))
@@ -97,8 +97,8 @@ def test_menos_de_8_produtos_nao_vai_para_aprovacao_e_avisa_uma_vez(monkeypatch,
     for _ in range(2):                                                                            # o servidor tenta de novo a cada ciclo
         with pytest.raises(SystemExit) as e:
             pc.gerar()
-        assert "mínimo 8" in str(e.value) and "6 ofertas" in str(e.value)
-    assert len(avisos) == 1 and "6 produtos (mínimo 8)" in avisos[0] and "beleza" in avisos[0]    # avisou UMA vez, com o motivo
+        assert "mínimo 5" in str(e.value) and "3 ofertas" in str(e.value)
+    assert len(avisos) == 1 and "3 produtos (mínimo 5)" in avisos[0] and "beleza" in avisos[0]    # avisou UMA vez, com o motivo
 
 
 def test_o_minimo_acompanha_o_pedido_quando_ele_e_menor_que_8(monkeypatch, tmp_path):
