@@ -205,3 +205,21 @@ def test_netshoes_usa_link_curto_do_isgd_e_cai_para_o_completo(monkeypatch):
         raise requests.RequestException("fora do ar")
     monkeypatch.setattr(requests, "get", cai)
     assert parceiros.converter_netshoes(url)["link_afiliado"].startswith("https://click.linksynergy.com/deeplink?id=MEUID")
+
+
+def test_magalu_usa_link_curto_do_isgd_e_cai_para_o_completo(monkeypatch):
+    import requests
+    monkeypatch.undo()
+    url = "https://www.magazinevoce.com.br/magazinepeguepromos/geladeira-midea/p/241869700/ed/refr/"
+
+    class R:
+        ok = True
+        def json(self):
+            return {"shorturl": "https://is.gd/ieUCMZ"}
+    monkeypatch.setattr(requests, "get", lambda *a, **k: R())
+    assert parceiros.converter_magalu(url)["link_afiliado"] == "https://is.gd/ieUCMZ"
+
+    def cai(*a, **k):
+        raise requests.RequestException("fora do ar")
+    monkeypatch.setattr(requests, "get", cai)
+    assert parceiros.converter_magalu(url)["link_afiliado"].startswith("https://www.magazinevoce.com.br/magazinemykesuzuki/")
