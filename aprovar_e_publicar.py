@@ -46,6 +46,11 @@ def registrar_cliques(espera=0, ao_receber_mensagens=None):
                 tg.fechar_botoes(msg, "❌ Cancelado", teclado)
 
 
+def deve_postar_no_canal(o: dict) -> bool:
+    """Só vai ao canal o produto que ainda não foi nele (dono, 07/12/2026)."""
+    return not (o.get("fonte") == "canal" or o.get("ja_no_canal"))
+
+
 def _publicar(ag):
     if ag.get("tipo") == "carrossel":
         return instagram.publicar_carrossel(ag["urls_imagens"], ag["legenda"])
@@ -70,7 +75,7 @@ def publicar_aprovados():
         tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}")
         if ag.get("tipo") == "carrossel":  # os produtos (com link de afiliado) vão para o canal do Telegram
             for o, url in zip(ag["ofertas"], ag["urls_produtos"]):
-                if o.get("fonte") == "canal":  # já foi postado no canal pelo dono (com o link dele)
+                if not deve_postar_no_canal(o):   # já está no canal (veio dele ou o mesmo produto foi postado lá): não repete
                     continue
                 try:
                     tg.publicar_canal(o, url)

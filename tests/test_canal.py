@@ -65,3 +65,47 @@ def test_foto_pequena_do_canal_passa_mas_nao_e_esticada():
     pequena = Image.new("RGB", (677, 900), (200, 60, 60))   # 677 px de largura, como as do Telegram
     assert slide_produto(o, pequena, 1, 8).size == (1080, 1350)
     assert arte_estudio(o, Image.new("RGB", (300, 300), "white")).size == (1080, 1350)
+
+
+def _bloco(i, minutos_atras, agora, titulo="Garrafa Termica Inox", de="R$ 100,00", por="R$ 60,00"):
+    quando = (agora.replace(microsecond=0) - __import__("datetime").timedelta(minutes=minutos_atras)).isoformat()
+    return (f'<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="suzukiofertas/{i}">'
+            f'<a class="tgme_widget_message_photo_wrap" style="background-image:url(\'http://x/{i}.jpg\')"></a>'
+            f'<div class="tgme_widget_message_text">🛍️ {titulo} {i}<br/><br/>De {de}<br/>Por {por}<br/><br/>🛒 Aproveite a oferta:<br/>https://amzn.to/{i}</div>'
+            f'<time datetime="{quando}"></time></div></div>')
+
+
+def test_le_o_canal_inteiro_das_ultimas_24_horas_e_para_na_pagina_mais_velha(monkeypatch):
+    """Antes eram 2 páginas (menos de 1 h do canal, 29 ofertas de 292). Agora lê até passar de 24 h e não pede página à toa."""
+    agora = datetime(2026, 12, 7, 20, 0, tzinfo=timezone.utc)
+    paginas = {None: [_bloco(300, 5, agora), _bloco(299, 30, agora)], "299": [_bloco(298, 600, agora), _bloco(297, 900, agora)],
+               "297": [_bloco(296, 1500, agora), _bloco(295, 1600, agora)], "295": [_bloco(294, 1700, agora)]}
+    pedidas = []
+
+    class R:
+        def __init__(self, html): self.text = html
+        def raise_for_status(self): pass
+
+    def get(url, timeout=0, headers=None):
+        chave = url.split("before=")[1] if "before=" in url else None
+        pedidas.append(chave)
+        return R("".join(paginas[chave]))
+    monkeypatch.setattr(canal.requests, "get", get)
+    ofertas = canal.buscar_ofertas(agora)
+    assert [o["id"] for o in ofertas] == ["canal:300", "canal:299", "canal:298", "canal:297"]     # as de mais de 24 h ficam de fora
+    assert pedidas == [None, "299", "297"]                                                          # parou na página que já passou de 24 h
+    assert [o["id"] for o in canal.ULTIMAS] == [o["id"] for o in ofertas]
+
+
+def test_marca_o_que_ja_esta_no_canal_para_nao_repostar(monkeypatch):
+    import aprovar_e_publicar as ap
+    import postar_carrossel as pc
+    agora = datetime(2026, 12, 7, 20, 0, tzinfo=timezone.utc)
+    no_canal = canal.interpretar(_bloco(300, 5, agora, titulo="Garrafa Termica Inox Stanley 1L"), agora)
+    monkeypatch.setattr(canal, "ULTIMAS", [no_canal])
+    mesmo = {"id": "shopee:1", "fonte": "shopee", "titulo": "Garrafa Térmica Inox Stanley 1L"}
+    outro = {"id": "shopee:2", "fonte": "shopee", "titulo": "Mochila Escolar Reforçada"}
+    do_canal = {**no_canal}
+    assert pc.marcar_ja_no_canal([mesmo, outro, do_canal]) == 1
+    assert mesmo.get("ja_no_canal") and not outro.get("ja_no_canal") and not do_canal.get("ja_no_canal")
+    assert [ap.deve_postar_no_canal(o) for o in (mesmo, outro, do_canal)] == [False, True, False]      # só o que ainda não foi ao canal
