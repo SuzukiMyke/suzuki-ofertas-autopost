@@ -439,3 +439,14 @@ def test_post_de_outra_loja_nao_leva_o_prime(bot, monkeypatch):
     _loja(monkeypatch, 148.50)
     encaminhar.processar({"text": POST_ML})
     assert "Prime" not in bot["canal"][0][1]
+
+
+def test_produto_repetido_so_reposta_se_o_preco_do_post_for_menor(bot, monkeypatch):
+    _amazon(monkeypatch, 100.0)
+    post = lambda p: encaminhar.processar({"text": POST_AMAZON.format(p=p)}, automatico=True)   # noqa: E731
+    assert post("90,00") == "postado"
+    assert post("90,00") == "repetido"          # mesmo preço
+    assert post("89,50") == "repetido"          # diferença dentro da tolerância
+    assert post("70,00") == "postado"           # mais barato que o último post: reposta
+    assert post("80,00") == "repetido"          # mais caro que o último
+    assert len(bot["canal"]) == 2
