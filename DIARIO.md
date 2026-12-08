@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Guia "Reels sem aparecer" (12 formatos) registrado (sessão do Reel)
+- Dono mandou o 2º PDF ("mais orientações para ganhar seguidores"): 12 formatos de Reel sem rosto, 7 regras, rotação de 30 dias, medição. Nota em `conhecimento/2026-12-08-guia-reels-sem-aparecer-12-formatos.md`. Só documentação.
+- Próximo passo (espera o dono escolher): implementar no Reel o total somado no gancho/tela final, número e desconto na tela, e os formatos achado único, top 3, duelo, ligando seg/qua/sex ao fluxo.
+
 ## 2026-12-08 - Relatório de crescimento aplicado ao carrossel e ao Reel (sessão do Reel)
 - Dono: "seguir o relatório" nos 5 pontos que batiam com decisões antigas. **Carrossel:** padrão 6 produtos, mínimo 5 (antes 8), temas de Natal/Réveillon limitados a 6; **CTA fixo "QUERO"** (`palavra_do_post` sempre QUERO); legenda com preço e desconto por produto, "Comenta QUERO + o número que eu mando o link" e "Segue @suzukiofertas", sem o "Salve este post" (uma ação só). **Reel:** fecho "Comenta QUERO e o número do achado" e cartão final "COMENTE QUERO + O NÚMERO"; segue com 3 produtos e preço em selo.
 - Ainda NÃO feito: Reel 3x por semana no fluxo diário (o Reel nem está ligado ainda), valor total no gancho/capa, capa nova do Codex, enquete diária nos Stories, comentário fixado.
