@@ -100,7 +100,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert recebidos[0].startswith("Bora ver as ofertas") and "R$" not in recebidos[0]     # a capa falada é um convite, sem valor
+    assert recebidos[0].startswith(("Bora ver as ofertas", "Bora ver as top ofertas")) and "R$" not in recebidos[0]     # a capa falada é um convite, sem valor
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):
@@ -146,3 +146,4 @@ def test_fala_de_conversa_muda_a_abertura_e_so_usa_dados_reais():
     assert len({f.split(":")[0] for f in falas}) == 4                      # aberturas diferentes, não soa lista lida
     assert all("!" in f and "melhor" not in f.lower() for f in falas)
     assert roteiro.fala_gancho("Achados do dia") == "Bora ver os achados do dia!" and roteiro.fala_gancho("Ofertas de hoje") == "Bora ver as ofertas de hoje!"
+    assert roteiro.fala_gancho("TOP achados do dia") == "Bora ver os top achados do dia!"       # o título sorteado muda por dia; nunca "tOP"
