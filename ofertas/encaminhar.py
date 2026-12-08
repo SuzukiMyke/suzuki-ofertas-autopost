@@ -58,13 +58,14 @@ def _ler_estado() -> dict:
         e = json.loads(_arquivo_estado().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         e = {}
-    return {"vistos": e.get("vistos") or {}, "postados": e.get("postados") or [], "aviso_amazon": e.get("aviso_amazon") or 0}
+    return {"vistos": e.get("vistos") or {}, "precos": e.get("precos") or {}, "postados": e.get("postados") or [], "aviso_amazon": e.get("aviso_amazon") or 0}
 
 
 def _gravar_estado(e: dict) -> None:
     agora = time.time()
     e["vistos"] = {k: t for k, t in e["vistos"].items() if agora - t < 7 * 86400}   # uma semana basta
     e["postados"] = [t for t in e["postados"] if agora - t < 3600]
+    e["precos"] = {k: v for k, v in e.get("precos", {}).items() if k in e["vistos"]}
     _arquivo_estado().write_text(json.dumps(e), encoding="utf-8")
 
 
@@ -382,8 +383,11 @@ def _processar(m: dict, automatico: bool) -> str:
     estado, cfg = _ler_estado(), _config_monitor()
     if automatico:
         visto = estado["vistos"].get(_chave_produto(o))
-        if visto and time.time() - visto < cfg["repetir_depois_horas"] * 3600:
-            return "repetido"
+        de_post, por_post = precos_do_texto(texto)
+        anterior = estado["precos"].get(_chave_produto(o))
+        mais_barato = por_post is not None and anterior is not None and por_post < anterior - TOLERANCIA
+        if visto and time.time() - visto < cfg["repetir_depois_horas"] * 3600 and not mais_barato:
+            return "repetido"   # dentro do prazo, só reposta se o preço do post for menor que o do último post (dono, 07/12/2026)
     de_post, por_post = precos_do_texto(texto)
     o["titulo"] = o.get("titulo") or titulo_do_texto(texto) or "Oferta"
     o["cupom"] = cupom_do_texto(texto, nominal=o.get("fonte") == "netshoes")
@@ -458,6 +462,7 @@ def _processar(m: dict, automatico: bool) -> str:
             print("[amazon] sessão da SiteStripe caiu: posts saem com o link completo (renovar o cookie só deixa o link mais curto)")
     o["foto"] = o.get("foto") or m.get("foto_loja_local")   # lojas sem API: foto oficial achada pelo monitor
     o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
+    estado["precos"][_chave_produto(o)] = o["preco"]
     estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:
         try:

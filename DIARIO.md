@@ -6,6 +6,12 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Repostar produto mais barato dentro das 24 h + recuperação de posts perdidos (sessão do conversor)
+- **Decisão do dono (07/12):** o bloqueio de 24 h contra repetir produto vale, EXCETO quando o preço do post novo é menor (mais que R$ 1) que o do último post nosso: aí reposta. O estado guarda o último preço postado (`precos` no arquivo de estado).
+- Brigadeiro Flormel (canal pobres, 22:01): não foi bloqueio de 24 h (o produto nem estava no estado); o monitor não deixou NENHUMA linha de log, ou seja, a atualização do Telegram não chegou (mesmo sintoma do cupom de 00:00 de 06/12). Novo: `monitor.recuperar` a cada 2 min (`MONITOR_RECUPERAR_S`) lê os últimos 8 posts de cada canal e trata o que não foi tratado (log: "recuperei um post que não chegou em tempo real"). Não coberto por teste unitário: conferir o log.
+- Cupons dentro de lista: lista do ML posta só os códigos novos (já postados nas últimas 24 h saem da lista; se todos repetidos, não posta). Lista de cupons da Shopee é repetida/ignorada pelo texto inteiro (não separa por cupom).
+- Visto de passagem: o gerador do carrossel está logando "busca ... falhou (RuntimeError)" e "[amazon] fonte ignorada: KeyError: 'comissao_pct'" (Amazon). Não é do monitor; investigar.
+
 ## 2026-12-07 - AliExpress ligado ao conversor dos 4 canais; Netshoes com RAKUTEN_ID (sessão do conversor)
 - `ofertas/aliexpress.py`: abre o link do post (inclusive s.click de outro afiliado) até o produto, pede o link de afiliado (tracking do dono) e título/foto oficiais à API de afiliados (assinatura HMAC-SHA256). Preço: vale o do post (a API não traz cupom/preço do app), como Awin/Magalu. **Testado ao vivo no servidor** (produto real: título em português, foto e link s.click saíram). Chaves em `ALIEXPRESS_*` no `~/.suzuki.env`.
 - `RAKUTEN_ID` gravado no servidor (id do deeplink, não o SID do painel). `AWIN_API_TOKEN` também gravado: o link curto da Awin ainda precisa ser conferido num post real.

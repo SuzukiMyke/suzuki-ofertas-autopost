@@ -22,6 +22,8 @@ from ofertas.links import links_de_loja
 
 # Os canais costumam editar o post logo depois de publicar (preço, cupom). Esperar um pouco e reler evita copiar a versão errada
 # (decidido pelo dono em 06/12/2026; se ainda houver edição depois da espera, fazer o esquema de editar o nosso post).
+FEITOS: dict = {}   # (canal, id do post) já tratados
+RECUPERAR_S = float(os.environ.get("MONITOR_RECUPERAR_S", "120"))
 ESPERA_S = float(os.environ.get("MONITOR_ESPERA_S", "45"))
 
 JANELA_ESGOTADO_S = float(os.environ.get("MONITOR_JANELA_ESGOTADO_S", "30"))   # avisos de cupom esgotado que chegam juntos viram UM post (dono, 06/12/2026)
@@ -125,6 +127,10 @@ def _rodar(log) -> None:
         esgotados = []   # avisos de "cupom esgotado" esperando a janela
 
         async def nova(evento):
+            chave = (evento.chat_id, evento.id)
+            if chave in FEITOS:   # já tratado em tempo real ou pela recuperação
+                return
+            FEITOS[chave] = time.time()
             msg = evento.message
             m = mensagem_para_dict(msg)
             if not links_de_loja(m) and not codigos_esgotados(m["text"]):
@@ -174,7 +180,31 @@ def _rodar(log) -> None:
                 r = f"erro inesperado: {type(e).__name__}: {e}"
             log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: {r}")
 
+        async def recuperar():
+            """Rede de segurança: o Telegram às vezes não entrega a atualização de um canal (post do brigadeiro, 07/12/2026, e o
+            de cupom de 06/12: nem linha de log). A cada 2 min lê os últimos posts de cada canal e trata o que não chegou."""
+            from types import SimpleNamespace
+            from telethon import utils
+            while True:
+                await asyncio.sleep(RECUPERAR_S)
+                try:
+                    for velho in [k for k, ts in FEITOS.items() if time.time() - ts > 7200]:
+                        FEITOS.pop(velho, None)
+                    for alvo in alvos:
+                        chat_id = utils.get_peer_id(alvo)
+                        for msg in reversed(await cliente.get_messages(alvo, limit=8)):
+                            if not msg or time.time() - msg.date.timestamp() > 1200 or (chat_id, msg.id) in FEITOS:
+                                continue
+                            if not links_de_loja(mensagem_para_dict(msg)) and not codigos_esgotados(msg.message or ""):
+                                FEITOS[(chat_id, msg.id)] = time.time()
+                                continue
+                            log(f"monitor: {chat_id}: recuperei um post que não chegou em tempo real")
+                            asyncio.create_task(nova(SimpleNamespace(message=msg, chat_id=chat_id, id=msg.id, chat=None)))
+                except Exception as e:
+                    log(f"monitor: recuperação falhou ({type(e).__name__})")
+
         cliente.add_event_handler(nova, events.NewMessage(chats=alvos))
+        asyncio.create_task(recuperar())
         try:
             await cliente.catch_up()   # recebe o que saiu enquanto a conexão esteve fora
         except Exception as e:
