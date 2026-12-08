@@ -109,3 +109,16 @@ def test_marca_o_que_ja_esta_no_canal_para_nao_repostar(monkeypatch):
     assert pc.marcar_ja_no_canal([mesmo, outro, do_canal]) == 1
     assert mesmo.get("ja_no_canal") and not outro.get("ja_no_canal") and not do_canal.get("ja_no_canal")
     assert [ap.deve_postar_no_canal(o) for o in (mesmo, outro, do_canal)] == [False, True, False]      # só o que ainda não foi ao canal
+
+
+def test_canal_nao_e_cortado_em_3_por_loja(monkeypatch, tmp_path):
+    """Diag de 07/12/2026: 292 ofertas do canal viravam 9 (3 por loja). O canal é a fonte principal: passa mais, sem repetir tipo no carrossel."""
+    import postar_carrossel as pc
+    itens = [{"fonte": "canal", "id": f"canal:{i}", "titulo": f"Produto{i} Unico{i}", "foto": f"http://x/{i}.jpg", "loja": "Amazon", "preco": 20.0 + i,
+              "preco_original": 100.0, "desconto_pct": 50.0 - i, "comissao_pct": 0.0, "vendas": 0, "avaliacao": 0.0,
+              "link_produto": "x", "link_afiliado": "x"} for i in range(10)]
+    monkeypatch.setattr(pc.canal, "buscar_ofertas", lambda: itens)
+    monkeypatch.setattr(pc.awin, "buscar_ofertas", lambda: [])
+    monkeypatch.setattr(pc.amazon, "buscar_ofertas", lambda: [])
+    monkeypatch.setattr(pc, "filtrar_fotos", lambda lista, f, **k: list(lista))
+    assert len(pc._outras_fontes({}, [], tmp_path)) == 10        # antes: 3 (só 3 da Amazon)

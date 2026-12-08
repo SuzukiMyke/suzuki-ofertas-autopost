@@ -27,6 +27,7 @@ TMP = Path("saida/carrossel")
 PALAVRAS = ["QUERO", "OFERTA", "LINK", "ACHADO", "PROMO"]
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção"]
 LADO_MIN_OUTRAS = 500   # fotos do canal chegam reduzidas pelo Telegram (450 a 800 px); abaixo disso fica borrado
+POR_LOJA_CANAL = 12
 MAX_OUTRAS_FONTES = 8   # o canal do dono é a fonte principal (dono, 07/12/2026): até o carrossel inteiro pode vir dele, da Awin e da Amazon; a Shopee completa
 # Teste (decidido com o dono em 01/12/2026, a partir de 12 vídeos sobre Reels): título de capa em forma de PERGUNTA x AFIRMAÇÃO.
 # O estilo usado fica gravado em cada carrossel (`estilo_titulo`) para comparar o desempenho depois.
@@ -227,7 +228,9 @@ def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[d
     saida: list[dict] = []
     for nome, buscar in (("canal", canal.buscar_ofertas), ("awin", awin.buscar_ofertas), ("amazon", amazon.buscar_ofertas)):
         try:
-            achadas = awin.escolher_ofertas(buscar(), historico, por_loja=3)
+            # canal: só 3 por loja cortava 292 ofertas em 9 (diag de 07/12/2026). Ele só tem Amazon, Mercado Livre e Shopee e já é a fonte principal; a mistura
+            # de produtos continua garantida por `cabe` (sem dois do mesmo tipo). Awin e Amazon (API) seguem com 3 por loja.
+            achadas = awin.escolher_ofertas(buscar(), historico, por_loja=POR_LOJA_CANAL if nome == "canal" else 3)
         except Exception as e:  # rede, formato, chave ausente...
             print(f"[{nome}] fonte ignorada: {type(e).__name__}: {str(e)[:120]}")
             FALHAS.append(f"fonte {nome} ({type(e).__name__})")
