@@ -50,3 +50,11 @@ def test_busca_ligada_sem_repetir_e_ignorando_falha(monkeypatch):
     pausas = []
     r = amazon.buscar_ofertas(["a", "b", "c"], dormir=pausas.append)
     assert [o["id"] for o in r] == ["amazon:B0TEST"] and chamadas == ["a", "b", "c"] and len(pausas) == 2   # 1 req/s
+
+
+def test_oferta_da_amazon_passa_pelo_ranking_como_as_outras_fontes():
+    """Em 07/12/2026 a Amazon ficou de fora de todos os carrosséis: faltava `comissao_pct` e o ranking levantava KeyError."""
+    from ofertas import awin
+    o = amazon.normalizar(ITEM)
+    assert {"comissao_pct", "vendas", "avaliacao"} <= set(o)
+    assert [x["id"] for x in awin.escolher_ofertas([o], {}, por_loja=3)] == ["amazon:B0TEST"]     # não levanta KeyError

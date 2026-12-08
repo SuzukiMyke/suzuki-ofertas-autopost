@@ -90,6 +90,8 @@ def normalizar(item: dict) -> dict | None:
         "fonte": "amazon", "id": f"amazon:{item['asin']}", "titulo": titulo, "foto": foto, "loja": "Amazon",
         "preco": preco, "preco_original": base if base > preco else None, "desconto_pct": pct,
         "link_produto": item["detailPageURL"], "link_afiliado": item["detailPageURL"],   # o link da API já leva a tag: não editar
+        # formato comum às fontes: o ranking exige estes campos (sem eles: KeyError e a fonte inteira era ignorada, 07/12/2026); a API não os traz
+        "comissao_pct": 0.0, "vendas": 0, "avaliacao": 0.0,
     }
 
 
