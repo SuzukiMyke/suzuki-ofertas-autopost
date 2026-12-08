@@ -114,21 +114,37 @@ def fala_produto(o: dict, i: int = 1, n: int = 3) -> str:
     return " ".join(partes)
 
 
+def total(ofertas: list[dict]) -> float:
+    return round(sum(o["preco"] for o in ofertas), 2)
+
+
+def gancho_total(ofertas: list[dict]) -> str:
+    """Top 3 com total (guia 'Reels sem aparecer', formato 3; dono, 08/12/2026: "seguir o relatório"): "3 achados por R$ 73,35".
+    A soma é real (preços da API no momento da geração). Mais caro que R$ 100 cada: "ofertas", nunca "achados"."""
+    erros = problemas_listao(ofertas)
+    if erros:
+        raise ValueError("gancho recusado: " + "; ".join(erros))
+    return f"{len(ofertas)} {substantivo([o['preco'] for o in ofertas])} por {reais(total(ofertas))}"
+
+
 def fala_gancho(titulo: str) -> str:
     """O título na tela é seco ("Achados do dia"); a voz fala como convite."""
+    if "R$" in titulo:
+        return f"Olha só: {titulo}!"
     artigo = "os" if "achados" in titulo.lower() else "as"
     return f"Bora ver {artigo} {titulo.lower()}!"      # "TOP ofertas do dia" vira "top ofertas do dia" (antes saía "tOP")
 
 
-def fechamento(palavra: str) -> str:
-    return f"Gostou? Comenta {palavra} e o número do achado que eu te mando o link!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
+def fechamento(palavra: str, total_reais: float | None = None) -> str:
+    soma = f"Tudo isso por {reais(total_reais)}! " if total_reais else ""
+    return f"{soma}Gostou? Comenta {palavra} e o número do achado que eu te mando o link!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:
     """[(tipo, texto)]: 'gancho' (o título da tela), 'produto' (um por oferta, a fala) e 'final'."""
     n = len(ofertas)
-    return ([("gancho", gancho(ofertas))] + [("produto", fala_produto(o, i, n)) for i, o in enumerate(ofertas, 1)]
-            + [("final", fechamento(palavra))])
+    return ([("gancho", gancho_total(ofertas))] + [("produto", fala_produto(o, i, n)) for i, o in enumerate(ofertas, 1)]
+            + [("final", fechamento(palavra, total(ofertas)))])
 
 
 # ---------- texto para a VOZ: valores por extenso (a legenda continua mostrando "R$ 3.100") ----------

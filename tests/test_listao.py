@@ -46,7 +46,7 @@ def test_gancho_so_diz_numeros_verdadeiros():
     assert "É pra bater vitaminas e sucos." in seg[1][1] and "Tá saindo por R$ 49,90, com 40 por cento de desconto!" in seg[1][1]
     assert "5 por cento" not in seg[2][1] and "Sai por R$ 59,50!" in seg[2][1]      # desconto pequeno não é falado
     assert seg[3][1].startswith("E pra fechar:") and "30 por cento" in seg[3][1]
-    assert seg[4][1].startswith("Gostou? Comenta OFERTA") and "alteração" not in seg[4][1]     # o aviso não é falado
+    assert "Gostou? Comenta OFERTA" in seg[4][1] and seg[4][1].startswith("Tudo isso por R$ 138,40") and "alteração" not in seg[4][1]     # o aviso não é falado
 
 
 def test_legenda_palavra_por_palavra(tmp_path):
@@ -61,7 +61,7 @@ def test_listao_com_voz_sai_vertical_com_audio_e_duracao_coerente(tmp_path):
     assert com_voz and out.exists()
     info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height", "-of", "csv=p=0", str(out)],
                           capture_output=True, text=True).stdout
-    assert "h264,1080,1920" in info and "aac" in info and 8 < duracao(out) < 30
+    assert "h264,1080,1920" in info and "aac" in info and 8 < duracao(out) < 40
 
 
 def test_listao_sem_voz_instalada_ainda_sai_com_legenda(tmp_path):
@@ -90,7 +90,7 @@ def test_para_voz_troca_so_o_dinheiro_e_a_legenda_fica_intacta():
     assert roteiro.para_voz("R$ 1 e R$ 1,01") == "um real e um real e um centavo"
     assert roteiro.para_voz("com 40 por cento de desconto") == "com 40 por cento de desconto"
     seg = roteiro.montar([{"id": str(i), "titulo": f"Produto {i}", "preco": 1000.0 + i * 100, "desconto_pct": 0} for i in range(3)], "OFERTA")
-    assert "R$" not in seg[0][1] and not any(c.isdigit() for c in seg[0][1])    # a capa não traz número (dono, 06/12/2026)
+    assert seg[0][1] == "3 ofertas por R$ 3.300,00"    # Top 3 com total (guia, 08/12/2026; antes: capa sem número). Mais caro que R$ 100: "ofertas"
 
 
 def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
@@ -100,7 +100,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert recebidos[0].startswith(("Bora ver as ofertas", "Bora ver as top ofertas")) and "R$" not in recebidos[0]     # a capa falada é um convite, sem valor
+    assert recebidos[0].startswith("Olha só: 3 ofertas por") and "R$" not in recebidos[0] and "reais" in recebidos[0]     # a voz fala o total por extenso
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):

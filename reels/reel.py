@@ -28,7 +28,7 @@ def quadro_gancho(titulo: str) -> Image.Image:
     return img.convert("RGB")
 
 
-def quadro_final(palavra: str) -> Image.Image:
+def quadro_final(palavra: str, total_txt: str | None = None) -> Image.Image:
     img = Image.new("RGBA", (W, H), (1, 36, 90, 255))
     _gradiente(img, 0, H, (3, 78, 231), 120)
     d = ImageDraw.Draw(img)
@@ -37,12 +37,12 @@ def quadro_final(palavra: str) -> Image.Image:
     for i, l in enumerate(("Quer não perder", "ofertas assim?")):
         d.text((W / 2, 880 + i * 112), l, font=f, fill="white", anchor="mm")
     d.rectangle([W / 2 - 100, 1090, W / 2 + 100, 1098], fill=AMARELO)
-    fc = fonte("Inter-Black.otf", 78)
+    fc = fonte("Inter-Black.otf", 52)   # cabe "COMENTE QUERO + O NÚMERO" em uma linha
     t = f"COMENTE {palavra} + O NÚMERO"
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 1160, W / 2 + wt / 2 + 56, 1290], 65, fill=VERMELHO)
     d.text((W / 2, 1225), t, font=fc, fill="white", anchor="mm")
-    d.text((W / 2, 1345), "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 40), fill=AMARELO, anchor="mm")
+    d.text((W / 2, 1360), f"TUDO POR {total_txt}" if total_txt else "SALVE PARA COMPRAR DEPOIS", font=fonte("Inter-Black.otf", 64 if total_txt else 40), fill=AMARELO, anchor="mm")
     return img.convert("RGB")
 
 

@@ -36,13 +36,20 @@ def sobreposicao_produto(o: dict, i: int, n: int) -> Image.Image:
     d.rounded_rectangle([(W - w) / 2 - 44, 290, (W + w) / 2 + 44, 400], 56, fill=(255, 255, 255, 235), outline=AZUL, width=6)
     d.text((W / 2, 345), nome, font=f, fill=AZUL, anchor="mm")
     fr = fonte("Inter-Black.otf", 34)
-    d.rounded_rectangle([W - 56 - 150, 430, W - 56, 498], 34, fill=(1, 30, 80, 215))
-    d.text((W - 56 - 75, 464), f"{i} / {n}", font=fr, fill="white", anchor="mm")
+    d.ellipse([W - 56 - 110, 430, W - 56, 540], fill=(246, 2, 19, 255), outline="white", width=6)   # número em círculo: é o que a pessoa comenta (guia, 08/12/2026)
+    d.text((W - 56 - 55, 485), str(i), font=fonte("Inter-Black.otf", 64), fill="white", anchor="mm")
     fp = fonte("Inter-Black.otf", 52)       # selo de preço PEQUENO: o Reel não é panfleto (dono, 06/12/2026)
     preco = reais(o["preco"])
     wp = d.textlength(preco, font=fp)
     d.rounded_rectangle([56, 1580, 56 + wp + 56, 1668], 30, fill=(255, 255, 255, 235))
     d.text((56 + 28, 1624), preco, font=fp, fill=AZUL, anchor="lm")
+    desc = round(o.get("desconto_pct") or 0)
+    if desc > 0:   # desconto logo ao lado do preço (só o que a API informou)
+        td = f"-{desc}%"
+        wd = d.textlength(td, font=fp)
+        x0 = 56 + wp + 56 + 20
+        d.rounded_rectangle([x0, 1580, x0 + wd + 48, 1668], 30, fill=(246, 2, 19, 255))
+        d.text((x0 + 24, 1624), td, font=fp, fill="white", anchor="lm")
     return img
 
 
@@ -141,7 +148,7 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
                 else:
                     quadro_gancho(texto).save(png); _cena_foto(png, dur[k], mp4)
             elif tipo == "final":
-                qf = quadro_final(palavra).convert("RGBA")
+                qf = quadro_final(palavra, reais(roteiro.total(ofertas))).convert("RGBA")
                 ImageDraw.Draw(qf).text((W / 2, 1760), "Preço sujeito a alteração", font=fonte("Inter-Black.otf", 38), fill="white", anchor="mm")
                 qf.convert("RGB").save(png); _cena_foto(png, dur[k], mp4)
             else:
