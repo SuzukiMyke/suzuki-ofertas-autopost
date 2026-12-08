@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-07 - Capa do carrossel: dono não gostou; prompts para o Codex (sessão do Reel)
+- O carrossel das 10h de 08/12 (8 produtos, canal + mínimo 8) ficou aguardando porque o dono não gostou da capa (carrinho sobre fundo azul). Ele vai pedir uma nova ao Codex: prompts (capa inteira e só fundo, paleta da marca, sem número) em `conhecimento/prompts-capa-carrossel-codex.md`.
+- Pendente (dono): gerar a capa e salvar em `brand/capas/`; depois, ligar no carrossel (`capa_pronta`/`fundos` em `postar_carrossel.py`) e gerar a prévia. O carrossel de 08/12 10h segue aguardando.
+
 ## 2026-12-07 - Carrossel usa o canal Suzuki Ofertas como fonte principal (sessão do Reel)
 - Dono: "o canal tem bastante itens para você aproveitar... se usar produtos que já estavam no canal, não republica; posta só dos que ainda não foram". Medido em 07/12: o canal tinha **292 ofertas aproveitáveis em 24 h** (185 Amazon, 82 Mercado Livre, 25 Shopee) e o carrossel só usava ~4: `canal.buscar_ofertas` lia 2 páginas (menos de 1 h do canal, 29 ofertas), `awin.escolher_ofertas(por_loja=3)` cortava para 9 e `MAX_OUTRAS_FONTES = 5`.
 - Agora: `canal.buscar_ofertas` lê até passar de 24 h (até 60 páginas; cache de 5 min porque a geração chama 2 vezes), `POR_LOJA_CANAL = 12`, `MAX_OUTRAS_FONTES = 8`. Prévia real no servidor: **8 de 8 produtos vindos do canal**. Awin e Amazon (API) seguem com 3 por loja; a mistura de tipos continua por `cabe`.
