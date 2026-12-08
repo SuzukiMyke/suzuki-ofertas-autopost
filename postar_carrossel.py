@@ -202,25 +202,31 @@ def dentro_do_orcamento(ofertas: list[dict], teto: float, n: int) -> list[dict]:
 
 
 def palavra_do_post(quando, turno: str = "", barato: bool = True, tema: str | None = None) -> str:
-    """Rodízio: uma palavra por carrossel; no mesmo dia, o turno 2 usa a palavra seguinte. Tema de Natal: PRESENTE."""
-    if tema and TEMAS.get(tema, {}).get("palavra"):
-        return TEMAS[tema]["palavra"]
-    p = PALAVRAS[(quando.toordinal() * 2 + (1 if turno else 0)) % len(PALAVRAS)]
-    return p if barato or p != "ACHADO" else "QUERO"   # "ACHADO" só em conjunto barato
+    """CTA fixo: sempre QUERO (relatório de crescimento do dono, 08/12/2026: "nunca troque a palavra por campanha ou data"). Os argumentos ficam só por compatibilidade."""
+    return "QUERO"
+
+
+def _preco_txt(o: dict) -> str:
+    """' - R$ 11,45 (-73%)': preço e desconto na lista da legenda (relatório de 08/12/2026: legenda sem preço não vende). Sem preço, nada."""
+    if not o.get("preco"):
+        return ""
+    t = f" - R$ {o['preco']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    d = round(o.get("desconto_pct") or 0)
+    return t + (f" (-{d}%)" if d > 0 else "")
 
 
 def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", total: float | None = None, tema: str | None = None) -> str:
     barato = all(o["preco"] <= TETO_ATE for o in ofertas if "preco" in o)
     cfg = TEMAS.get(tema or "", {})
     hashtags = (cfg.get("hashtags") or [h for h in HASHTAGS if barato or h != "#achadinhos"]) + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
-    itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") for i, o in enumerate(ofertas, 1))
+    itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") + _preco_txt(o) for i, o in enumerate(ofertas, 1))
     lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
     rotulo = cfg.get("rotulo") or ("Achadinhos e ofertas de hoje" if barato else "Ofertas de hoje")
     busca = f"{rotulo}: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
-            "Salve este post para comprar depois 🔖\n"
-            f"Quer ficar por dentro das ofertas? Comente {palavra} 📩\n\n" + " ".join(hashtags))
+            f"Comenta {palavra} + o número que eu mando o link 📩\n"
+            "Segue @suzukiofertas pra ver todo dia.\n\n" + " ".join(hashtags))
 
 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
@@ -370,7 +376,8 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     return escolhidas
 
 
-MINIMO_PRODUTOS = 8   # dono, 07/12/2026: "precisa ser no mínimo 8 produtos, não menos que isso" (ele recusava os de 4 e de 6). Menos que isso: não envia para aprovar, avisa.
+MINIMO_PRODUTOS = 5   # relatório do dono (08/12/2026): tema único, 5 a 6 itens (antes 8, pedido em 07/12).
+# (histórico) # dono, 07/12/2026: "precisa ser no mínimo 8 produtos, não menos que isso" (ele recusava os de 4 e de 6). Menos que isso: não envia para aprovar, avisa.
 
 
 def _avisar_sem_produtos(id_post: str, achou: int, minimo: int, prever: bool = False) -> None:
@@ -416,7 +423,7 @@ def id_do_post(dia: str, turno: str = "") -> str:
     return f"{dia}-carrossel" + (f"-{turno}" if turno else "")
 
 
-def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tema_forcado=None):
+def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tema_forcado=None):
     FALHAS.clear()
     quando = pl.agora_brt().replace(second=0, microsecond=0) if agora else pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     dia = quando.date().isoformat()
@@ -430,7 +437,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
     if tema:
-        n = TEMAS[tema].get("n", n)   # decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
+        n = min(TEMAS[tema].get("n", n), 6)   # relatório 08/12/2026: no máximo 6 por carrossel; decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
     pedido = n
     minimo = min(MINIMO_PRODUTOS, n)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
@@ -509,7 +516,7 @@ def gerar(n=8, agora=False, forcar=False, prever=False, turno="", hora=None, tem
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[sys.argv.index("--produtos") + 1]) if "--produtos" in sys.argv else 8
+    n = int(sys.argv[sys.argv.index("--produtos") + 1]) if "--produtos" in sys.argv else 6
     turno = sys.argv[sys.argv.index("--turno") + 1] if "--turno" in sys.argv else ""
     hora = int(sys.argv[sys.argv.index("--hora") + 1]) if "--hora" in sys.argv else None
     tema = sys.argv[sys.argv.index("--tema") + 1] if "--tema" in sys.argv else None
