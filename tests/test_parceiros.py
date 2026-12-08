@@ -25,6 +25,11 @@ def test_awin_kabum_e_lojas_nao_liberadas():
             parceiros.converter_awin(ruim)
 
 
+@pytest.fixture(autouse=True)
+def _sem_rede_nos_encurtadores(monkeypatch):
+    monkeypatch.setattr(parceiros, "_curto_isgd", lambda link: None)   # os testes não chamam o is.gd de verdade
+
+
 def test_netshoes_usa_o_id_da_rakuten_e_exige_produto(monkeypatch):
     monkeypatch.delenv("RAKUTEN_ID", raising=False)
     with pytest.raises(RuntimeError, match="RAKUTEN_ID"):
@@ -181,3 +186,22 @@ def test_awin_usa_link_curto_da_api_e_cai_para_o_completo(monkeypatch):
         raise requests.RequestException("fora do ar")
     monkeypatch.setattr(requests, "post", cai)
     assert parceiros.converter_awin(url)["link_afiliado"].startswith("https://www.awin1.com/cread.php?")   # API caiu: completo
+
+
+def test_netshoes_usa_link_curto_do_isgd_e_cai_para_o_completo(monkeypatch):
+    import requests
+    monkeypatch.undo()   # tira o autouse: aqui o _curto_isgd real roda com a rede simulada
+    monkeypatch.setenv("RAKUTEN_ID", "MEUID")
+    url = "https://www.netshoes.com.br/p/mala-adidas-duffel-linear-media-FBA-80E5-058"
+
+    class R:
+        ok = True
+        def json(self):
+            return {"shorturl": "https://is.gd/0wqgkM"}
+    monkeypatch.setattr(requests, "get", lambda *a, **k: R())
+    assert parceiros.converter_netshoes(url)["link_afiliado"] == "https://is.gd/0wqgkM"
+
+    def cai(*a, **k):
+        raise requests.RequestException("fora do ar")
+    monkeypatch.setattr(requests, "get", cai)
+    assert parceiros.converter_netshoes(url)["link_afiliado"].startswith("https://click.linksynergy.com/deeplink?id=MEUID")
