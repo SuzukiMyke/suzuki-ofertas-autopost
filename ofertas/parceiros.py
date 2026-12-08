@@ -80,6 +80,17 @@ def converter_awin(url: str) -> dict:
     return _oferta(f"awin-{nome.lower().replace(' ', '')}", hashlib.sha1(_id_pela_url(url).encode()).hexdigest()[:12], link)
 
 
+def _curto_isgd(link: str) -> str | None:
+    """Link curto gratuito do is.gd (sem chave). Qualquer falha: None e o post sai com o link completo da Rakuten."""
+    try:
+        import requests
+        r = requests.get("https://is.gd/create.php", params={"format": "json", "url": link}, timeout=10)
+        curto = (r.json() or {}).get("shorturl") if r.ok else None
+    except Exception:
+        return None
+    return curto if isinstance(curto, str) and curto.startswith("https://is.gd/") else None
+
+
 def converter_netshoes(url: str) -> dict:
     rakuten = os.environ.get("RAKUTEN_ID", "")
     if not rakuten:
@@ -89,6 +100,7 @@ def converter_netshoes(url: str) -> dict:
         raise ValueError("o link da Netshoes não leva a um produto")
     limpa = limpar_query(url)
     link = f"https://click.linksynergy.com/deeplink?id={rakuten}&mid={NETSHOES_MID}&murl={quote(limpa, safe='')}"
+    link = _curto_isgd(link) or link   # a extensão do dono já encurta a Netshoes pelo is.gd (07/12/2026); falhou: link completo
     return _oferta("netshoes", hashlib.sha1(_id_pela_url(url).encode()).hexdigest()[:12], link)
 
 

@@ -6,6 +6,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Netshoes com link curto (is.gd) (sessão do conversor)
+- Dono mostrou que a extensão SuzukiOfertas-Hideki já encurta a Netshoes pelo is.gd (aparece `is.gd/0wqgkM`). O bot agora faz igual: `parceiros._curto_isgd` (gratuito, sem chave) no link da Rakuten; falhou, sai o link completo. Testado ao vivo no servidor: gerou exatamente `is.gd/0wqgkM` (o mesmo da extensão, o is.gd devolve o mesmo código para o mesmo endereço). Só a Netshoes usa is.gd; a Awin usa o tidd.ly da própria API. Risco de termos da Rakuten sobre encurtador: o dono já usa na extensão e pediu.
+
 ## 2026-12-08 - Link curto da Awin funcionando (sessão do conversor)
 - O link da Nike seguia completo mesmo com o token gravado: o endereço da API estava errado (`/publisher/` no singular dava 404; o certo é `/publishers/`). Teste ao vivo no servidor com a Nike: a Awin devolveu `tidd.ly/...`. Corrigido e com teste do endereço. Vale para Nike, Kabum e as demais lojas da Awin.
 - A Netshoes (Rakuten) NÃO passa por esse encurtador: o link dela é o deeplink `click.linksynergy.com/deeplink?...` (ainda longo). Encurtar exige outro caminho (a Rakuten não tem API de link curto como a Awin); ver com o dono se incomoda.
