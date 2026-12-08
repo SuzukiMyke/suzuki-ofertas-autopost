@@ -137,7 +137,7 @@ def fala_gancho(titulo: str) -> str:
 
 def fechamento(palavra: str, total_reais: float | None = None) -> str:
     soma = f"Tudo isso por {reais(total_reais)}! " if total_reais else ""
-    return f"{soma}Gostou? Comenta {palavra} e o número do achado que eu te mando o link!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
+    return f"{soma}Comenta {palavra} e o número que eu te mando o link!"       # o aviso de preço fica escrito na tela, não falado (dono, 06/12/2026)
 
 
 def montar(ofertas: list[dict], palavra: str) -> list[tuple[str, str]]:

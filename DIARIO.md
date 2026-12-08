@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Reel Top 3: ajustes de ritmo e legenda + 3º PDF do dono (sessão do Reel)
+- Prévia real (3 produtos de beleza do canal, voz Faber) ficou com 28 s e a legenda falada em cima da foto. Agora ~25 s (voz 1,3x, folgas menores, fecho mais curto "Tudo isso por R$ X! Comenta QUERO e o número...") e legenda embaixo, abaixo do selo de preço; botão do cartão final cabe na tela.
+- 3º PDF do dono ("Prompts de Reels de sucesso", manual para montar à mão): resumo no fim da nota `conhecimento/2026-12-08-guia-reels-sem-aparecer-12-formatos.md`. Nada novo de código por ele.
+- Local (Windows): para gerar prévia com voz precisa `PYTHONUTF8=1` (o Piper lê UTF-8); no servidor (Linux) não precisa.
+
 ## 2026-12-08 - Reel "Top 3 com total" (formato 3 do guia) (sessão do Reel)
 - Dono escolheu o Top 3 com total. Gancho agora "3 achados por R$ 73,35" (`roteiro.gancho_total`; soma real dos preços da API; acima de R$ 100 cada vira "ofertas"); voz: "Olha só: ... por setenta e três reais e trinta e cinco centavos"; fecho falado e cartão final trazem "Tudo isso por R$ X" + "COMENTE QUERO + O NÚMERO". Em cada produto: número em círculo vermelho e desconto (-%) ao lado do preço. Isto substitui a regra de 06/12 de capa sem número.
 - Falta: duração-alvo de 15 a 25 s (hoje ~25-30 s com a voz), ligar o Reel ao fluxo diário (seg/qua/sex), achado único, duelo e de/por, preview real com produtos da API no servidor.
