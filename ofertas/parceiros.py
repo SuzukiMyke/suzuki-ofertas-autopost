@@ -58,7 +58,7 @@ def _link_curto_awin(mid: str, destino: str) -> str | None:
         return None
     try:
         import requests
-        r = requests.post(f"https://api.awin.com/publisher/{AWIN_ID}/linkbuilder/generate", timeout=10,
+        r = requests.post(f"https://api.awin.com/publishers/{AWIN_ID}/linkbuilder/generate", timeout=10,
                           headers={"Authorization": f"Bearer {token}"},
                           json={"advertiserId": int(mid), "destinationUrl": destino, "shorten": True})
         curto = (r.json() or {}).get("shortUrl") if r.ok else None
