@@ -117,7 +117,7 @@ def fala_produto(o: dict, i: int = 1, n: int = 3) -> str:
 def fala_gancho(titulo: str) -> str:
     """O título na tela é seco ("Achados do dia"); a voz fala como convite."""
     artigo = "os" if "achados" in titulo.lower() else "as"
-    return f"Bora ver {artigo} {titulo[0].lower()}{titulo[1:]}!"
+    return f"Bora ver {artigo} {titulo.lower()}!"      # "TOP ofertas do dia" vira "top ofertas do dia" (antes saía "tOP")
 
 
 def fechamento(palavra: str) -> str:
