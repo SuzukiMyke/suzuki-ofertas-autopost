@@ -20,6 +20,7 @@ import monitor
 import pipeline as pl
 import telegram_bot as tg
 import videos
+from ofertas import vigia_amazon
 
 HORA_GERAR, MINUTO_GERAR = 21, 7
 SEGREDOS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_DONO_CHAT_ID", "INSTAGRAM_TOKEN", "INSTAGRAM_USER_ID", "SHOPEE_SECRET",
@@ -61,6 +62,7 @@ def deve_gerar(agora, ultimo_dia) -> bool:
 def main():
     log("servidor iniciado")
     proxima_publicacao, ultimo_gerar, ultima_limpeza, proxima_atualizacao = 0.0, None, None, time.time() + 300
+    proxima_vigia = time.time() + 120   # vigia do link curto da Amazon (serviço do PC do dono)
     videos.iniciar()
     monitor.iniciar(log)   # monitor de canais (thread); desligado até ter conta, login e canais
     while True:
@@ -75,6 +77,14 @@ def main():
                 if automacao.atualizar_codigo(log, tg.avisar_dono):
                     log("reiniciando para usar o código novo")
                     automacao.reiniciar()
+            if time.time() >= proxima_vigia:
+                proxima_vigia = time.time() + vigia_amazon.INTERVALO
+                try:
+                    r = vigia_amazon.verificar(tg.avisar_dono)
+                    if r:
+                        log(f"vigia amazon: {r}")
+                except Exception as e:   # o vigia nunca derruba o servidor
+                    log(f"vigia amazon: erro {type(e).__name__}")
             agora = pl.agora_brt()
             if (agora.hour, agora.minute) >= (4, 10) and ultima_limpeza != agora.date():
                 ultima_limpeza = agora.date()
