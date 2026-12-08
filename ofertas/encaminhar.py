@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 import telegram_bot as tg
-from ofertas import amazon, cupons, imagem_post, mercadolivre, parceiros, shopee
+from ofertas import aliexpress, amazon, cupons, imagem_post, mercadolivre, parceiros, shopee
 from ofertas.links import cadeia, links_de_loja, loja, melhor_da_cadeia
 
 CANAL = os.environ.get("CANAL_ENCAMINHADAS") or tg.CANAL   # o mesmo do carrossel (TELEGRAM_CANAL); hoje o de teste, SuzukiLab
@@ -27,7 +27,8 @@ DESCONTO_CONTA_MAX = 0.90   # post até 10% abaixo do preço público (desconto 
 CUPOM_MAX = 0.60    # preço com cupom de até 40% abaixo do preço sem cupom: posta direto
 CUPOM_MAX_AMAZON = 0.30   # Amazon: a API só mostra o preço sem o cupom da página; vale o post até 70% abaixo (dono, 07/12/2026)
 CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converter, "amazon": amazon.converter,
-              "awin": parceiros.converter_awin, "netshoes": parceiros.converter_netshoes, "magalu": parceiros.converter_magalu}
+              "awin": parceiros.converter_awin, "netshoes": parceiros.converter_netshoes, "magalu": parceiros.converter_magalu,
+              "aliexpress": aliexpress.converter}
 CUPOM_PROPRIO = "SUZUKI"   # cupom nominal do dono (Netshoes): vale no lugar do cupom do canal de origem
 # "R$ 63,39" e também "de 159,90 por 63,39" (sem R$, com centavos, logo depois de "de"/"por")
 _VALOR = re.compile(r"(?i)(?:R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)"

@@ -12,6 +12,7 @@ _HOSTS = {
     "amazon": ("amazon.com.br", "amzn.to", "a.co", "link.amazon", "amzn.com"),
     "magalu": ("magazineluiza.com.br", "magazinevoce.com.br", "divulgador.magalu.com", "magalu.com"),
     "netshoes": ("netshoes.com.br",),
+    "aliexpress": ("aliexpress.com", "s.click.aliexpress.com", "a.aliexpress.com", "aliexpress.us"),
     # lojas da Awin em que o dono é afiliado (ofertas/parceiros.py tem o código de cada uma)
     "awin": ("nike.com.br", "kabum.com.br", "adidas.com.br", "polishop.com.br", "lg.com", "mizuno.com.br", "futfanatics.com.br"),
     # encurtadores e redirecionadores de afiliado: são abertos até chegar numa loja (conversor: encaminhar._converter)
