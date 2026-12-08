@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Ritmo rápido e animado (voz da marca, decisão do dono em 02/12/2026; 06/12: "está muito pausada", subiu de 1.15 para 1.25 e as pausas entre frases ficaram curtas).
 # 1.0 = velocidade normal do Piper. VOZ_VELOCIDADE ajusta (1.0 a 1.35).
-VELOCIDADE_PADRAO = 1.25
+VELOCIDADE_PADRAO = 1.3
 
 
 class VozIndisponivel(RuntimeError):

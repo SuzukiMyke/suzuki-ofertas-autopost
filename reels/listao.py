@@ -16,7 +16,7 @@ from reels import legenda, roteiro, voz
 from reels.reel import FADE, FPS, H, quadro_final, quadro_gancho, quadro_produto
 
 FONTES_DIR = Path("/usr/share/fonts/opentype/inter")
-MIN_GANCHO, MIN_PRODUTO, MIN_FINAL = 2.2, 3.6, 2.8   # produto: 2 cortes de ~2 s
+MIN_GANCHO, MIN_PRODUTO, MIN_FINAL = 2.0, 3.0, 2.4   # produto: 2 cortes de ~2 s
 RECUO_FALA = 0.15   # a fala começa um instante depois da cena
 
 
@@ -137,7 +137,7 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
                         fala_d.append(0.38 * len(tx.split()))
             fala_d.append(0.38 * len(texto.split()))
         minimos = [MIN_GANCHO] + [MIN_PRODUTO] * n + [MIN_FINAL]
-        dur = [max(d + 0.3, m) for d, m in zip(fala_d, minimos)]   # pouca folga depois da fala: ritmo rápido
+        dur = [max(d + 0.15, m) for d, m in zip(fala_d, minimos)]   # pouca folga depois da fala: ritmo rápido
         # 2) cenas
         cenas = []
         for k, (tipo, texto) in enumerate(seg):

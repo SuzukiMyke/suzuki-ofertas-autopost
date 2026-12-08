@@ -37,7 +37,7 @@ def quadro_final(palavra: str, total_txt: str | None = None) -> Image.Image:
     for i, l in enumerate(("Quer não perder", "ofertas assim?")):
         d.text((W / 2, 880 + i * 112), l, font=f, fill="white", anchor="mm")
     d.rectangle([W / 2 - 100, 1090, W / 2 + 100, 1098], fill=AMARELO)
-    fc = fonte("Inter-Black.otf", 52)   # cabe "COMENTE QUERO + O NÚMERO" em uma linha
+    fc = fonte("Inter-Black.otf", 46)   # cabe "COMENTE QUERO + O NÚMERO" em uma linha
     t = f"COMENTE {palavra} + O NÚMERO"
     wt = d.textlength(t, font=fc)
     d.rounded_rectangle([W / 2 - wt / 2 - 56, 1160, W / 2 + wt / 2 + 56, 1290], 65, fill=VERMELHO)
