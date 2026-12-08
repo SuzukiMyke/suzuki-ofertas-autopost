@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Link curto da Amazon: partida automática oculta no PC + vigia com alerta (sessão do conversor)
+- PC do dono: `suzuki-amazon-link-curto.cmd` na pasta Inicializar do Windows roda `pythonw` (sem janela; log em `~/.suzuki-amazon-pc/servico.log`) a partir de uma CÓPIA do script em `~/.suzuki-amazon-pc/` (a pasta do projeto troca de branch). Para atualizar o serviço: copiar `pc/amazon_curto_pc.py` para lá e reiniciar o PC (ou matar o pythonw).
+- Vigia no servidor (`ofertas/vigia_amazon.py`, chamado a cada 5 min pelo `servidor.py`): `/saude` do PC faz um teste de verdade (pede o link curto de um produto fixo). 2 falhas seguidas = Telegram "🔴 INCIDENTE | Link curto Amazon" (PC fora do ar, login caído...); voltou = "🟢 RECUPERADO". Estado em `~/.suzuki-vigia-amazon.json`.
+- Pedido do dono: ele não monitora o canal; o alerta tem de chegar sozinho.
+
 ## 2026-12-08 - Link curto da Amazon pelo PC do dono (sessão do conversor)
 - Pesquisa: não existe API da Amazon para link curto (amzn.to/link.amazon só nascem no SiteStripe, logado). Decisão do dono: automatizar o login; NUNCA encurtador de terceiros na Amazon (risco à conta).
 - `pc/amazon_curto_pc.py` roda no PC do dono: Chrome com perfil PRÓPRIO (`~/.suzuki-amazon-pc/perfil`), logado uma vez (`login`), e um servidor HTTP na rede de casa (`servir`, porta 8765, token em `~/.suzuki-amazon-pc/token.txt`, só o IP do servidor). `ofertas/amazon.py::_link_curto_pc` pede o link curto a ele (`AMAZON_CURTO_PC_URL`/`AMAZON_CURTO_PC_TOKEN` no `~/.suzuki.env`); PC desligado, sessão caída ou erro: 5 min de pausa e o post sai com o link completo + tag (como antes). O método do cookie ficou só como reserva.

@@ -78,6 +78,8 @@ def login() -> None:
 
 def servir() -> None:
     from playwright.sync_api import sync_playwright
+    if sys.stdout is None:   # rodando com pythonw (sem janela): o que seria impresso vai para um arquivo de log
+        sys.stdout = sys.stderr = open(PERFIL.parent / "servico.log", "a", buffering=1, encoding="utf-8")
     arquivo = PERFIL.parent / "token.txt"   # o token fica só neste PC e no ~/.suzuki.env do servidor
     token = os.environ.get("AMAZON_PC_TOKEN") or (arquivo.read_text().strip() if arquivo.exists() else "")
     permitido = os.environ.get("AMAZON_PC_PERMITIR", "")
@@ -102,8 +104,11 @@ def servir() -> None:
                     return self._json(403, {"ok": False, "motivo": "origem não permitida"})
                 if (q.get("token") or [""])[0] != token:
                     return self._json(403, {"ok": False, "motivo": "token"})
-                if urlparse(self.path).path == "/saude":
-                    return self._json(200, {"ok": True})
+                if urlparse(self.path).path == "/saude":   # teste de verdade: pede o link curto de um produto fixo (a Amazon devolve sempre o mesmo)
+                    try:
+                        return self._json(200, curto(page, SITE + "/dp/B09VLGXSKS?tag=teste-20"))
+                    except Exception as e:
+                        return self._json(200, {"ok": False, "motivo": type(e).__name__})
                 if urlparse(self.path).path != "/curto" or not q.get("url"):
                     return self._json(404, {"ok": False, "motivo": "rota"})
                 try:
