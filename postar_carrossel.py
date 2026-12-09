@@ -278,7 +278,7 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
     cfg = TEMAS.get(tema or "", {})
     hashtags = (cfg.get("hashtags") or [h for h in HASHTAGS if barato or h != "#achadinhos"]) + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") + _preco_txt(o) for i, o in enumerate(ofertas, 1))
-    lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
+    lojas = ", ".join(dict.fromkeys(("Shopee" if o.get("fonte") == "shopee" else (o.get("loja") or "").replace(" BR", "")) for o in ofertas if o.get("loja")))   # Shopee: o campo `loja` é a loja do vendedor, o que aparece é o marketplace
     rotulo = cfg.get("rotulo") or ("Achadinhos e ofertas de hoje" if barato else "Ofertas de hoje")
     busca = f"{rotulo}: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
