@@ -149,7 +149,7 @@ def montar_listao(ofertas: list[dict], fotos: list[Image.Image], palavra: str, d
                     quadro_gancho(texto).save(png); _cena_foto(png, dur[k], mp4)
             elif tipo == "final":
                 qf = quadro_final(palavra, reais(roteiro.total(ofertas))).convert("RGBA")
-                ImageDraw.Draw(qf).text((W / 2, 1760), "Preço sujeito a alteração", font=fonte("Inter-Black.otf", 38), fill="white", anchor="mm")
+                ImageDraw.Draw(qf).text((W / 2, 1520), "Preço sujeito a alteração", font=fonte("Inter-Black.otf", 38), fill="white", anchor="mm")
                 qf.convert("RGB").save(png); _cena_foto(png, dur[k], mp4)
             else:
                 o, f = ofertas[k - 1], fotos[k - 1]

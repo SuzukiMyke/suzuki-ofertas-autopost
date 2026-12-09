@@ -6,6 +6,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-08 - Reel Top 3: revisão ponto a ponto (sessão do Reel)
+- Dono passou uma revisão do vídeo v2. Conferi os quadros: o gancho JÁ mostrava R$ 54,36 (certo; a soma 10,45+17,01+26,90), o "54,46" da revisão não existe no arquivo. Os outros pontos eram reais e foram corrigidos: abertura falada curta ("3 achados, bora ver!"; o total fica só na tela) e o produto 1 entra em ~2,3 s; nome curto sem repetição ("KNUT Ultra Silver Pérola", `nome_exibicao` tira palavra repetida e "Hair Care" genérico); aviso "Preço sujeito a alteração" subiu no cartão final para longe da legenda (em y 1865 o zoom cortava a borda).
+- Pendente: preços vieram do canal; no fluxo real conferir pela API no dia. Reel ainda fora do fluxo diário.
+
 ## 2026-12-08 - Reel Top 3: ajustes de ritmo e legenda + 3º PDF do dono (sessão do Reel)
 - Prévia real (3 produtos de beleza do canal, voz Faber) ficou com 28 s e a legenda falada em cima da foto. Agora ~25 s (voz 1,3x, folgas menores, fecho mais curto "Tudo isso por R$ X! Comenta QUERO e o número...") e legenda embaixo, abaixo do selo de preço; botão do cartão final cabe na tela.
 - 3º PDF do dono ("Prompts de Reels de sucesso", manual para montar à mão): resumo no fim da nota `conhecimento/2026-12-08-guia-reels-sem-aparecer-12-formatos.md`. Nada novo de código por ele.

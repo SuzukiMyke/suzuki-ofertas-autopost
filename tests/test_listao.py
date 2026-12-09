@@ -100,7 +100,7 @@ def test_a_voz_recebe_o_texto_por_extenso(tmp_path):
         return _voz_falsa(texto, destino)
     ofs = [{"id": str(i), "titulo": f"Notebook {i}", "loja": "Shopee", "preco": 1400.0 + 100 * i, "desconto_pct": 0} for i in range(3)]
     montar_listao(ofs, [_foto()] * 3, "OFERTA", tmp_path / "v.mp4", sintetizar=voz_espia)
-    assert recebidos[0].startswith("Olha só: 3 ofertas por") and "R$" not in recebidos[0] and "reais" in recebidos[0]     # a voz fala o total por extenso
+    assert recebidos[0].startswith("3 ofertas, bora ver") and "R$" not in recebidos[0]     # a abertura falada é curta; o total fica na tela
 
 
 def test_velocidade_da_voz_e_limitada_e_acelera_o_audio(monkeypatch, tmp_path):
