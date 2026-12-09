@@ -1,0 +1,43 @@
+"""Tema único por post (relatório de crescimento do dono, 08/12/2026): categoria do dia, filtro por palavra do assunto e gancho da legenda com a soma."""
+from datetime import date
+
+import postar_carrossel as pc
+
+
+def _of(i, titulo, preco):
+    return {"id": str(i), "titulo": titulo, "preco": preco, "loja": "Shopee", "fonte": "shopee", "desconto_pct": 50}
+
+
+def test_categoria_do_dia_roda_e_nunca_repete_em_posts_seguidos():
+    seq = [pc.categoria_do_dia(date(2026, 12, d), t)[0] for d in range(9, 16) for t in ("10h", "")]
+    assert all(a != b for a, b in zip(seq, seq[1:]))
+    assert set(pc.categoria_do_dia(date(2026, 12, 9))) == set(pc.CATEGORIAS_ACHADOS)   # a lista toda fica como reserva
+
+
+def test_filtro_do_tema_barra_produto_de_outro_assunto():
+    casa = pc.TEMAS["cat_casa"]
+    assert pc.serve_ao_tema(_of(1, "Organizador de Gavetas 6 Peças", 20), casa)
+    assert not pc.serve_ao_tema(_of(2, "Bola de Society Umbro", 40), casa)
+    assert not pc.serve_ao_tema(_of(3, "Caixa organizadora para gatos", 30), casa)   # 'gato' está em evita
+
+
+def test_legenda_do_tema_tem_gancho_com_a_soma_real_e_4_hashtags():
+    ofs = [_of(1, "Organizador A", 11.45), _of(2, "Potes B", 42.00), _of(3, "Suporte C", 19.90)]
+    leg = pc.legenda_carrossel(ofs, "Achados para organizar a casa", "QUERO", None, "cat_casa")
+    assert leg.startswith("3 achados pra organizar a casa por R$ 73,35 🔥")
+    assert "1. Organizador - R$ 11,45 (-50%)" in leg and "Comenta QUERO + o número" in leg
+    assert len([h for h in leg.split("\n")[-1].split() if h.startswith("#")]) >= 4
+
+
+def test_capa_do_tema_usa_foto_e_titulo_sem_numero():
+    assert pc.TEMAS["cat_casa"]["capa_foto"] and not any(c.isdigit() for c in pc.TEMAS["cat_casa"]["titulo"])
+
+
+def test_foto_que_nao_baixa_tira_so_o_produto_e_nao_derruba_a_geracao():
+    from ofertas.ranking import filtrar_fotos
+    def lado(url):
+        if "ruim" in url:
+            raise ConnectionError("reset")
+        return 900
+    ofs = [{"id": "a", "foto": "http://x/ok.jpg"}, {"id": "b", "foto": "http://x/ruim.jpg"}, {"id": "c", "foto": "http://x/ok2.jpg"}]
+    assert [o["id"] for o in filtrar_fotos(ofs, lado)] == ["a", "c"]

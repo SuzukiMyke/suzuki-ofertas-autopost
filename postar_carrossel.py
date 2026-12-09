@@ -153,6 +153,53 @@ CALENDARIO = [
 ]
 
 
+# ---- TEMA ÚNICO POR POST (relatório de crescimento do dono, 08/12/2026, erro 2: "cada post mistura produtos sem nenhuma relação") ----
+# Quando o calendário não manda um tema sazonal, o carrossel roda por CATEGORIA: todos os produtos do mesmo assunto (título da loja com alguma palavra de `exige`,
+# nenhuma de `evita`), até R$ 100 cada (achados), 5 a 6 itens. Gancho da legenda: "6 achados pra organizar a casa por R$ 211,00"; 4 hashtags do assunto.
+def _categoria(chave: str, assunto: str, gancho: str, rotulo: str, buscas: list[str], exige: list[str], tags: list[str], evita: list[str] | None = None) -> dict:
+    return {"max_preco": TETO_ATE, "buscas": buscas, "exige": exige, "evita": evita or [], "capa_foto": True, "categoria_achados": True,
+            "titulo": f"Achados {assunto}", "gancho": gancho, "rotulo": rotulo, "hashtags": tags}
+
+
+TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a casa", "Organização da casa",
+                               ["organizador", "caixa organizadora", "prateleira", "potes de armazenamento", "suporte", "sapateira", "cabide"],
+                               ["organizador", "organizadora", "prateleira", "caixa", "pote", "suporte", "cesto", "gancho", "cabide", "sapateira", "porta ", "gaveta", "armazen"],
+                               ["#organizacaodacasa", "#casaorganizada", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "fantasia"])
+TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
+                                  ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
+                                  ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
+                                  ["#cozinha", "#utilidadesdomesticas", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "boneca"])
+TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e cuidados", "Beleza e cuidados",
+                                 ["hidratante", "shampoo", "máscara capilar", "creme para o rosto", "perfume", "esmalte", "kit skincare"],
+                                 ["hidratante", "creme", "shampoo", "condicionador", "máscara", "mascara", "sérum", "serum", "sabonete", "perfume", "body", "loção", "locao", "protetor", "esmalte", "batom", "skincare", "capilar", "cabelo", "facial"],
+                                 ["#beleza", "#skincare", "#achadinhos", "#ofertas"], ["pet", "cães", "cão", "gato", "ração"])
+TEMAS["cat_celular"] = _categoria("celular", "pro celular e tecnologia", "pro celular e tecnologia", "Celular e tecnologia",
+                                  ["carregador", "cabo usb", "suporte para celular", "fone bluetooth", "capinha", "power bank", "mouse"],
+                                  ["carregador", "cabo", "fone", "suporte", "capinha", "película", "pelicula", "power", "usb", "bluetooth", "mouse", "teclado", "caixa de som", "ring light", "hub"],
+                                  ["#tecnologia", "#acessoriosparacelular", "#achadinhos", "#ofertas"])
+TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para pets",
+                              ["coleira", "petisco", "caminha pet", "brinquedo para cachorro", "arranhador", "comedouro", "tapete higiênico"],
+                              ["pet", "cão", "cães", "cachorro", "gato", "gatos", "ração", "racao", "coleira", "petisco", "arranhador", "comedouro", "caminha", "antipulgas", "tapete higi"],
+                              ["#pet", "#amopets", "#achadinhos", "#ofertas"])
+TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
+                                  ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
+                                  ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete", "squeeze"],
+                                  ["#treino", "#fitness", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato"])
+TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da casa", "Limpeza da casa",
+                                  ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
+                                  ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
+                                  ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"], ["pet", "cães", "cão", "gato", "ração"])
+CATEGORIAS_ACHADOS = [k for k, v in TEMAS.items() if v.get("categoria_achados")]
+for _k in ("ate30", "combo200"):
+    TEMAS[_k]["capa_foto"] = True   # capa com foto real rotativa (dono, 09/12/2026)
+
+
+def categoria_do_dia(quando, turno: str = "") -> list[str]:
+    """Ordem de tentativa das categorias no dia: a primeira é a do rodízio (muda a cada post, 2 por dia); se faltar produto nela, tenta as seguintes."""
+    k = (quando.toordinal() * 2 + (1 if turno else 0)) % len(CATEGORIAS_ACHADOS)
+    return CATEGORIAS_ACHADOS[k:] + CATEGORIAS_ACHADOS[:k]
+
+
 def fundo_do_dia(cfg: dict, quando, turno: str = ""):
     """Fundo da capa do tema, alternando entre os que existem em `brand/capas/` (dono, 03/12/2026: fundos bem diferentes em paleta e cenário; 04/12/2026: "não gosto de
     repetir": cada post usa um fundo diferente do anterior, inclusive os dois do mesmo dia). Devolve (caminho, onde termina a madeira ou None) ou (None, None) se nenhum
@@ -231,10 +278,14 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
     cfg = TEMAS.get(tema or "", {})
     hashtags = (cfg.get("hashtags") or [h for h in HASHTAGS if barato or h != "#achadinhos"]) + (["#shopee"] if all(o.get("fonte", "shopee") == "shopee" for o in ofertas) else [])
     itens = "\n".join(f"{i}. {nome_exibicao(o)}" + (f" — {o['uso']}" if o.get("uso") else "") + _preco_txt(o) for i, o in enumerate(ofertas, 1))
-    lojas = ", ".join(dict.fromkeys((o.get("loja") or "").replace(" BR", "") for o in ofertas if o.get("loja")))
+    lojas = ", ".join(dict.fromkeys(("Shopee" if o.get("fonte") == "shopee" else (o.get("loja") or "").replace(" BR", "")) for o in ofertas if o.get("loja")))   # Shopee: o campo `loja` é a loja do vendedor, o que aparece é o marketplace
     rotulo = cfg.get("rotulo") or ("Achadinhos e ofertas de hoje" if barato else "Ofertas de hoje")
     busca = f"{rotulo}: {lojas}.\n\n" if lojas else ""   # frase que as pessoas pesquisam, só com as lojas que de fato estão no post
     soma = f"\nSomando tudo: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + "\n" if total else ""
+    if cfg.get("gancho"):   # tema único: 1ª linha = tema + soma real dos preços ("6 achados pra organizar a casa por R$ 211,00"); relatório de 08/12/2026
+        soma_real = sum(o["preco"] for o in ofertas if o.get("preco"))
+        titulo = f"{len(ofertas)} achados {cfg['gancho']} por " + f"R$ {soma_real:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        soma = ""
     return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
             f"Comenta {palavra} + o número que eu mando o link 📩\n"
             "Segue @suzukiofertas pra ver todo dia.\n\n" + " ".join(hashtags))
@@ -356,7 +407,7 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     if t and t.get("so_buscas"):   # tema sazonal: só a busca do tema (Shopee e, se o tema pedir, Amazon)
         outras = _amazon_do_tema(t, historico, recentes) if t.get("amazon") else []
     else:
-        outras = [o for o in _outras_fontes(historico, recentes, cache) if teto is None or o["preco"] <= teto]
+        outras = [o for o in _outras_fontes(historico, recentes, cache) if (teto is None or o["preco"] <= teto) and (not t or serve_ao_tema(o, t))]
 
     def montar(pool_outras: list[dict], pool_boas: list[dict]) -> list[dict]:
         escolhidas.clear()
@@ -447,11 +498,20 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     recentes = pl.ler_dados("titulos_recentes.json", [])
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
+    categorias = categoria_do_dia(quando_prev, turno)   # tema único por categoria: é o tema do dia sem tema sazonal e a reserva quando o sazonal não fecha
+    if not tema:
+        tema, categorias = categorias[0], categorias[1:]
     if tema:
         n = min(TEMAS[tema].get("n", n), 6)   # relatório 08/12/2026: no máximo 6 por carrossel; decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
     pedido = n
     minimo = min(MINIMO_PRODUTOS, n)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
+    for outra in categorias:   # faltou produto no tema do dia: tenta as categorias antes de misturar assuntos
+        if len(ofertas) >= minimo:
+            break
+        print(f"[tema] sem ofertas suficientes para '{tema}': tentando '{outra}'")
+        tema = outra
+        ofertas = escolher(n, historico, recentes, tema)
     if tema and len(ofertas) < minimo:
         print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
         tema = None
@@ -488,7 +548,7 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pronta = TEMAS[tema].get("capa_pronta") if tema else None
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
-    elif tema in ("ate30", "combo200") and fundo_rotativo(quando, turno):   # achados: foto real + título à esquerda (aprovado pelo dono em 09/12/2026, nº 1)
+    elif tema and TEMAS[tema].get("capa_foto") and fundo_rotativo(quando, turno):   # achados: foto real + título à esquerda (aprovado pelo dono em 09/12/2026, nº 1)
         fundo, espelhar = fundo_rotativo(quando, turno)
         l1, _, l2 = TEMAS[tema]["titulo"].partition(" ")
         capa = capa_foto(fundo, l1, l2, layout="esquerda", espelhar=espelhar)

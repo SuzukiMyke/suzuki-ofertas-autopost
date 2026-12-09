@@ -73,7 +73,14 @@ def carregar_reprovadas(caminho: Path = REPROVADAS) -> dict:
 
 def filtrar_fotos(ofertas: list[dict], lado_menor, minimo: int = LADO_MIN_FOTO) -> list[dict]:
     """Tira fotos pequenas. `lado_menor(url)` devolve o menor lado da imagem em px."""
-    return [o for o in ofertas if lado_menor(o["foto"]) >= minimo]
+    boas = []
+    for o in ofertas:
+        try:
+            if lado_menor(o["foto"]) >= minimo:
+                boas.append(o)
+        except Exception:   # foto que não baixa (conexão derrubada pela CDN, imagem quebrada) tira só ESSE produto, não derruba a geração inteira (visto no servidor em 09/12/2026)
+            continue
+    return boas
 
 
 def e_saude(o: dict) -> bool:

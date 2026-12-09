@@ -6,6 +6,11 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-09 - Carrossel com TEMA ÚNICO por categoria (sessão do Reel)
+- Dono: "achei que você ia seguir as orientações do Muse... não vi mudança total". O carrossel de 10/12 misturava antipulgas, kit de beleza, bola, meia, camiseta e elástico. Agora, sem tema sazonal no calendário, o carrossel roda por CATEGORIA (7: casa, cozinha, beleza, celular, pet, fitness, limpeza; `TEMAS["cat_*"]`, `categoria_do_dia`): só entra produto cujo título tem palavra do assunto (`exige`/`evita`, vale também para canal/Awin/Amazon), até R$ 100, 5 a 6 itens; se faltar produto, tenta a próxima categoria antes de misturar.
+- Legenda: 1ª linha "6 achados pra organizar a casa por R$ 211,00" (soma real), lista com preço e desconto, CTA QUERO + número, 4 hashtags do assunto. Capa: foto real rotativa com "Achados para organizar a casa" (sem número). Calendário sazonal e `ate30`/`combo200` seguem como estavam.
+- Falta: conferir a prévia real no servidor antes do merge (regra do CLAUDE.md), Reels na rotina seg/qua/sex, enquete/comentário fixado (checar o que a API do Instagram permite).
+
 ## 2026-12-09 - Capa dos achados: foto real rotativa, sem repetir fundo (sessão do Reel)
 - Dono reprovou a capa azul listrada feita por código e uma arte colorida demais; aprovou o modelo nº 1 (foto real, título à esquerda com barra amarela). `artes/capa_achados.py::capa_foto` (layouts esquerda/faixa/selo/centro) e `postar_carrossel.fundo_rotativo`: os carrosséis ate30, combo200 e sem tema usam `brand/capas/achados-*.jpg` em rodízio por data/turno, nunca o mesmo fundo em posts seguidos; a cada volta completa a foto sai espelhada (5 fundos = 10 posts até repetir). Mais um arquivo `achados-*.jpg` na pasta = mais variedade sem mexer no código. `slide_capa_tema` segue só nos temas sazonais.
 - Dono pediu muita variedade: o código só varia o título e o espelho; fundos novos de verdade vêm do Gemini/Codex (prompt B em `conhecimento/prompts-capa-carrossel-codex.md`).
