@@ -130,7 +130,7 @@ def gancho_total(ofertas: list[dict]) -> str:
 def fala_gancho(titulo: str) -> str:
     """O título na tela é seco ("Achados do dia"); a voz fala como convite."""
     if "R$" in titulo:
-        return f"Olha só: {titulo}!"
+        return f"{titulo.split(' por ')[0]}, bora ver!"   # o valor fica escrito na tela; falar só o tema deixa a abertura em ~2 s
     artigo = "os" if "achados" in titulo.lower() else "as"
     return f"Bora ver {artigo} {titulo.lower()}!"      # "TOP ofertas do dia" vira "top ofertas do dia" (antes saía "tOP")
 

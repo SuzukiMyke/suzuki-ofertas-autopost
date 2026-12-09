@@ -30,6 +30,12 @@ def nome_exibicao(o: dict, max_palavras: int = 4, max_chars: int = 30) -> str:
     # tira contagens do começo do título da loja ("40 Peças / 46 Peças Jogo De Chave...")
     while len(palavras) > 1 and (re.fullmatch(r"[\d/.,xX+\-]+", palavras[0]) or palavras[0].lower() in CONTAGEM):
         palavras.pop(0)
+    vistos, limpas = set(), []   # "KNUT Hair Care Knut Ultra Silver": tira palavra repetida e "Hair Care" genérico (revisão do Reel, 08/12/2026)
+    for p in palavras:
+        if p.lower() in vistos or (p.lower() in ("hair", "care") and len(palavras) > 4):
+            continue
+        vistos.add(p.lower()); limpas.append(p)
+    palavras = limpas or palavras
     nome = []
     for p in palavras[:max_palavras]:
         if len(" ".join(nome + [p])) > max_chars:
