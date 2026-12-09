@@ -6,6 +6,24 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-09 - Capa dos achados: foto real rotativa, sem repetir fundo (sessão do Reel)
+- Dono reprovou a capa azul listrada feita por código e uma arte colorida demais; aprovou o modelo nº 1 (foto real, título à esquerda com barra amarela). `artes/capa_achados.py::capa_foto` (layouts esquerda/faixa/selo/centro) e `postar_carrossel.fundo_rotativo`: os carrosséis ate30, combo200 e sem tema usam `brand/capas/achados-*.jpg` em rodízio por data/turno, nunca o mesmo fundo em posts seguidos; a cada volta completa a foto sai espelhada (5 fundos = 10 posts até repetir). Mais um arquivo `achados-*.jpg` na pasta = mais variedade sem mexer no código. `slide_capa_tema` segue só nos temas sazonais.
+- Dono pediu muita variedade: o código só varia o título e o espelho; fundos novos de verdade vêm do Gemini/Codex (prompt B em `conhecimento/prompts-capa-carrossel-codex.md`).
+
+## 2026-12-09 - Link curto da Amazon: serviço do PC se cura sozinho
+- Incidente de 08/12 19:55 até 09/12 06:43: o serviço ficou sem gerar link curto e só voltou quando o PC saiu da suspensão (o PC dormiu às 00:35). Nada era registrado no log do serviço.
+- `pc/amazon_curto_pc.py`: cada pedido agora tenta direto, recarrega a página e, se falhar, fecha e reabre o Chrome do perfil (o login fica no perfil); registra cada passo com hora em `servico.log`. Testado ao vivo matando o Chrome: recuperou em ~2 s. Sessão da Amazon perdida continua exigindo o comando `login`.
+- Copiar `pc/amazon_curto_pc.py` para `~/.suzuki-amazon-pc/` e reiniciar o serviço ao mudar. PC em suspensão também para o serviço (decisão do dono pendente: impedir suspensão).
+
+## 2026-12-09 - Conversor: preço sem ponto de milhar lia só 3 dígitos
+- Post "R$ 4981,86 no pix" (TV Samsung, Magalu) saiu como R$ 498,00: a regex de preço aceitava no máximo 3 dígitos antes do ponto de milhar. Corrigido (`_VALOR`) e testado; o dono editou o post à mão.
+- Lojas sem conferência de preço (Magalu, Netshoes, Awin) usam o preço do post, então esse erro não era pego. Trava para valor alto proposta ao dono, sem resposta ainda.
+
+## 2026-12-09 - Logo oficial e revisão das capas de Achados
+- O dono enviou a nova logo oficial. O PNG passou a ocupar `brand/logo-suzuki-ofertas.png`, com a regra de uso registrada nas instruções e nos prompts de capa.
+- Na revisão local, a capa 1 recebeu a marca nova, a 2 ganhou outra composição e a etiqueta da 3 subiu para liberar as sacolas. Prévias para avaliação em `saida/modelos-achados-09dez-v2/`.
+- O dono gostou das três revisões e pediu mais opções com artes inéditas. As capas 4, 5 e 6 usam novas cenas de cesta, sacola e caixa com laço. Prévias para avaliação em `saida/modelos-achados-09dez-v3/`.
+
 ## 2026-12-08 - Reel Top 3: revisão ponto a ponto (sessão do Reel)
 - Dono passou uma revisão do vídeo v2. Conferi os quadros: o gancho JÁ mostrava R$ 54,36 (certo; a soma 10,45+17,01+26,90), o "54,46" da revisão não existe no arquivo. Os outros pontos eram reais e foram corrigidos: abertura falada curta ("3 achados, bora ver!"; o total fica só na tela) e o produto 1 entra em ~2,3 s; nome curto sem repetição ("KNUT Ultra Silver Pérola", `nome_exibicao` tira palavra repetida e "Hair Care" genérico); aviso "Preço sujeito a alteração" subiu no cartão final para longe da legenda (em y 1865 o zoom cortava a borda).
 - Pendente: preços vieram do canal; no fluxo real conferir pela API no dia. Reel ainda fora do fluxo diário.

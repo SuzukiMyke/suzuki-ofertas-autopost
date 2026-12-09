@@ -13,6 +13,7 @@ from PIL import Image
 
 import pipeline as pl
 import telegram_bot as tg
+from artes.capa_achados import capa_foto
 from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
@@ -169,6 +170,16 @@ def fundos_da_pasta(prefixo: str) -> list[tuple[str, None]]:
 
 # Carrosséis sem tema (achados do dia): capa com foto de fundo feita no Gemini (se o arquivo existir) em vez da capa desenhada por código, que o dono reprovou.
 FUNDOS_SEM_TEMA = fundos_da_pasta("achados")   # achados-fundo.jpg, achados-cozinha.jpg...
+
+
+def fundo_rotativo(quando, turno: str = "") -> tuple[str, bool] | None:
+    """Fundo da capa dos carrosséis de achados: nunca o mesmo em dois posts seguidos (dono, 09/12/2026: "se não meu feed vai ficar tudo igual").
+    Roda pelos arquivos `brand/capas/achados-*.jpg`; a cada volta completa a foto sai ESPELHADA, então com N fundos a repetição só vem depois de 2N posts.
+    Mais um arquivo na pasta = mais variedade, sem mexer no código."""
+    if not FUNDOS_SEM_TEMA:
+        return None
+    k = quando.toordinal() * 2 + (1 if turno else 0)
+    return FUNDOS_SEM_TEMA[k % len(FUNDOS_SEM_TEMA)][0], bool((k // len(FUNDOS_SEM_TEMA)) % 2)
 
 
 def linhas_do_titulo(titulo: str) -> tuple[str, str]:
@@ -477,12 +488,16 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pronta = TEMAS[tema].get("capa_pronta") if tema else None
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
+    elif tema in ("ate30", "combo200") and fundo_rotativo(quando, turno):   # achados: foto real + título à esquerda (aprovado pelo dono em 09/12/2026, nº 1)
+        fundo, espelhar = fundo_rotativo(quando, turno)
+        l1, _, l2 = TEMAS[tema]["titulo"].partition(" ")
+        capa = capa_foto(fundo, l1, l2, layout="esquerda", espelhar=espelhar)
     elif tema and kind == "foto" and fundo_do_dia(TEMAS[tema], quando, turno)[0]:   # capa com foto de fundo (Gemini, sem texto) + frase curta
         fundo, madeira = fundo_do_dia(TEMAS[tema], quando, turno)
         capa = slide_capa_foto(fundo, *linhas_capa, madeira_ate=madeira)
-    elif not tema and fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando, turno)[0]:   # sem tema: capa com foto + título em duas linhas
-        fundo, madeira = fundo_do_dia({"fundos": FUNDOS_SEM_TEMA}, quando, turno)
-        capa = slide_capa_foto(fundo, *linhas_do_titulo(titulo), madeira_ate=madeira)
+    elif not tema and fundo_rotativo(quando, turno):   # sem tema: foto real rotativa + título em duas linhas, mesmo estilo
+        fundo, espelhar = fundo_rotativo(quando, turno)
+        capa = capa_foto(fundo, *linhas_do_titulo(titulo), layout="esquerda", espelhar=espelhar)
     else:
         capa = slide_capa_tema(TEMAS[tema]["capa"], "top" if kind == "foto" else kind, TEMAS[tema]["max_preco"], n, tuple(l.replace("*", "") for l in (linhas_capa or TEMAS[tema].get("linhas") or ())) or None, selo_capa, bool(TEMAS[tema].get("arvore"))) if tema and TEMAS[tema].get("capa") else slide_capa_simples(titulo, n)
     lam = [capa] + [slide_produto(o, f, i, n) for i, (o, f) in enumerate(zip(ofertas, fotos), 1)]
