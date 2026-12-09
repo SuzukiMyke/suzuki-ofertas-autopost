@@ -498,15 +498,15 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     recentes = pl.ler_dados("titulos_recentes.json", [])
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
-    categorias = categoria_do_dia(quando_prev, turno) if not tema else []   # sem tema sazonal: tema único por categoria
-    if categorias:
-        tema = categorias[0]
+    categorias = categoria_do_dia(quando_prev, turno)   # tema único por categoria: é o tema do dia sem tema sazonal e a reserva quando o sazonal não fecha
+    if not tema:
+        tema, categorias = categorias[0], categorias[1:]
     if tema:
         n = min(TEMAS[tema].get("n", n), 6)   # relatório 08/12/2026: no máximo 6 por carrossel; decoração de Natal: 16 produtos (capa + 16 + último slide = 18, abaixo do limite de 20 da API)
     pedido = n
     minimo = min(MINIMO_PRODUTOS, n)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
-    for outra in categorias[1:]:   # faltou produto na categoria do dia: tenta as outras antes de misturar assuntos
+    for outra in categorias:   # faltou produto no tema do dia: tenta as categorias antes de misturar assuntos
         if len(ofertas) >= minimo:
             break
         print(f"[tema] sem ofertas suficientes para '{tema}': tentando '{outra}'")
