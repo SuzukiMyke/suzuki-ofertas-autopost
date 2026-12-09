@@ -12,7 +12,17 @@
   "status": "feito",
   "criado": "2026-12-03",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "a de música natal' falhou (RuntimeError), tentativa 1\n[tema] busca 'caixa de música natal' falhou (RuntimeError), tentativa 2\n[tema] busca 'caixa de música natal' falhou (RuntimeError), tentativa 3\nPrévia enviada ao dono. Carrossel 2026-12-03-carrossel-decoracao com 16 produtos aguardando aprovação.",
+  "saida": "a de mÃºsica natal' falhou (RuntimeError), tentativa 1\n[tema] busca 'caixa de mÃºsica natal' falhou (RuntimeError), tentativa 2\n[tema] busca 'caixa de mÃºsica natal' falhou (RuntimeError), tentativa 3\nPrÃ©via enviada ao dono. Carrossel 2026-12-03-carrossel-decoracao com 16 produtos aguardando aprovaÃ§Ã£o.",
   "terminado": "2026-12-03T00:17:59"
+ },
+ {
+  "id": "capa-nova-10h-0912",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10"
+  ],
+  "status": "pendente"
  }
 ]
