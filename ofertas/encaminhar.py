@@ -31,8 +31,8 @@ CONVERSORES = {"shopee": shopee.converter, "mercadolivre": mercadolivre.converte
               "aliexpress": aliexpress.converter}
 CUPOM_PROPRIO = "SUZUKI"   # cupom nominal do dono (Netshoes): vale no lugar do cupom do canal de origem
 # "R$ 63,39" e também "de 159,90 por 63,39" (sem R$, com centavos, logo depois de "de"/"por")
-_VALOR = re.compile(r"(?i)(?:R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)"
-                    r"|(?<=\bde )(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)|(?<=\bpor )(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d))")
+_VALOR = re.compile(r"(?i)(?:R\$\s*(\d+(?:\.\d{3})*(?:,\d{1,2})?)"
+                    r"|(?<=\bde )(\d+(?:\.\d{3})*,\d{2})(?!\d)|(?<=\bpor )(\d+(?:\.\d{3})*,\d{2})(?!\d))")
 _IGNORAR_ANTES = re.compile(r"cupom|frete|cashback|acima de|economi|desconto|ganhe|\d+\s*x\s*(de)?\s*:?\s*$")
 
 
