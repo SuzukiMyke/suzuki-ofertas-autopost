@@ -31,3 +31,13 @@ def test_legenda_do_tema_tem_gancho_com_a_soma_real_e_4_hashtags():
 
 def test_capa_do_tema_usa_foto_e_titulo_sem_numero():
     assert pc.TEMAS["cat_casa"]["capa_foto"] and not any(c.isdigit() for c in pc.TEMAS["cat_casa"]["titulo"])
+
+
+def test_foto_que_nao_baixa_tira_so_o_produto_e_nao_derruba_a_geracao():
+    from ofertas.ranking import filtrar_fotos
+    def lado(url):
+        if "ruim" in url:
+            raise ConnectionError("reset")
+        return 900
+    ofs = [{"id": "a", "foto": "http://x/ok.jpg"}, {"id": "b", "foto": "http://x/ruim.jpg"}, {"id": "c", "foto": "http://x/ok2.jpg"}]
+    assert [o["id"] for o in filtrar_fotos(ofs, lado)] == ["a", "c"]
