@@ -104,6 +104,7 @@ def _sombra(d, xy, texto, f, cor, ancora):
 def capa_foto(fundo, linha1: str = "Achados", linha2: str = "até R$ 30", layout: str = "centro", espelhar: bool = False) -> Image.Image:
     """Foto real de fundo + título. layouts: centro (título no alto), esquerda (alinhado à esquerda com barra amarela), faixa (faixa azul-marinho lisa no alto),
     baixo (título embaixo sobre faixa lisa), selo (título no alto e selo amarelo redondo com a segunda linha)."""
+    linha1, linha2 = linha1.replace("*", "").strip(), linha2.replace("*", "").strip()   # "*dourado*" do título antigo: aqui a 2ª linha já é amarela
     img = _fundo(fundo)
     if espelhar:   # outra volta do rodízio: a mesma foto, espelhada
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
@@ -114,8 +115,8 @@ def capa_foto(fundo, linha1: str = "Achados", linha2: str = "até R$ 30", layout
         f2 = _ajustar(d, linha2, 120, W - 240); _sombra(d, (W / 2, 290), linha2, f2, AMARELO, "mm")
     elif layout == "esquerda":
         d.rectangle([70, 90, 86, 430], fill=AMARELO)
-        f = _ajustar(d, linha1, 200, W - 200); _sombra(d, (120, 170), linha1, f, CREME, "lm")
-        f2 = _ajustar(d, linha2, 120, W - 240); _sombra(d, (120, 330), linha2, f2, AMARELO, "lm")
+        f = _ajustar(d, linha1, 200, W - 260); _sombra(d, (120, 170), linha1, f, CREME, "lm")
+        f2 = _ajustar(d, linha2, 120, W - 260); _sombra(d, (120, 330), linha2, f2, AMARELO, "lm")
     elif layout == "faixa":
         d.rectangle([0, 0, W, 350], fill=AZUL_ESC)
         d.rectangle([0, 350, W, 362], fill=AMARELO)
