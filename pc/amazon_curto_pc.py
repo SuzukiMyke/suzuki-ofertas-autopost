@@ -86,8 +86,52 @@ def servir() -> None:
     if not token:
         sys.exit("falta o token (AMAZON_PC_TOKEN ou o arquivo token.txt ao lado do perfil)")
     with sync_playwright() as p:
-        ctx, page = _abrir(p, visivel=False)
         estado = {"renovado": time.time()}
+        navegador = {}
+
+        def log(msg):
+            print(time.strftime("[%d/%m %H:%M:%S] ") + msg, flush=True)
+
+        def reabrir():
+            """Fecha o que sobrou do navegador (se travou/morreu) e abre um novo no mesmo perfil (o login fica no perfil)."""
+            try:
+                if navegador.get("ctx"):
+                    navegador["ctx"].close()
+            except Exception:
+                pass
+            navegador["ctx"], navegador["page"] = _abrir(p, visivel=False)
+            estado["renovado"] = time.time()
+
+        def pedir(url_longa):
+            """Link curto com autocura: falhou -> recarrega a página; falhou de novo -> reabre o navegador. Sem precisar reiniciar o PC."""
+            if time.time() - estado["renovado"] > 1800:   # recarrega de vez em quando: mantém a sessão viva
+                try:
+                    navegador["page"].goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+                    estado["renovado"] = time.time()
+                except Exception as e:
+                    log(f"recarga periódica falhou ({type(e).__name__}): reabrindo o navegador")
+                    reabrir()
+            r = None
+            for passo in ("direto", "recarregar", "reabrir"):
+                try:
+                    if passo == "recarregar":
+                        navegador["page"].goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+                    elif passo == "reabrir":
+                        reabrir()
+                    r = curto(navegador["page"], url_longa)
+                    if r.get("ok"):
+                        if passo != "direto":
+                            log(f"recuperou sozinho no passo '{passo}'")
+                        return r
+                    log(f"passo '{passo}': {r.get('motivo')}")
+                    if str(r.get("motivo", "")).startswith("sessão caiu") and passo == "recarregar":
+                        break   # login perdido: reabrir o navegador não adianta (só o comando login resolve)
+                except Exception as e:
+                    r = {"ok": False, "motivo": type(e).__name__}
+                    log(f"passo '{passo}': erro {type(e).__name__}: {str(e)[:150]}")
+            return r
+
+        reabrir()
 
         class H(BaseHTTPRequestHandler):
             def _json(self, codigo, corpo):
@@ -105,25 +149,16 @@ def servir() -> None:
                 if (q.get("token") or [""])[0] != token:
                     return self._json(403, {"ok": False, "motivo": "token"})
                 if urlparse(self.path).path == "/saude":   # teste de verdade: pede o link curto de um produto fixo (a Amazon devolve sempre o mesmo)
-                    try:
-                        return self._json(200, curto(page, SITE + "/dp/B09VLGXSKS?tag=teste-20"))
-                    except Exception as e:
-                        return self._json(200, {"ok": False, "motivo": type(e).__name__})
+                    return self._json(200, pedir(SITE + "/dp/B09VLGXSKS?tag=teste-20"))
                 if urlparse(self.path).path != "/curto" or not q.get("url"):
                     return self._json(404, {"ok": False, "motivo": "rota"})
-                try:
-                    if time.time() - estado["renovado"] > 1800:   # recarrega a página de vez em quando: mantém a sessão viva
-                        page.goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
-                        estado["renovado"] = time.time()
-                    self._json(200, curto(page, q["url"][0]))
-                except Exception as e:
-                    self._json(200, {"ok": False, "motivo": type(e).__name__})
+                self._json(200, pedir(q["url"][0]))
 
             def log_message(self, *a):
                 pass
 
         porta = int(os.environ.get("AMAZON_PC_PORTA", "8765"))
-        print(f"ouvindo na porta {porta}", flush=True)
+        log(f"ouvindo na porta {porta}")
         HTTPServer(("0.0.0.0", porta), H).serve_forever()
 
 
