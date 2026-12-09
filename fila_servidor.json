@@ -23,6 +23,8 @@
    "--hora",
    "10"
   ],
-  "status": "pendente"
+  "status": "feito",
+  "saida": "r'}}]\n[tema] busca 'garrafa térmica' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrévia enviada ao dono. Carrossel 2026-12-10-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-09T10:02:44"
  }
 ]
