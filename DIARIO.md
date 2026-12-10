@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-10 - Pesquisa "Melhor IA para Instagram" do dono registrada (sessão do Reel)
+- Nota em `conhecimento/2026-12-10-melhor-ia-para-instagram-pesquisa.md` (preços/licenças não conferidos). Confirma o que já fazemos (foto real do produto, preço como texto por código, Reel com zoom suave e legenda). Alertas: IA de vídeo falha em mão segurando objeto; planos grátis de Kling/Firefly/OpusClip/Pika/Leonardo não publicam; Sora foi encerrado. Nenhum gasto novo recomendado. Só documentação.
+
 ## 2026-12-10 - Pesquisa "Roteiro e voz para Reels" do dono registrada (sessão do Reel)
 - Nota em `conhecimento/2026-12-10-roteiro-e-voz-para-reels-pesquisa.md` (preços/licenças são da pesquisa, não conferidos). Pontos que tocam o projeto: voz Piper faber é CC0 (ok comercial; conferir o arquivo), preço falado por extenso (já fazemos), 55-60 palavras/20 s, frameworks HSO/PAS/BAB, ElevenLabs só pago (Starter ~US$ 6) tem licença comercial: gasto só com o ok do dono.
 - Pendente (espera o dono): ok para o fluxo de Reel (geração, aprovação no Telegram, publicação) e instalação da voz Piper no servidor com ele presente.
