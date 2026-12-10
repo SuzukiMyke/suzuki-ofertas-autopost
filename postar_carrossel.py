@@ -168,7 +168,7 @@ TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a
 TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
                                   ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
                                   ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
-                                  ["#cozinha", "#utilidadesdomesticas", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "boneca"])
+                                  ["#cozinha", "#utilidadesdomesticas", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "boneca", "sabonete", "artesanal", "resina", "vela", "gesso"])
 TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e cuidados", "Beleza e cuidados",
                                  ["hidratante", "shampoo", "máscara capilar", "creme para o rosto", "perfume", "esmalte", "kit skincare"],
                                  ["hidratante", "creme", "shampoo", "condicionador", "máscara", "mascara", "sérum", "serum", "sabonete", "perfume", "body", "loção", "locao", "protetor", "esmalte", "batom", "skincare", "capilar", "cabelo", "facial"],
@@ -521,6 +521,8 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
         _avisar_sem_produtos(id_post, len(ofertas), minimo, prever)
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo {minimo}): nenhum carrossel gerado.")
     n = len(ofertas)
+    if not tema or TEMAS[tema].get("categoria_achados"):   # abre com o produto mais forte: maior desconto primeiro (relatório de 08/12/2026)
+        ofertas.sort(key=lambda o: -(o.get("desconto_pct") or 0))
     marcar_ja_no_canal(ofertas)
     aviso = aviso_da_geracao(n, pedido, FALHAS)
 

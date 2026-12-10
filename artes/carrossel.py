@@ -325,7 +325,7 @@ def _logo_grande(img, cx: int, cy: int, lado: int, anel: int = 10):
 # pedem "SEGUE ANTES DE COMENTAR" para o envio chegar certo. Texto próprio, sem copiar nenhum perfil.
 VARIANTES_CTA = {
     "dono": ("pra receber o link", ["Atenção, já segue o perfil", "para economizar!"], None),
-    "pesquisa": ("pra receber o link", ["segue o perfil ANTES de comentar", "pro link chegar certinho"], "ATENÇÃO"),
+    "pesquisa": ("+ o número do achado", ["segue o perfil ANTES de comentar", "pro link chegar certinho"], "ATENÇÃO"),
 }
 
 

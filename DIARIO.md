@@ -3,6 +3,16 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-09 - Carrossel: ajustes depois da prévia real do dono (sessão do Reel)
+- Dono mandou print do carrossel "Achados para a cozinha": ainda faltava parte do guia. Agora: (1) produtos ordenados com o MAIOR DESCONTO primeiro (relatório: abrir com o mais forte); (2) o número do produto aparece num círculo vermelho (é o que a pessoa comenta), no lugar de "3 / 6"; (3) último slide diz COMENTE "QUERO" + o número do achado (antes: "pra receber o link"); (4) cozinha barra sabonete/artesanal/resina (uma forma de sabonete tinha entrado).
+- Limite que continua: a foto vem da loja e às vezes é arte do vendedor com texto e preço próprio (o guia pede foto limpa do anúncio); filtrar isso pede checagem de imagem, ainda não feito.
+
+## 2026-12-09 · Piloto de Reel com produto do canal
+
+- Selecionada a Mondial OM-02 da postagem 4482. A Amazon mostrava R$ 114,90 na consulta e a Mondial confirma duas porções por preparo.
+- Capa criada no Canva por importação e prévia local de oito segundos com fotos oficiais, voz Faber e SRT para edição no CapCut. Montagem no editor desktop ainda sem validação.
+- [Fluxo para repetir o piloto](conhecimento/2026-12-09-do-telegram-ao-reel.md). O material está em revisão local.
+
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```

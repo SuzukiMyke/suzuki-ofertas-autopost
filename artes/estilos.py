@@ -21,6 +21,21 @@ CONTAGEM = {"peças", "peça", "pçs", "pcs", "unidades", "und", "pç"}
 LIGACAO = {"de", "da", "do", "das", "dos", "com", "para", "e", "em", "sem", "a", "o", "1x", "kit", "por"}
 
 
+def _fonte_inter(tam: int):
+    from montar_post_cena import fonte as f   # (nome, tamanho); o `fonte` deste módulo é outro (tamanho, título)
+    return f("Inter-Black.otf", tam)
+
+
+def selo_numero(d, rotulo: str, direita: int, topo: int, tam: int = 92, cor=(246, 2, 19)) -> bool:
+    """Carrossel '3 / 6': mostra só o NÚMERO do produto num círculo vermelho (é o que a pessoa comenta: "QUERO 3"; relatório de 08/12/2026). Devolve False se o rótulo não é desse tipo."""
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*\d+\s*", rotulo or "")
+    if not m:
+        return False
+    d.ellipse([direita - tam, topo, direita, topo + tam], fill=cor, outline="white", width=5)
+    d.text((direita - tam / 2, topo + tam / 2 + 2), m.group(1), font=_fonte_inter(int(tam * 0.6)), fill="white", anchor="mm")
+    return True
+
+
 def nome_exibicao(o: dict, max_palavras: int = 4, max_chars: int = 30) -> str:
     """Nome curto: o que foi escrito à mão em nomes.json; senão, as primeiras palavras inteiras."""
     escritos = json.loads(NOMES.read_text()) if NOMES.exists() else {}
