@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-10 - Regra do dono: carrossel de UM tema só, nunca mistura (sessão do Reel)
+- Regra obrigatória (dono, 10/12/2026): um tema por carrossel; sem produto para fechar o tema, sai um carrossel menor do mesmo tema (mínimo 3), nunca completa com outro tema; sem 3, não gera e avisa.
+- Código: tirei o "carrossel normal" misturado que sobrava quando nenhum tema fechava (`postar_carrossel.gerar`); agora escolhe o tema com mais produtos. Testes ajustados (mínimo 3). Resto (foto real, preço da API, QUERO + número, sem #publi, Aprovar no Telegram) igual.
+
 ## 2026-12-09 - Link curto da Amazon: serviço do PC passa a reiniciar sozinho (sessão do Reel)
 - Dono viu "INCIDENTE | Link curto Amazon" com o PC ligado: o `pythonw` do serviço tinha morrido às 08:39 (log sem erro final) e ninguém o subiu. Reiniciei, o servidor confirmou (teste de verdade com a Amazon: ok) e o login seguia válido.
 - Feito no PC (com ok do dono): a partida automática agora é `suzuki-amazon-link-curto.vbs` (Inicializar) que roda oculto `~/.suzuki-amazon-pc/servico-loop.cmd`: roda o serviço com `python.exe` gravando saída e erros no `servico.log` e, se ele parar, escreve o código de saída e sobe de novo em 10 s. Testado matando o processo: voltou sozinho. Modelo em `pc/amazon_curto_pc_servico-loop.cmd.exemplo`.

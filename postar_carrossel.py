@@ -438,7 +438,8 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     return escolhidas
 
 
-MINIMO_PRODUTOS = 5   # relatório do dono (08/12/2026): tema único, 5 a 6 itens (antes 8, pedido em 07/12).
+MINIMO_TEMA_MENOR = 3   # dono (10/12/2026): sem produto para fechar o tema, sai um carrossel menor do mesmo tema (nunca mistura)
+MINIMO_PRODUTOS = 5  # relatório do dono (08/12/2026): tema único, 5 a 6 itens (antes 8, pedido em 07/12).
 # (histórico) # dono, 07/12/2026: "precisa ser no mínimo 8 produtos, não menos que isso" (ele recusava os de 4 e de 6). Menos que isso: não envia para aprovar, avisa.
 
 
@@ -506,17 +507,18 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pedido = n
     minimo = min(MINIMO_PRODUTOS, n)
     ofertas = escolher(n, historico, recentes, tema) if tema else []
-    for outra in categorias:   # faltou produto no tema do dia: tenta as categorias antes de misturar assuntos
+    melhor = (tema, ofertas)
+    for outra in categorias:   # faltou produto no tema do dia: tenta as categorias; nunca mistura assuntos (regra do dono, 10/12/2026)
         if len(ofertas) >= minimo:
             break
         print(f"[tema] sem ofertas suficientes para '{tema}': tentando '{outra}'")
         tema = outra
         ofertas = escolher(n, historico, recentes, tema)
-    if tema and len(ofertas) < minimo:
-        print(f"[tema] sem ofertas suficientes para '{tema}': carrossel normal")
-        tema = None
-    if not tema:
-        ofertas = escolher(n, historico, recentes)
+        if len(ofertas) > len(melhor[1]):
+            melhor = (tema, ofertas)
+    if len(ofertas) < minimo:   # nenhum tema fechou: carrossel menor do tema com mais produtos (mínimo 3), nunca completa com outro tema
+        tema, ofertas = melhor
+        minimo = min(MINIMO_TEMA_MENOR, minimo)
     if len(ofertas) < minimo:
         _avisar_sem_produtos(id_post, len(ofertas), minimo, prever)
         sys.exit(f"Só {len(ofertas)} ofertas boas hoje (mínimo {minimo}): nenhum carrossel gerado.")
