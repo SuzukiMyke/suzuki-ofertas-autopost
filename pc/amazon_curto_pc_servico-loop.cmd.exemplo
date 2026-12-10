@@ -1,0 +1,11 @@
+@echo off
+rem Modelo do vigia instalado no PC do dono (em ~\.suzuki-amazon-pc\servico-loop.cmd). Ajuste o caminho e o IP do servidor.
+rem Se o servico do link curto da Amazon parar, registra o motivo no log e sobe de novo em 10 s.
+set AMAZON_PC_PERMITIR=IP_DO_SERVIDOR
+set LOG=%USERPROFILE%\.suzuki-amazon-pc\servico.log
+:loop
+echo [%date% %time%] iniciando o servico >> "%LOG%"
+"%USERPROFILE%\.suzuki-amazon-pc\venv\Scripts\python.exe" "%USERPROFILE%\.suzuki-amazon-pc\amazon_curto_pc.py" servir >> "%LOG%" 2>&1
+echo [%date% %time%] o servico encerrou (codigo %errorlevel%); reiniciando em 10 s >> "%LOG%"
+ping -n 11 127.0.0.1 >nul
+goto loop
