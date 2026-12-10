@@ -2,7 +2,7 @@
 sobre o azul da marca, com nome, preço e desconto. Não recorta nem troca o produto."""
 from PIL import Image, ImageDraw, ImageFilter
 
-from artes.estilos import nome_exibicao
+from artes.estilos import nome_exibicao, selo_numero
 from artes.original import _desvio_borda
 from artes.render import LOGO, reais
 from montar_post_cena import AMARELO, AZUL, VERMELHO, W, fonte
@@ -65,7 +65,9 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: 
         ytop = 250 if vertical else 56
         d.rounded_rectangle([M, ytop, M + wl + 56, ytop + 68], 34, fill=AMARELO)
         d.text((M + 28 + wl / 2, ytop + 34), loja, font=fl, fill=AZUL, anchor="mm")
-    if rotulo:
+    if rotulo and selo_numero(d, rotulo, W - M, 250 if vertical else 40):
+        pass
+    elif rotulo:
         fr = fonte("Inter-Black.otf", 34)
         wr = d.textlength(rotulo, font=fr)
         ytop = 250 if vertical else 56

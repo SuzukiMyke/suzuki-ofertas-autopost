@@ -2,6 +2,7 @@
 Foto quadrada vira 4:5 completando o fundo (cor lisa da borda, ou a própria foto borrada)."""
 from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
+from artes.estilos import selo_numero
 from artes.render import LOGO, reais
 from montar_post_cena import AMARELO, AZUL, VERMELHO, W, fonte
 
@@ -86,7 +87,9 @@ def arte_original(o: dict, foto: Image.Image, formato: str = "feed", rotulo: str
     m = Image.new("L", (L, L), 0)
     ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
     img.paste(lg, (W - M - L, y0 + (hh - L) // 2), m)
-    if rotulo:  # contador do carrossel, discreto, no canto de cima
+    if rotulo and selo_numero(ImageDraw.Draw(img), rotulo, W - M, 30):
+        pass
+    elif rotulo:  # contador do carrossel, discreto, no canto de cima
         d = ImageDraw.Draw(img)
         fr = fonte("Inter-Black.otf", 34)
         wr = d.textlength(rotulo, font=fr)
