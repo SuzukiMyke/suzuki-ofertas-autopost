@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-09 - Link curto da Amazon: serviço do PC passa a reiniciar sozinho (sessão do Reel)
+- Dono viu "INCIDENTE | Link curto Amazon" com o PC ligado: o `pythonw` do serviço tinha morrido às 08:39 (log sem erro final) e ninguém o subiu. Reiniciei, o servidor confirmou (teste de verdade com a Amazon: ok) e o login seguia válido.
+- Feito no PC (com ok do dono): a partida automática agora é `suzuki-amazon-link-curto.vbs` (Inicializar) que roda oculto `~/.suzuki-amazon-pc/servico-loop.cmd`: roda o serviço com `python.exe` gravando saída e erros no `servico.log` e, se ele parar, escreve o código de saída e sobe de novo em 10 s. Testado matando o processo: voltou sozinho. Modelo em `pc/amazon_curto_pc_servico-loop.cmd.exemplo`.
+- Pendente: se cair de novo, o motivo agora fica no log (antes `pythonw` engolia o erro).
+
 ## 2026-12-10 - Pesquisa "Melhor IA para Instagram" do dono registrada (sessão do Reel)
 - Nota em `conhecimento/2026-12-10-melhor-ia-para-instagram-pesquisa.md` (preços/licenças não conferidos). Confirma o que já fazemos (foto real do produto, preço como texto por código, Reel com zoom suave e legenda). Alertas: IA de vídeo falha em mão segurando objeto; planos grátis de Kling/Firefly/OpusClip/Pika/Leonardo não publicam; Sora foi encerrado. Nenhum gasto novo recomendado. Só documentação.
 
