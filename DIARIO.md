@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-10 - Pesquisa "Roteiro e voz para Reels" do dono registrada (sessão do Reel)
+- Nota em `conhecimento/2026-12-10-roteiro-e-voz-para-reels-pesquisa.md` (preços/licenças são da pesquisa, não conferidos). Pontos que tocam o projeto: voz Piper faber é CC0 (ok comercial; conferir o arquivo), preço falado por extenso (já fazemos), 55-60 palavras/20 s, frameworks HSO/PAS/BAB, ElevenLabs só pago (Starter ~US$ 6) tem licença comercial: gasto só com o ok do dono.
+- Pendente (espera o dono): ok para o fluxo de Reel (geração, aprovação no Telegram, publicação) e instalação da voz Piper no servidor com ele presente.
+
 ## 2026-12-09 - Carrossel: ajustes depois da prévia real do dono (sessão do Reel)
 - Dono mandou print do carrossel "Achados para a cozinha": ainda faltava parte do guia. Agora: (1) produtos ordenados com o MAIOR DESCONTO primeiro (relatório: abrir com o mais forte); (2) o número do produto aparece num círculo vermelho (é o que a pessoa comenta), no lugar de "3 / 6"; (3) último slide diz COMENTE "QUERO" + o número do achado (antes: "pra receber o link"); (4) cozinha barra sabonete/artesanal/resina (uma forma de sabonete tinha entrado).
 - Limite que continua: a foto vem da loja e às vezes é arte do vendedor com texto e preço próprio (o guia pede foto limpa do anúncio); filtrar isso pede checagem de imagem, ainda não feito.
