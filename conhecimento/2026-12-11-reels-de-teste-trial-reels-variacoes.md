@@ -19,3 +19,11 @@ Fonte: 1 Reel de 44 s em francês (`2026-12-11-DgcHzgDtpFV`, relatório no repos
 ## Proposta (nada alterado)
 1. Conferir se o Instagram/Metricool permite Trial Reel e se vale ligar para 1 Reel por semana.
 2. Se sim, testar **2 ganchos** do mesmo Reel (o gancho com teto de preço contra o gancho de problema) e anotar qual segura mais, sem ferramenta de terceiros. Precisa do ok do dono.
+
+## Conferido em 11/12/2026 (a pedido do dono; fontes: ajuda do Metricool e blogs, não a página do Instagram)
+- Trial Reel é recurso do Instagram: vai **só a quem não segue**, não aparece no perfil nem no feed dos seguidores. Depois de ~24 h dá para ver o resultado e
+  compartilhar com todos na mão; o Instagram também pode compartilhar sozinho se for bem com não seguidores nas primeiras 72 h. Não aceita Collab.
+- **Metricool publica Trial Reel** ([ajuda do Metricool](https://help.metricool.com/en/article/1kebdl1/)). A opção aparece sempre e o Metricool tenta; o Instagram decide na hora e, sem acesso, o post falha.
+- **Exigência de seguidores diverge (CONFLITO):** a ajuda mais nova do Metricool diz **200 seguidores** em conta profissional; um artigo antigo dele diz **1.000**; outra fonte diz 200 para
+  profissional e 1.000 para pessoal. O perfil precisa ser público.
+- Com **2 seguidores** (informado pelo dono em 03/12) o perfil **não** teria acesso: o teste só vale depois de chegar a ~200. Conferir o número atual no Instagram antes de tentar.
