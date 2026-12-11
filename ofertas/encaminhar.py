@@ -310,6 +310,9 @@ def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
             if reg and codigo not in feitos:
                 feitos.append(codigo)
                 regs.append(reg)
+    for m in ms:   # qualquer aviso de esgotado vale, mesmo de cupom que não postamos: outro canal ainda pode postar produto com ele
+        for codigo in cupons.codigos_esgotados(m.get("text") or m.get("caption") or ""):
+            cupons.marcar_esgotado(codigo, mesmo_sem_post=True)
     if not feitos:
         return "esgotado de cupom que não postamos"
     fotos = []
@@ -375,6 +378,10 @@ def _processar(m: dict, automatico: bool) -> str:
         return feito
     if not links:
         return "sem link de loja"
+    mortos = cupons.esgotados_no_texto(texto)
+    if mortos:   # o cupom já foi avisado como esgotado: postar a oferta com ele seria contraditório (dono, 11/12/2026)
+        avisar(f"⚠️ Não postei: o cupom {', '.join(mortos)} já esgotou.")
+        return f"cupom esgotado ({', '.join(mortos)}): ignorado"
     try:
         o = _converter(links)
     except Exception as e:
