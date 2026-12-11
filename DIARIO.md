@@ -41,6 +41,9 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 Formato de cada entrada (poucas linhas, sem enfeite):
 
 ```
+## 2026-12-11 · local (Trial Reels conferido)
+- Conferido a pedido do dono: Metricool publica Trial Reel, mas o Instagram exige ~200 seguidores (conta profissional; fontes divergem, uma diz 1.000). Com 2 seguidores não vale tentar agora. Retomar ao chegar a ~200. Detalhes na nota `2026-12-11-reels-de-teste-trial-reels-variacoes.md`. Nenhum código mudou.
+
 ## 2026-12-11 · local (estudo: Reel sobre Trial Reels e variações)
 - Feito: nota `conhecimento/2026-12-11-reels-de-teste-trial-reels-variacoes.md` (1 Reel em francês, UMA FONTE, propaganda de ferramenta). Ideia útil: testar 2 ganchos no mesmo vídeo; não seguir 300 variações/mês, postar de hora em hora nem dar login do Instagram a terceiros.
 - Pendente (dono): conferir se Trial Reels vale (Instagram/Metricool) e se testamos 2 ganchos de 1 Reel por semana. Nenhum código mudou.
