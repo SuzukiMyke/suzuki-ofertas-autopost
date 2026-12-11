@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-10 - Ponte Telegram-WhatsApp: duas paradas na mesma noite + registro permanente de eventos
+- 19:13: o WhatsApp não respondeu ao envio do post 4905 (`WHATSAPP_ENVIO_SEM_RESPOSTA`). A ponte nunca reenvia envio incerto: parou e reiniciou em laço (58x) até o dono conferir o canal; resolvido com `--resolve <chave> skip` (foto não reenviável por esse código). Causa do silêncio do WhatsApp: não provada.
+- 22:13: a API do Telegram devolveu 429 e depois 502 e a ponte tratou como fatal (saiu com código 1); o Docker religou em segundos e ela voltou sozinha. Desde ~20:15 havia `ECONNRESET` com o Telegram a cada ~45 min (reconexão automática funcionou). Rede do servidor até o Telegram testada em seguida: normal.
+- Novo `ofertas/vigia_ponte.py` (rodado de minuto em minuto pelo `servidor.py`): copia só eventos relevantes do log da ponte para `~/.suzuki-ponte-eventos.jsonl` com hora, reinícios e teste de rede. Só lê, não alerta. Ver: `.venv/bin/python -m ofertas.vigia_ponte 6`.
+
 ## 2026-12-10 - Regra do dono: carrossel de UM tema só, nunca mistura (sessão do Reel)
 - Regra obrigatória (dono, 10/12/2026): um tema por carrossel; sem produto para fechar o tema, sai um carrossel menor do mesmo tema (mínimo 3), nunca completa com outro tema; sem 3, não gera e avisa.
 - Código: tirei o "carrossel normal" misturado que sobrava quando nenhum tema fechava (`postar_carrossel.gerar`); agora escolhe o tema com mais produtos. Testes ajustados (mínimo 3). Resto (foto real, preço da API, QUERO + número, sem #publi, Aprovar no Telegram) igual.
