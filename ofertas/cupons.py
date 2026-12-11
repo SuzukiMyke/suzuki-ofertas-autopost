@@ -18,6 +18,7 @@ SHOPEE_RESGATE = (os.environ.get("SHOPEE_RESGATE_1", "https://s.shopee.com.br/7p
                   os.environ.get("SHOPEE_RESGATE_2", "https://s.shopee.com.br/9pgI6u5PzR"))    # espaço tecnologia
 TEMPO_REPETIR = 24 * 3600      # cupom já postado nas últimas 24 h não entra de novo
 TEMPO_ESGOTADO = 7 * 86400     # só avisa "esgotado" de cupom que o canal postou na última semana
+TEMPO_ESGOTADO_PRODUTO = 24 * 3600   # depois do aviso de esgotado, post de produto com esse cupom é recusado por 24 h (dono, 11/12/2026)
 
 _CODIGO = re.compile(r"(?<![A-Za-z0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{4,20}(?![A-Za-z0-9])")
 _REGRA = re.compile(r"(?i)(\d{1,3}\s*%\s*OFF|R\$\s*\d[\d.,]*\s*OFF)")
@@ -153,12 +154,23 @@ def postagem_do_cupom(codigo: str) -> dict | None:
     return None
 
 
-def marcar_esgotado(codigo: str) -> None:
+def marcar_esgotado(codigo: str, mesmo_sem_post: bool = False) -> None:
+    """Marca o cupom como esgotado. `mesmo_sem_post`: vale também para cupom que o canal nunca postou (um canal de origem avisou
+    que acabou: os posts de outros canais que ainda usam o cupom são recusados, dono 11/12/2026)."""
     d = _ler()
+    if codigo not in d and mesmo_sem_post:
+        d[codigo] = {"ts": time.time(), "msg_id": None, "esgotado": True}
     if codigo in d:
         d[codigo]["esgotado"] = True
         d[codigo]["ts"] = time.time()
         _gravar(d)
+
+
+def esgotados_no_texto(texto: str) -> list[str]:
+    """Cupons citados no post que já foram avisados como esgotados (nas últimas 24 h)."""
+    d, agora = _ler(), time.time()
+    return [c for c in codigos_do_texto(texto)
+            if d.get(c, {}).get("esgotado") and agora - d[c]["ts"] < TEMPO_ESGOTADO_PRODUTO]
 
 
 def codigos_do_texto(texto: str) -> list[str]:

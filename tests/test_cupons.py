@@ -150,3 +150,23 @@ def test_dois_avisos_de_esgotado_viram_um_post_so(bot, monkeypatch, tmp_path):
     assert r == "esgotado avisado" and len(bot["canal"]) == 1
     assert "❌ CUPONS 4UMELI e MELIB5 ESGOTADOS ❌" in bot["canal"][0][1]
     assert cupons.postagem_do_cupom("4UMELI") is None and cupons.postagem_do_cupom("MELIB5") is None
+
+
+def test_depois_do_aviso_de_esgotado_posts_com_esse_cupom_sao_recusados(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    _loja(monkeypatch, 573.0)
+    produto = _post("Quadriciclo", "De R$ 2.500 por R$ 573 no Pix", "Use o cupom MELIF6", "https://meli.la/x")
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"   # canal nunca postou o cupom
+    assert encaminhar.processar({"text": produto}, automatico=True) == "cupom esgotado (MELIF6): ignorado"
+    assert bot["canal"] == []
+    outro = _post("Quadriciclo", "De R$ 2.500 por R$ 573 no Pix", "Use o cupom OUTRO20", "https://meli.la/x")
+    assert encaminhar.processar({"text": outro}, automatico=True) != "cupom esgotado (OUTRO20): ignorado"
+
+
+def test_cupom_esgotado_volta_a_valer_depois_de_24h(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    cupons.marcar_esgotado("MELIF6", mesmo_sem_post=True)
+    assert cupons.esgotados_no_texto("Use o cupom MELIF6") == ["MELIF6"]
+    antes = cupons.time.time
+    monkeypatch.setattr(cupons.time, "time", lambda: antes() + 25 * 3600)
+    assert cupons.esgotados_no_texto("Use o cupom MELIF6") == []

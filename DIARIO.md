@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-11 - Cupom esgotado: posts que ainda usam o cupom são recusados
+- Pedido do dono: quando um canal avisa que o cupom acabou, outro canal que ainda não soube não pode gerar post de oferta com esse cupom (ficaria contraditório com o nosso aviso).
+- `cupons.marcar_esgotado(codigo, mesmo_sem_post=True)` agora grava o esgotado mesmo de cupom que o nosso canal nunca postou; `encaminhar._processar` recusa post de produto que cita cupom esgotado nas últimas 24 h ("cupom esgotado (X): ignorado"; no chat do dono, avisa). Passadas 24 h o cupom volta a valer (cupom reeditado). Listas de cupons já eram bloqueadas por 7 dias.
+
 ## 2026-12-11 - 7 prompts adaptados do Muse registrados (sessão do Reel)
 - Nota em `conhecimento/2026-12-11-7-prompts-adaptados-achadinhos.md` (ideias, dor em gancho, roteiro, gancho, legenda, reaproveitar, números). São prompts para usar com uma IA de texto; nada gerado nem publicado. Alinhados com o que já fazemos (QUERO + número, preço da API, tema único, sem #publi).
 - Ponto de atenção: o prompt 3 pressupõe mãos demonstrando o produto; IA de vídeo inventa embalagem e a API da Shopee não entrega vídeo (conferido 10/12). Esse formato depende de mãos reais gravadas pelo dono. Só documentação.
