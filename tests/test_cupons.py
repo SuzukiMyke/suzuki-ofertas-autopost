@@ -64,12 +64,12 @@ def test_esgotado_so_avisa_de_cupom_que_o_canal_postou_sem_mencionar_o_post(bot,
     original = encaminhar.tg.publicar_texto_canal
     monkeypatch.setattr(encaminhar.tg, "publicar_texto_canal",
                         lambda canal, texto, foto=None, responder_a=None: respostas.append(responder_a) or original(canal, texto, foto))
-    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos (MELIF6: nunca postado)"
     assert bot["canal"] == []
     cupons.registrar(["MELIF6"], 9)   # o canal tinha postado o cupom (mensagem 9)
     assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado avisado"
     assert respostas == [None] and "❌ CUPOM MELIF6 ESGOTADO ❌" in bot["canal"][0][1]
-    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"   # só avisa uma vez
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos (MELIF6: aviso repetido)"   # só avisa uma vez
     assert len(bot["canal"]) == 1
 
 
@@ -156,7 +156,7 @@ def test_depois_do_aviso_de_esgotado_posts_com_esse_cupom_sao_recusados(bot, mon
     monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
     _loja(monkeypatch, 573.0)
     produto = _post("Quadriciclo", "De R$ 2.500 por R$ 573 no Pix", "Use o cupom MELIF6", "https://meli.la/x")
-    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos"   # canal nunca postou o cupom
+    assert encaminhar.processar({"text": ESGOTADO}, automatico=True) == "esgotado de cupom que não postamos (MELIF6: nunca postado)"   # canal nunca postou o cupom
     assert encaminhar.processar({"text": produto}, automatico=True) == "cupom esgotado (MELIF6): ignorado"
     assert bot["canal"] == []
     outro = _post("Quadriciclo", "De R$ 2.500 por R$ 573 no Pix", "Use o cupom OUTRO20", "https://meli.la/x")
