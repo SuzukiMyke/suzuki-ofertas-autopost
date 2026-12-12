@@ -166,6 +166,14 @@ def marcar_esgotado(codigo: str, mesmo_sem_post: bool = False) -> None:
         _gravar(d)
 
 
+def situacao(codigo: str) -> str:
+    """Para o log do aviso de esgotado: 'aviso repetido' (já estava marcado), 'nunca postado' (sem registro) ou 'registro velho'."""
+    v = _ler().get(codigo)
+    if not v:
+        return "nunca postado"
+    return "aviso repetido" if v.get("esgotado") else "registro velho"
+
+
 def esgotados_no_texto(texto: str) -> list[str]:
     """Cupons citados no post que já foram avisados como esgotados (nas últimas 24 h)."""
     d, agora = _ler(), time.time()

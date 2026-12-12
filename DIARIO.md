@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-12 - Log do aviso de esgotado agora diz o código e o motivo
+- Histórico dos 4 canais (8 dias): só o Pegue Promo avisa "esgotado" e todos os 17 cupons avisados já tinham sido postados por nós; os 3 "esgotado de cupom que não postamos" do log eram quase certamente avisos repetidos. O log passou a mostrar `(CODIGO: nunca postado | aviso repetido | registro velho)` para confirmar. Não muda nenhum post.
+
 ## 2026-12-11 - Cupom esgotado: posts que ainda usam o cupom são recusados
 - Pedido do dono: quando um canal avisa que o cupom acabou, outro canal que ainda não soube não pode gerar post de oferta com esse cupom (ficaria contraditório com o nosso aviso).
 - `cupons.marcar_esgotado(codigo, mesmo_sem_post=True)` agora grava o esgotado mesmo de cupom que o nosso canal nunca postou; `encaminhar._processar` recusa post de produto que cita cupom esgotado nas últimas 24 h ("cupom esgotado (X): ignorado"; no chat do dono, avisa). Passadas 24 h o cupom volta a valer (cupom reeditado). Listas de cupons já eram bloqueadas por 7 dias.

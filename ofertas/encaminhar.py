@@ -310,11 +310,17 @@ def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
             if reg and codigo not in feitos:
                 feitos.append(codigo)
                 regs.append(reg)
+    avisados = []   # citados no aviso, mas sem registro nosso ainda por avisar: aviso repetido, ou cupom que nunca postamos
+    situacao = {}   # lida ANTES de marcar esgotado
     for m in ms:   # qualquer aviso de esgotado vale, mesmo de cupom que não postamos: outro canal ainda pode postar produto com ele
         for codigo in cupons.codigos_esgotados(m.get("text") or m.get("caption") or ""):
+            if codigo not in feitos and codigo not in avisados:
+                avisados.append(codigo)
+                situacao[codigo] = cupons.situacao(codigo)
             cupons.marcar_esgotado(codigo, mesmo_sem_post=True)
     if not feitos:
-        return "esgotado de cupom que não postamos"
+        # no log: o código e se é repetição (já avisado antes) ou cupom que o canal não tinha postado, para investigar
+        return f"esgotado de cupom que não postamos ({', '.join(f'{c}: {situacao[c]}' for c in avisados)})"
     fotos = []
     for m in ms:   # a tela "o cupom esgotou" do ML; com logo/@ de outro canal sai só texto
         fotos = imagem_post.escolher(_foto_do_post(m), None) or []
