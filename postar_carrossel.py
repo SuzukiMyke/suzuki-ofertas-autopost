@@ -13,7 +13,7 @@ from PIL import Image
 
 import pipeline as pl
 import telegram_bot as tg
-from artes.capa_achados import capa_foto
+from artes.capa_achados import capa_foto, capa_produto, melhor_foto
 from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
@@ -552,6 +552,9 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     pronta = TEMAS[tema].get("capa_pronta") if tema else None
     if pronta and Path(pronta).exists():   # arte pronta (feita no Canva, com o texto dentro): só ajusta ao tamanho do carrossel
         capa = Image.open(pronta).convert("RGB").resize((1080, 1350), Image.LANCZOS)
+    elif tema and TEMAS[tema].get("categoria_achados") and fotos:   # capa nova (dono, 13/12/2026): foto real de produto do lote + frase de curiosidade + 'a partir de R$ X' (menor preço da API)
+        menor = f"{min(o['preco'] for o in ofertas):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        capa = capa_produto(melhor_foto(fotos), TEMAS[tema]["titulo"], "que valem o clique", f"a partir de R$ {menor}")
     elif tema and TEMAS[tema].get("capa_foto") and fundo_rotativo(quando, turno):   # achados: foto real + título à esquerda (aprovado pelo dono em 09/12/2026, nº 1)
         fundo, espelhar = fundo_rotativo(quando, turno)
         l1, _, l2 = TEMAS[tema]["titulo"].partition(" ")

@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-13 - Capa nova do carrossel: foto real de produto + "a partir de R$ X" (sessão do Reel)
+- Pedido do dono: os 3 últimos carrosséis (limpeza 12/12, cozinha e organização 13/12) ficaram com 0 curtidas/comentários e a capa era cena genérica. Condição de teste do preço na capa cumprida. Muda só a capa (tema único, aprovação e horários iguais).
+- `capa_produto` (artes/capa_achados.py): foto real do produto do lote com mais resolução (fundo = a mesma foto borrada), frase "Achados para X / que valem o clique", chip "a partir de R$ <menor preço do lote, da API na geração>", botão de arrastar. Vale para os temas por categoria; temas sazonais ficam como estavam.
+- **Para comparar:** capa genérica = carrosséis de 12-13/12 (zerados); capa nova = a partir do primeiro carrossel gerado depois desta entrada. Se em 3 dias a capa nova também ficar zerada, revisar de novo mudando uma variável só.
+
 ## 2026-12-12 - Log do aviso de esgotado agora diz o código e o motivo
 - Histórico dos 4 canais (8 dias): só o Pegue Promo avisa "esgotado" e todos os 17 cupons avisados já tinham sido postados por nós; os 3 "esgotado de cupom que não postamos" do log eram quase certamente avisos repetidos. O log passou a mostrar `(CODIGO: nunca postado | aviso repetido | registro velho)` para confirmar. Não muda nenhum post.
 
