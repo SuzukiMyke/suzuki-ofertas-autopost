@@ -87,7 +87,7 @@ def arte_original(o: dict, foto: Image.Image, formato: str = "feed", rotulo: str
     m = Image.new("L", (L, L), 0)
     ImageDraw.Draw(m).ellipse([0, 0, L - 1, L - 1], fill=255)
     img.paste(lg, (W - M - L, y0 + (hh - L) // 2), m)
-    if rotulo and selo_numero(ImageDraw.Draw(img), rotulo, W - M, 30):
+    if rotulo and selo_numero(ImageDraw.Draw(img), rotulo, M + 92, 30):   # canto SUPERIOR ESQUERDO: o contador '2/8' do Instagram cobre o direito (dono, 13/12/2026)
         pass
     elif rotulo:  # contador do carrossel, discreto, no canto de cima
         d = ImageDraw.Draw(img)
