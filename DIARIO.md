@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-13 - Link curto da Amazon migrou do PC para o servidor
+- Pedido do dono: o servidor fica ligado 24 h, o PC não. Login do perfil dedicado exportado no PC (`amazon_curto_pc.py exportar`, Playwright `storage_state`) e importado num contêiner no servidor (`amazon_curto/Dockerfile`, Chromium do Playwright; o `sudo` pede senha, então nada instalado no sistema). O arquivo de login foi apagado nos dois lados após o import.
+- Contêiner `suzuki-amazon-curto` (reinício `unless-stopped`, só em 127.0.0.1:8765, perfil em `~/.suzuki-amazon-srv`); `AMAZON_CURTO_PC_URL` no `~/.suzuki.env` agora aponta para ele (cópia do env antigo em `~/.suzuki.env.bak-antes-amazon-servidor`). Teste real: `amazon._link_curto_pc` devolveu amzn.to.
+- PC: serviço parado e partida automática guardada em `~/.suzuki-amazon-pc/suzuki-amazon-link-curto.vbs.desligado` (para voltar: mover para a pasta Inicializar e trocar a URL no env). A imagem oficial do Playwright não baixou (camada chegava corrompida); por isso a imagem é montada a partir do python:3.12-slim.
+- Pendente: ver por alguns dias se a Amazon mantém o login vindo do servidor; o vigia avisa (mensagens agora dizem "servidor").
+
 ## 2026-12-13 - Slides de produto do carrossel: só o selo com o número, sem etiqueta da loja (sessão do Reel)
 - Dono mandou print do Telegram com a etiqueta amarela da loja (LIN CASE, AMAZON...) ao lado do número vermelho e pediu para tirar. `artes/estudio.py`: com o contador do carrossel, só o selo aparece. Carrosséis de 14/12 (celular 10h, beleza 18h) refeitos com isso.
 

@@ -19,18 +19,25 @@ def _arquivo() -> Path:
     return Path(os.environ.get("VIGIA_AMAZON_ARQ", str(Path.home() / ".suzuki-vigia-amazon.json")))
 
 
+def _no_servidor() -> bool:
+    """O serviço roda no próprio servidor (contêiner, desde 13/12/2026) ou no PC do dono?"""
+    return any(h in os.environ.get("AMAZON_CURTO_PC_URL", "") for h in ("127.0.0.1", "localhost"))
+
+
 def _checar() -> tuple[bool, str]:
     base, token = os.environ.get("AMAZON_CURTO_PC_URL", ""), os.environ.get("AMAZON_CURTO_PC_TOKEN", "")
     try:
         r = requests.get(base.rstrip("/") + "/saude", params={"token": token}, timeout=45)
         corpo = r.json() if r.status_code == 200 else {}
     except (requests.RequestException, ValueError):
+        if _no_servidor():
+            return False, "o serviço do link curto no servidor não respondeu (contêiner parado ou travado)"
         return False, "o PC não respondeu (desligado, sem rede ou o serviço não está rodando)"
     if corpo.get("ok"):
         return True, ""
     motivo = str(corpo.get("motivo") or f"http {r.status_code}")
     if "sessão caiu" in motivo or "sessao" in motivo:
-        return False, "o login da conta de afiliados caiu (é preciso entrar de novo no PC)"
+        return False, "o login da conta de afiliados caiu (é preciso entrar de novo)"
     return False, f"o serviço respondeu com erro ({motivo})"
 
 
@@ -57,9 +64,11 @@ def verificar(avisar, agora=None) -> str | None:
         est["falhas"] += 1
         if est["falhas"] >= FALHAS_PARA_ALERTA and not est["incidente_desde"]:
             est["incidente_desde"] = agora
+            como = ("o contêiner religa sozinho; se o login caiu, peça ao Claude para refazer o login da Amazon no servidor."
+                    if _no_servidor() else "ligue o PC e confira se o serviço está rodando; se o login caiu, rode o comando de "
+                    "login do pc/amazon_curto_pc.py e entre de novo na conta de afiliados.")
             avisar(f"🔴 INCIDENTE | Link curto Amazon | {motivo}. Enquanto isso os posts da Amazon saem com o link completo "
-                   "(a comissão é a mesma, só fica mais longo). Para voltar: ligue o PC e confira se o serviço está rodando; "
-                   "se o login caiu, rode o comando de login do pc/amazon_curto_pc.py e entre de novo na conta de afiliados.")
+                   f"(a comissão é a mesma, só fica mais longo). Para voltar: {como}")
             r = "incidente"
     _arquivo().write_text(json.dumps(est), encoding="utf-8")
     return r

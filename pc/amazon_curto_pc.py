@@ -7,6 +7,9 @@ o link curto por HTTP na rede de casa. Falhou ou PC desligado: o servidor posta 
 Uso (no PC):
   python pc/amazon_curto_pc.py login    # abre o Chrome; o dono entra na conta de afiliados UMA vez
   python pc/amazon_curto_pc.py servir   # fica ouvindo o servidor (sem janela)
+  python pc/amazon_curto_pc.py exportar login.json   # leva o login para o servidor (arquivo secreto)
+  python pc/amazon_curto_pc.py importar login.json   # no contêiner do servidor: põe o login no perfil
+Variável AMAZON_PC_CANAL: "chrome" (padrão, PC) ou vazio (Chromium do Playwright, contêiner do servidor).
 Variáveis: AMAZON_PC_TOKEN (obrigatória em `servir`), AMAZON_PC_PERMITIR (IP do servidor; vazio = qualquer da rede),
 AMAZON_PC_PORTA (padrão 8765), AMAZON_PC_PERFIL (pasta do perfil).
 """
@@ -27,9 +30,12 @@ JS = """async (u) => {
 }""" % MARKETPLACE
 
 
+CANAL = os.environ.get("AMAZON_PC_CANAL", "chrome")   # no contêiner do servidor: "" = Chromium do próprio Playwright
+
+
 def _abrir(p, visivel: bool):
     ctx = p.chromium.launch_persistent_context(
-        str(PERFIL), channel="chrome", headless=not visivel, no_viewport=visivel,
+        str(PERFIL), channel=CANAL or None, headless=not visivel, no_viewport=visivel,
         ignore_default_args=["--enable-automation"], args=["--disable-blink-features=AutomationControlled"])
     return ctx, (ctx.pages[0] if ctx.pages else ctx.new_page())
 
@@ -73,6 +79,32 @@ def login() -> None:
                 print("PRONTO: o login ficou salvo neste perfil. Pode fechar.")
                 break
             print("Ainda não deu. Termine o login na janela e aperte Enter de novo.")
+        ctx.close()
+
+
+def exportar(arquivo: str) -> None:
+    """Grava o login (cookies) deste perfil num arquivo, para levar ao servidor. O arquivo é segredo: nunca no git nem no chat."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        ctx, page = _abrir(p, visivel=False)
+        page.goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+        teste = curto(page, SITE + "/dp/B09VLGXSKS?tag=teste-20")
+        ctx.storage_state(path=arquivo)
+        ctx.close()
+    os.chmod(arquivo, 0o600)
+    print("Teste antes de exportar:", teste)
+
+
+def importar(arquivo: str) -> None:
+    """Põe no perfil (vazio) o login exportado por `exportar` e confere com um link curto de teste."""
+    from playwright.sync_api import sync_playwright
+    PERFIL.mkdir(parents=True, exist_ok=True)
+    estado = json.loads(Path(arquivo).read_text(encoding="utf-8"))
+    with sync_playwright() as p:
+        ctx, page = _abrir(p, visivel=False)
+        ctx.add_cookies(estado.get("cookies") or [])
+        page.goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+        print("Teste depois de importar:", curto(page, SITE + "/dp/B09VLGXSKS?tag=teste-20"))
         ctx.close()
 
 
@@ -163,4 +195,8 @@ def servir() -> None:
 
 
 if __name__ == "__main__":
-    {"login": login, "servir": servir}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()
+    acao = sys.argv[1] if len(sys.argv) > 1 else ""
+    if acao in ("exportar", "importar") and len(sys.argv) > 2:
+        {"exportar": exportar, "importar": importar}[acao](sys.argv[2])
+    else:
+        {"login": login, "servir": servir}.get(acao, lambda: sys.exit(__doc__))()
