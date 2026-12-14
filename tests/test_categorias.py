@@ -41,3 +41,13 @@ def test_foto_que_nao_baixa_tira_so_o_produto_e_nao_derruba_a_geracao():
         return 900
     ofs = [{"id": "a", "foto": "http://x/ok.jpg"}, {"id": "b", "foto": "http://x/ruim.jpg"}, {"id": "c", "foto": "http://x/ok2.jpg"}]
     assert [o["id"] for o in filtrar_fotos(ofs, lado)] == ["a", "c"]
+
+
+def test_capa_produto_usa_foto_real_e_tem_o_tamanho_do_carrossel():
+    from PIL import Image
+    from artes.capa_achados import capa_produto, melhor_foto
+    pequena, grande = Image.new("RGB", (200, 200), "red"), Image.new("RGB", (800, 800), "blue")
+    assert melhor_foto([pequena, grande]) is grande
+    capa = capa_produto(grande, "Achados para a cozinha", "que valem o clique", "a partir de R$ 12,90")
+    assert capa.size == (1080, 1350)
+    assert capa.getpixel((540, 700)) == (0, 0, 255)   # centro = a foto real do produto

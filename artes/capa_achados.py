@@ -142,3 +142,38 @@ def capa_foto(fundo, linha1: str = "Achados", linha2: str = "até R$ 30", layout
         d.rounded_rectangle([W / 2 - wt / 2 - 40, y0, W / 2 + wt / 2 + 40, y0 + 80], 40, fill=AZUL_ESC, outline=BRANCO, width=3)
         d.text((W / 2, y0 + 40), t, font=fa, fill=BRANCO, anchor="mm")
     return img.convert("RGB")
+
+
+def melhor_foto(fotos: list) -> "Image.Image":
+    """A foto real do lote com mais resolução (a mesma que vai num dos slides de produto): serve melhor de capa."""
+    return max(fotos, key=lambda im: im.width * im.height)
+
+
+def capa_produto(foto: Image.Image, linha1: str, linha2: str, preco_txt: str = "") -> Image.Image:
+    """Capa com FOTO REAL de um produto do carrossel (dono, 13/12/2026: capas de cena genérica ficaram com 0 curtidas): fundo = a própria foto
+    ampliada e borrada, a foto nítida larga no meio, frase curta de curiosidade em cima e 'a partir de R$ X' (menor preço do lote, da API) embaixo."""
+    foto = foto.convert("RGB")
+    r = max(W / foto.width, H / foto.height)
+    bg = foto.resize((int(foto.width * r) + 1, int(foto.height * r) + 1), Image.LANCZOS)
+    x0, y0 = (bg.width - W) // 2, (bg.height - H) // 2
+    img = bg.crop((x0, y0, x0 + W, y0 + H)).filter(ImageFilter.GaussianBlur(26)).convert("RGBA")
+    img = Image.alpha_composite(img, Image.new("RGBA", (W, H), (1, 20, 55, 120)))
+    lado = 760
+    r2 = lado / max(foto.width, foto.height)
+    nit = foto.resize((max(1, int(foto.width * r2)), max(1, int(foto.height * r2))), Image.LANCZOS).convert("RGBA")
+    cx, cy = (W - nit.width) // 2, 345 + (lado - nit.height) // 2
+    img.paste(nit, (cx, cy))
+    d = ImageDraw.Draw(img)
+    d.rectangle([70, 70, 86, 330], fill=AMARELO)
+    f = _ajustar(d, linha1, 120, W - 260); _sombra(d, (120, 140), linha1, f, (255, 248, 235), "lm")
+    f2 = _ajustar(d, linha2, 84, W - 260); _sombra(d, (120, 250), linha2, f2, AMARELO, "lm")
+    if preco_txt:
+        fp = _ajustar(d, preco_txt, 64, W - 200)
+        wp = d.textlength(preco_txt, font=fp)
+        d.rounded_rectangle([W / 2 - wp / 2 - 40, 1120, W / 2 + wp / 2 + 40, 1210], 45, fill=AMARELO, outline=AZUL_ESC, width=5)
+        d.text((W / 2, 1165), preco_txt, font=fp, fill=AZUL_ESC, anchor="mm")
+    fa = _fonte(40); t = "ARRASTE PARA VER  >"
+    wt = d.textlength(t, font=fa)
+    d.rounded_rectangle([W / 2 - wt / 2 - 40, 1240, W / 2 + wt / 2 + 40, 1320], 40, fill=AZUL_ESC, outline=BRANCO, width=3)
+    d.text((W / 2, 1280), t, font=fa, fill=BRANCO, anchor="mm")
+    return img.convert("RGB")
