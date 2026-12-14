@@ -1,5 +1,6 @@
 """Arte 'estúdio' para foto de loja com fundo branco liso (packshot): a foto REAL inteira dentro de um cartão branco
 sobre o azul da marca, com nome, preço e desconto. Não recorta nem troca o produto."""
+import re
 from PIL import Image, ImageDraw, ImageFilter
 
 from artes.estilos import nome_exibicao, selo_numero
@@ -63,9 +64,10 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: 
     if loja:
         wl = d.textlength(loja, font=fl)
         ytop = 250 if vertical else 56
-        d.rounded_rectangle([M, ytop, M + wl + 56, ytop + 68], 34, fill=AMARELO)
-        d.text((M + 28 + wl / 2, ytop + 34), loja, font=fl, fill=AZUL, anchor="mm")
-    if rotulo and selo_numero(d, rotulo, W - M, 250 if vertical else 40):
+        xl = M + 92 + 20 if re.fullmatch(r"\s*\d+\s*/\s*\d+\s*", rotulo or "") else M   # etiqueta da loja ao lado do selo, sem encostar
+        d.rounded_rectangle([xl, ytop, xl + wl + 56, ytop + 68], 34, fill=AMARELO)
+        d.text((xl + 28 + wl / 2, ytop + 34), loja, font=fl, fill=AZUL, anchor="mm")
+    if rotulo and selo_numero(d, rotulo, M + 92, 250 if vertical else 40):   # canto superior esquerdo (o contador do Instagram cobre o direito)
         pass
     elif rotulo:
         fr = fonte("Inter-Black.otf", 34)
