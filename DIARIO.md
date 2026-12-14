@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-13 - Slides de produto do carrossel: só o selo com o número, sem etiqueta da loja (sessão do Reel)
+- Dono mandou print do Telegram com a etiqueta amarela da loja (LIN CASE, AMAZON...) ao lado do número vermelho e pediu para tirar. `artes/estudio.py`: com o contador do carrossel, só o selo aparece. Carrosséis de 14/12 (celular 10h, beleza 18h) refeitos com isso.
+
 ## 2026-12-13 - Selo do número do produto vai para o canto superior esquerdo (sessão do Reel)
 - Pedido do dono: o selo vermelho com o número ficava no canto superior direito, escondido pelo contador "2/8" do Instagram, e a pessoa precisa ver o número para comentar QUERO + número. Agora fica no canto superior esquerdo (artes/original.py e artes/estudio.py; na arte de estúdio a etiqueta da loja foi para o lado do selo). Tamanho, cor e contraste iguais. Vale a partir da próxima geração; o resto (capa nova, tema único, preço, legenda, aprovação) não mudou.
 

@@ -61,10 +61,10 @@ def arte_estudio(o: dict, foto: Image.Image, rotulo: str | None = None, altura: 
     # loja (etiqueta no topo) e contador
     fl = fonte("Inter-Black.otf", 36)
     loja = (o.get("marca") or o.get("loja") or "").replace(" BR", "").upper()
-    if loja:
+    if loja and not re.fullmatch(r"\s*\d+\s*/\s*\d+\s*", rotulo or ""):   # carrossel: só o selo com o número, sem nome da loja (dono, 13/12/2026)
         wl = d.textlength(loja, font=fl)
         ytop = 250 if vertical else 56
-        xl = M + 92 + 20 if re.fullmatch(r"\s*\d+\s*/\s*\d+\s*", rotulo or "") else M   # etiqueta da loja ao lado do selo, sem encostar
+        xl = M
         d.rounded_rectangle([xl, ytop, xl + wl + 56, ytop + 68], 34, fill=AMARELO)
         d.text((xl + 28 + wl / 2, ytop + 34), loja, font=fl, fill=AZUL, anchor="mm")
     if rotulo and selo_numero(d, rotulo, M + 92, 250 if vertical else 40):   # canto superior esquerdo (o contador do Instagram cobre o direito)
