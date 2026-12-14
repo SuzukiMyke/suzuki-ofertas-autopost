@@ -6,6 +6,8 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 ## 2026-12-13 - Capa nova do carrossel: foto real de produto + "a partir de R$ X" (sessão do Reel)
 - Pedido do dono: os 3 últimos carrosséis (limpeza 12/12, cozinha e organização 13/12) ficaram com 0 curtidas/comentários e a capa era cena genérica. Condição de teste do preço na capa cumprida. Muda só a capa (tema único, aprovação e horários iguais).
 - `capa_produto` (artes/capa_achados.py): foto real do produto do lote com mais resolução (fundo = a mesma foto borrada), frase "Achados para X / que valem o clique", chip "a partir de R$ <menor preço do lote, da API na geração>", botão de arrastar. Vale para os temas por categoria; temas sazonais ficam como estavam.
+- Merge feito em 13/12 (PR #209, prévia real conferida no servidor e aprovada pelo dono). A capa nova vai ao ar no carrossel de 14/12 10h; medir 3 dias (14–16/12) contra os zerados de 12–13/12. Prompts de cena guardados em `conhecimento/prompts-cenas-capa-por-tema.md`: só gerar se a capa nova responder.
+- Ajuste pendente (próxima versão, sem travar o teste): o "a partir de R$ X" vem do produto mais barato, mas a foto é de outro produto (fone x suporte de controle). Corrigir: foto do produto mais barato OU preço do produto fotografado.
 - **Para comparar:** capa genérica = carrosséis de 12-13/12 (zerados); capa nova = a partir do primeiro carrossel gerado depois desta entrada. Se em 3 dias a capa nova também ficar zerada, revisar de novo mudando uma variável só.
 
 ## 2026-12-12 - Log do aviso de esgotado agora diz o código e o motivo
