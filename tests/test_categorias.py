@@ -59,3 +59,12 @@ def test_palavra_curta_so_casa_como_palavra_inteira():
     assert pc.serve_ao_tema({"titulo": "Caminha Pet Suede"}, t)
     assert pc.serve_ao_tema({"titulo": "Roupa para Pets"}, t)                            # plural
     assert pc.serve_ao_tema({"titulo": "Coleira para cachorro"}, t)
+
+
+def test_fitness_nao_aceita_blusa_cropped_nem_tapete_de_banheiro():
+    t = pc.TEMAS["cat_fitness"]
+    assert not pc.serve_ao_tema({"titulo": "Blusa Feminina Cropped Top Halter Frente Única"}, t)
+    assert not pc.serve_ao_tema({"titulo": "Tapete de Banheiro Antiderrapante"}, t)
+    assert not pc.serve_ao_tema({"titulo": "Corda de Varal Retrátil"}, t)
+    assert pc.serve_ao_tema({"titulo": "Tapete Yoga Antiderrapante"}, t)
+    assert pc.serve_ao_tema({"titulo": "Corda de Pular Speed"}, t)
