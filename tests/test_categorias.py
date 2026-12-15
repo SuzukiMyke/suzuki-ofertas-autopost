@@ -51,3 +51,11 @@ def test_capa_produto_usa_foto_real_e_tem_o_tamanho_do_carrossel():
     capa = capa_produto(grande, "Achados para a cozinha", "que valem o clique", "a partir de R$ 12,90")
     assert capa.size == (1080, 1350)
     assert capa.getpixel((540, 700)) == (0, 0, 255)   # centro = a foto real do produto
+
+
+def test_palavra_curta_so_casa_como_palavra_inteira():
+    t = pc.TEMAS["cat_pet"]
+    assert not pc.serve_ao_tema({"titulo": "Kit Churrasco Espetos Para Air Fryer"}, t)   # es-PET-os não é pet
+    assert pc.serve_ao_tema({"titulo": "Caminha Pet Suede"}, t)
+    assert pc.serve_ao_tema({"titulo": "Roupa para Pets"}, t)                            # plural
+    assert pc.serve_ao_tema({"titulo": "Coleira para cachorro"}, t)

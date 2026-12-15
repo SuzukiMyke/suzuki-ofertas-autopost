@@ -5,6 +5,7 @@ O 'Comente <PALAVRA>' fica só no último slide (a palavra muda a cada carrossel
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -344,6 +345,14 @@ def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, m
             if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
 
 
+def _palavra_no_titulo(w: str, titulo: str) -> bool:
+    """Palavra curta ('pet', 'gato', 'cão') só vale como palavra inteira, com plural: 'es-PET-os' (kit churrasco) não é pet (dono, 15/12/2026)."""
+    w = w.lower()
+    if len(w.strip()) > 4 or w != w.strip():
+        return w in titulo
+    return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}s?(?![a-zà-ú0-9])", titulo) is not None
+
+
 def serve_ao_tema(o: dict, t: dict) -> bool:
     """Título da loja tem alguma palavra do tema (`exige`) e nenhuma proibida (`evita`). Sem listas no tema, vale tudo."""
     titulo = " " + (o.get("titulo") or "").lower() + " "
@@ -351,9 +360,9 @@ def serve_ao_tema(o: dict, t: dict) -> bool:
         return False
     if t.get("vendas_min") and o.get("vendas") is not None and o["vendas"] < t["vendas_min"]:
         return False
-    if t.get("exige") and not any(w in titulo for w in t["exige"]):
+    if t.get("exige") and not any(_palavra_no_titulo(w, titulo) for w in t["exige"]):
         return False
-    return not any(w in titulo for w in t.get("evita", []))
+    return not any(_palavra_no_titulo(w, titulo) for w in t.get("evita", []))
 
 
 def _amazon_do_tema(t: dict, historico: dict, recentes: list[dict]) -> list[dict]:
