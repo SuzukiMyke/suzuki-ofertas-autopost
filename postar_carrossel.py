@@ -149,8 +149,7 @@ CALENDARIO = [
     {"dias": (4,),      "de": (12, 25), "ate": (12, 31), "turno": "10h", "tema": None},                          # sexta 25/12: sem combo (dia de Natal)
     {"dias": (0, 3),    "de": (12, 10), "ate": (12, 23), "turno": "10h", "tema": "reveillon"},                  # réveillon: segunda e quinta (mais espaço entre os posts; dono, 03/12/2026) até 23/12 (depois não dá tempo de chegar; dono, 03/12/2026)
     {"dias": (1, 3),    "de": (1, 1),   "ate": (2, 29),  "turno": "10h", "tema": "escolar"},                    # material escolar: só janeiro e fevereiro
-    {"dias": (2,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "ate30"},                      # quarta: achados até R$ 30
-    {"dias": (4,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "combo200"},                   # sexta (fora do Natal): combo até R$ 200
+    # quarta (até R$ 30) e sexta (combo R$ 200) saíram em 15/12/2026: misturavam assuntos, contra a regra do dono de tema único; agora rodam por categoria.
 ]
 
 

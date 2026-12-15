@@ -10,14 +10,14 @@ def test_calendario_de_temas():
     d = pc.tema_do_dia
     assert d(date(2026, 12, 4)) == "natal100" and d(date(2026, 12, 4), turno="10h") is None   # sexta 04/12: como já estava (tema às 18h)
     assert d(date(2026, 12, 8), turno="10h") is None and d(date(2026, 12, 7), turno="10h") is None   # 07/12 segunda e 08/12 terça: sem tema (réveillon só a partir do dia 10)
-    assert d(date(2026, 12, 9), turno="10h") == "ate30" and d(date(2026, 12, 9)) is None       # quarta: achados até R$ 30 às 10h
+    assert d(date(2026, 12, 9), turno="10h") is None and d(date(2026, 12, 9)) is None       # quarta: sem tema sazonal, roda por categoria (tema único, 15/12/2026)
     assert d(date(2026, 12, 10), turno="10h") == "reveillon" and d(date(2026, 12, 10)) is None   # quinta 10/12: começa o réveillon
     assert d(date(2026, 12, 11), turno="10h") == "natal50" and d(date(2026, 12, 11)) == "natal_decor"   # sexta: presentes às 10h, decoração às 18h
     assert d(date(2026, 12, 18), turno="10h") == "natal100" and d(date(2026, 12, 18)) == "natal_decor"   # última sexta de Natal
     assert d(date(2026, 12, 14), turno="10h") == "reveillon" and d(date(2026, 12, 15), turno="10h") is None and d(date(2026, 12, 21), turno="10h") == "reveillon" and d(date(2026, 12, 24), turno="10h") is None   # réveillon até 23/12; depois não dá tempo de chegar
     assert d(date(2026, 12, 25), turno="10h") is None and d(date(2026, 12, 25)) is None
     assert d(date(2027, 1, 12), turno="10h") == "escolar"          # escolar só em janeiro/fevereiro
-    assert d(date(2026, 11, 27), turno="10h") == "combo200"        # sexta fora do Natal: combo às 10h
+    assert d(date(2026, 11, 27), turno="10h") is None        # sexta fora do Natal: por categoria (sem combo misturado)
     assert d(date(2026, 12, 5)) is None and d(date(2026, 12, 5), turno="10h") is None   # sábado: normal
     assert d(date(2026, 12, 1), forcado="escolar") == "escolar" and d(date(2026, 12, 1), forcado="xx") is None
 
