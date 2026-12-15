@@ -5,6 +5,7 @@ O 'Comente <PALAVRA>' fica só no último slide (a palavra muda a cada carrossel
 Os produtos, com link de afiliado, vão para o canal do Telegram quando o carrossel é publicado.
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -148,8 +149,7 @@ CALENDARIO = [
     {"dias": (4,),      "de": (12, 25), "ate": (12, 31), "turno": "10h", "tema": None},                          # sexta 25/12: sem combo (dia de Natal)
     {"dias": (0, 3),    "de": (12, 10), "ate": (12, 23), "turno": "10h", "tema": "reveillon"},                  # réveillon: segunda e quinta (mais espaço entre os posts; dono, 03/12/2026) até 23/12 (depois não dá tempo de chegar; dono, 03/12/2026)
     {"dias": (1, 3),    "de": (1, 1),   "ate": (2, 29),  "turno": "10h", "tema": "escolar"},                    # material escolar: só janeiro e fevereiro
-    {"dias": (2,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "ate30"},                      # quarta: achados até R$ 30
-    {"dias": (4,),      "de": (1, 1),   "ate": (12, 31), "turno": "10h", "tema": "combo200"},                   # sexta (fora do Natal): combo até R$ 200
+    # quarta (até R$ 30) e sexta (combo R$ 200) saíram em 15/12/2026: misturavam assuntos, contra a regra do dono de tema único; agora rodam por categoria.
 ]
 
 
@@ -183,8 +183,8 @@ TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para 
                               ["#pet", "#amopets", "#achadinhos", "#ofertas"])
 TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
                                   ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
-                                  ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete", "squeeze"],
-                                  ["#treino", "#fitness", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato"])
+                                  ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete yoga", "tapete de yoga", "tapete de treino", "tapete para treino", "squeeze"],
+                                  ["#treino", "#fitness", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "blusa", "cropped", "vestido", "varal", "camisola"])   # blusa/cropped/varal entraram por "top "/"corda" (15/12/2026)
 TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da casa", "Limpeza da casa",
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
@@ -344,6 +344,14 @@ def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, m
             if not pl.parecido_recente(o, recentes) and (teto is None or o["preco"] <= teto)]
 
 
+def _palavra_no_titulo(w: str, titulo: str) -> bool:
+    """Palavra curta ('pet', 'gato', 'cão') só vale como palavra inteira, com plural: 'es-PET-os' (kit churrasco) não é pet (dono, 15/12/2026)."""
+    w = w.lower()
+    if len(w.strip()) > 4 or w != w.strip():
+        return w in titulo
+    return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}s?(?![a-zà-ú0-9])", titulo) is not None
+
+
 def serve_ao_tema(o: dict, t: dict) -> bool:
     """Título da loja tem alguma palavra do tema (`exige`) e nenhuma proibida (`evita`). Sem listas no tema, vale tudo."""
     titulo = " " + (o.get("titulo") or "").lower() + " "
@@ -351,9 +359,9 @@ def serve_ao_tema(o: dict, t: dict) -> bool:
         return False
     if t.get("vendas_min") and o.get("vendas") is not None and o["vendas"] < t["vendas_min"]:
         return False
-    if t.get("exige") and not any(w in titulo for w in t["exige"]):
+    if t.get("exige") and not any(_palavra_no_titulo(w, titulo) for w in t["exige"]):
         return False
-    return not any(w in titulo for w in t.get("evita", []))
+    return not any(_palavra_no_titulo(w, titulo) for w in t.get("evita", []))
 
 
 def _amazon_do_tema(t: dict, historico: dict, recentes: list[dict]) -> list[dict]:

@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-15 - Filtro de tema: palavra curta só casa como palavra inteira (sessão do Reel)
+- Carrossel de pet de 15/12 18h saiu com "Kit Churrasco Espetos para Air Fryer": a palavra `pet` casava dentro de "es-PET-os". `serve_ao_tema` agora usa palavra inteira (com plural) para palavras de até 4 letras. Teste novo. Pendente: o filtro de fitness deixa passar meias e blusa cropped (`top`, `faixa`, `corda`, `tapete`), e o carrossel de fitness de 15/12 10h saiu com 5 produtos (regra do tema único: menor, mínimo 3). O teste `test_videos.py::...limpeza_apaga` falha por data (não é desta mudança).
+- Também 15/12: o calendário ainda mandava quarta ("até R$ 30") e sexta ("combo R$ 200") às 10h para temas por faixa de preço, que misturam assuntos (prévia de 16/12 saiu com cabelo, balança, ferramenta). Tirei essas duas linhas de `CALENDARIO`: esses dias rodam por categoria. Fitness: sem blusa/cropped/varal/tapete de banheiro.
+
 ## 2026-12-13 - Link curto da Amazon migrou do PC para o servidor
 - Pedido do dono: o servidor fica ligado 24 h, o PC não. Login do perfil dedicado exportado no PC (`amazon_curto_pc.py exportar`, Playwright `storage_state`) e importado num contêiner no servidor (`amazon_curto/Dockerfile`, Chromium do Playwright; o `sudo` pede senha, então nada instalado no sistema). O arquivo de login foi apagado nos dois lados após o import.
 - Contêiner `suzuki-amazon-curto` (reinício `unless-stopped`, só em 127.0.0.1:8765, perfil em `~/.suzuki-amazon-srv`); `AMAZON_CURTO_PC_URL` no `~/.suzuki.env` agora aponta para ele (cópia do env antigo em `~/.suzuki.env.bak-antes-amazon-servidor`). Teste real: `amazon._link_curto_pc` devolveu amzn.to.
