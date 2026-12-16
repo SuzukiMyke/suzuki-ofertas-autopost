@@ -190,7 +190,7 @@ TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da c
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
                                   ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"],
-                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
+                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem", "tinta", "pintar", "pintura"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
 CATEGORIAS_ACHADOS = [k for k, v in TEMAS.items() if v.get("categoria_achados")]
 for _k in ("ate30", "combo200"):
     TEMAS[_k]["capa_foto"] = True   # capa com foto real rotativa (dono, 09/12/2026)

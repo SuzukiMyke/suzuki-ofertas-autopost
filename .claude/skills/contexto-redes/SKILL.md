@@ -58,6 +58,7 @@ Carrossel 1080x1350 (capa, produtos, último slide com os canais e "Comente PALA
 4. **Valide a saída com código**, não com o prompt: filtro de palavras proibidas, `problemas_listao`, tamanho (ex.: `ofertas/usos.py` → `limpar`).
 5. Prompt de **imagem** (app do Gemini): pedir cena nova a partir da foto real; se o produto parecer colado, pedir "mantenha a composição e refaça só a iluminação"
    (luz de uma janela, sombra e reflexo no produto, mesmo grão). Pedido vago ("integre melhor") devolve a mesma imagem.
+6. Nas artes que levam a marca, reserve a área para a logo e aplique o PNG oficial `brand/logo-suzuki-ofertas.png` como camada na montagem final. Confira na prévia a versão aprovada em 09/12/2026, com aro metálico, sacola branca e etiqueta vermelha.
 
 **Bloco de contexto (copiar):**
 ```

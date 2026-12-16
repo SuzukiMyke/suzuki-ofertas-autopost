@@ -12,9 +12,10 @@ Leia `PLANO.md` antes de qualquer trabalho.
 5. **Aprovação humana = Metricool.** Posts entram como rascunho/revisão no Metricool; o dono aprova no app. Nunca publicar direto sem aprovação até ele liberar.
 6. **Custo controlado.** Toda chamada paga (imagem/vídeo IA) passa por um contador com teto mensal (`ORCAMENTO_MENSAL_BRL`, padrão 200 (aprovado pelo dono em 28/11/2026; avisar o custo antes de ativar cada item pago)). Estourou → para e avisa.
 7. **Segredos** nunca no código nem no git. Usar Network Secrets/variáveis do ambiente.
+8. **Logo oficial Suzuki Ofertas.** Use `brand/logo-suzuki-ofertas.png` como fonte para toda arte que leva a marca. A versão aprovada em 09/12/2026 tem aro metálico, sacola branca e etiqueta vermelha. Aplique o PNG original como camada e confira a marca na prévia, especialmente ao reaproveitar artes antigas.
 
 ## Reaproveitar do projeto antigo (repo público SuzukiMyke/SuzukiOfertas-Instagram-Media, branch `claude/wizardly-gauss-d6f47h`)
-- `brand/logo-suzuki-ofertas.png` e paleta (`brand/identidade-visual.md`): azul #012D6B, azul vivo #034EE7, vermelho #F60213, amarelo #FEC618, branco.
+- Paleta da marca: azul #012D6B, azul vivo #034EE7, vermelho #F60213, amarelo #FEC618, branco.
 - Ideias de render em `gerador/render.py` e `gerador/layouts.py` (Pillow, recorte sem deformar, quebra de linha) e `reels/reel_gen/` (FFmpeg). Copiar só o necessário; não importar o resto.
 
 ## Metricool

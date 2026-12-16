@@ -79,6 +79,7 @@ def test_casa_e_limpeza_barram_caixa_de_som_jesus_e_fita_de_carro():
     assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Gavetas Empilhavel"}, casa)
     assert not pc.serve_ao_tema({"titulo": "Fita de Vedação de Esponja Carro Anti-Ruído"}, limpeza)
     assert not pc.serve_ao_tema({"titulo": "Oral-B Refil para Escova Elétrica"}, limpeza)
+    assert not pc.serve_ao_tema({"titulo": "Tinta de Parede Acrílica Esponja"}, limpeza)
     assert pc.serve_ao_tema({"titulo": "Limpa Vidros Magnético Dupla Face"}, limpeza)
 
 
