@@ -89,3 +89,11 @@ def test_mesmo_tipo_recente_com_redacao_diferente_conta_como_repetido():
     rec = [{"dia": "2026-12-12", "titulo": "5 Peças Suporte Para Vassouras Rodo Suporte De Parede"}]
     o = {"titulo": "5 pcs Mop Suporte Vassoura Utensílios Multiuso Organizadores De Vassouras E Rodos"}
     assert pl.parecido_recente(o, rec, hoje=date(2026, 12, 15))
+
+
+def test_casa_barra_suporte_de_galao_e_de_celular():
+    import postar_carrossel as pc
+    casa = pc.TEMAS["cat_casa"]
+    assert not pc.serve_ao_tema({"titulo": "Suporte para Galão de Água 20 litros com Torneira"}, casa)
+    assert not pc.serve_ao_tema({"titulo": "Suporte para Celular de Mesa"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Suporte De Shampoo Preto Organizador Banheiro"}, casa)
