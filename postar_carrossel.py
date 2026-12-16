@@ -164,7 +164,8 @@ def _categoria(chave: str, assunto: str, gancho: str, rotulo: str, buscas: list[
 TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a casa", "Organização da casa",
                                ["organizador", "caixa organizadora", "prateleira", "potes de armazenamento", "suporte", "sapateira", "cabide"],
                                ["organizador", "organizadora", "prateleira", "caixa", "pote", "suporte", "cesto", "gancho", "cabide", "sapateira", "porta ", "gaveta", "armazen"],
-                               ["#organizacaodacasa", "#casaorganizada", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "fantasia"])
+                               ["#organizacaodacasa", "#casaorganizada", "#achadinhos", "#ofertas"],
+                               ["pet", "cão", "cães", "gato", "natal", "fantasia", "som", "alexa", "alaxe", "bluetooth", "jesus", "oratório", "oratorio", "decorativo", "decorativa", "imagem", "santo", "santa", "estátua", "enfeite", "carro", "automotivo", "monitor", "led", "inteligente"])   # evita: caixa de som/Alexa e Jesus passaram por "caixa"/"prateleira" (16/12/2026)
 TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
                                   ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
                                   ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
@@ -188,7 +189,8 @@ TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Ach
 TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da casa", "Limpeza da casa",
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
-                                  ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"], ["pet", "cães", "cão", "gato", "ração"])
+                                  ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"],
+                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
 CATEGORIAS_ACHADOS = [k for k, v in TEMAS.items() if v.get("categoria_achados")]
 for _k in ("ate30", "combo200"):
     TEMAS[_k]["capa_foto"] = True   # capa com foto real rotativa (dono, 09/12/2026)

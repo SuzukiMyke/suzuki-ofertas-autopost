@@ -68,3 +68,23 @@ def test_fitness_nao_aceita_blusa_cropped_nem_tapete_de_banheiro():
     assert not pc.serve_ao_tema({"titulo": "Corda de Varal Retrátil"}, t)
     assert pc.serve_ao_tema({"titulo": "Tapete Yoga Antiderrapante"}, t)
     assert pc.serve_ao_tema({"titulo": "Corda de Pular Speed"}, t)
+
+
+def test_casa_e_limpeza_barram_caixa_de_som_jesus_e_fita_de_carro():
+    """Carrosséis de 16/12/2026 reprovados: caixa de som Alexa e Jesus em 'organizar a casa'; fita de vedação de carro e refil Oral-B em 'limpeza'."""
+    import postar_carrossel as pc
+    casa, limpeza = pc.TEMAS["cat_casa"], pc.TEMAS["cat_limpeza"]
+    assert not pc.serve_ao_tema({"titulo": "Alaxe Caixa De Som Inteligente Bluetooth LED"}, casa)
+    assert not pc.serve_ao_tema({"titulo": "Mini Jesus Sentado Decorativo Oratório Prateleira"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Gavetas Empilhavel"}, casa)
+    assert not pc.serve_ao_tema({"titulo": "Fita de Vedação de Esponja Carro Anti-Ruído"}, limpeza)
+    assert not pc.serve_ao_tema({"titulo": "Oral-B Refil para Escova Elétrica"}, limpeza)
+    assert pc.serve_ao_tema({"titulo": "Limpa Vidros Magnético Dupla Face"}, limpeza)
+
+
+def test_mesmo_tipo_recente_com_redacao_diferente_conta_como_repetido():
+    import pipeline as pl
+    from datetime import date
+    rec = [{"dia": "2026-12-12", "titulo": "5 Peças Suporte Para Vassouras Rodo Suporte De Parede"}]
+    o = {"titulo": "5 pcs Mop Suporte Vassoura Utensílios Multiuso Organizadores De Vassouras E Rodos"}
+    assert pl.parecido_recente(o, rec, hoje=date(2026, 12, 15))
