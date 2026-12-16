@@ -87,6 +87,31 @@ def test_monitor_sem_limite_por_hora_no_config():
     assert encaminhar._config_monitor()["max_por_hora"] == 0   # decisão do dono, 06/12/2026
 
 
+def test_config_horario_e_repetido_de_5_dias():   # decisão do dono, 15/12/2026
+    c = encaminhar._config_monitor()
+    assert c["horario"] == ["07:00", "23:30"] and c["repetir_depois_horas"] == 120
+
+
+def test_horario_do_monitor_em_hora_de_brasilia():
+    from datetime import datetime, timedelta, timezone
+    br = timezone(timedelta(hours=-3))
+    h = ["07:00", "23:30"]
+    ts = lambda hh, mm: datetime(2026, 12, 15, hh, mm, tzinfo=br).timestamp()
+    assert not monitor.no_horario(ts(3, 0), h) and not monitor.no_horario(ts(6, 59), h) and not monitor.no_horario(ts(0, 0), h)
+    assert monitor.no_horario(ts(7, 0), h) and monitor.no_horario(ts(23, 29), h)
+    assert not monitor.no_horario(ts(23, 30), h)
+    assert monitor.no_horario(ts(3, 0), None)                       # sem horário no config: o dia todo
+    assert monitor.no_horario(ts(1, 0), ["22:00", "02:00"])         # faixa que passa da meia-noite
+
+
+def test_esgotado_de_madrugada_registra_sem_postar(bot, monkeypatch, tmp_path):
+    from ofertas import cupons
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    assert monitor.esgotado_fora_do_horario("❌ CUPOM MELIF6 ESGOTADO ❌") == ["MELIF6"]
+    assert cupons.esgotados_no_texto("Fone por R$ 89 com cupom MELIF6") == ["MELIF6"]
+    assert bot["canal"] == []
+
+
 def test_foto_oficial_resolve_o_encurtador_e_pede_a_previa_da_loja(monkeypatch):
     import asyncio
     pedidas = []
