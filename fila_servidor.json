@@ -45,8 +45,10 @@
    "--hora",
    "18"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-15",
-  "pedido_por": "sessao local, a pedido do dono"
+  "pedido_por": "sessao local, a pedido do dono",
+  "saida": "[canal] fonte ignorada: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))\n[tema] sem ofertas suficientes para 'cat_limpeza': tentando 'cat_cozinha'\nPrévia enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-15T22:59:45"
  }
 ]
