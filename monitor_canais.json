@@ -7,5 +7,9 @@
   ],
   "desconto_minimo": 0,
   "max_por_hora": 0,
-  "repetir_depois_horas": 24
+  "repetir_depois_horas": 120,
+  "horario": [
+    "07:00",
+    "23:30"
+  ]
 }

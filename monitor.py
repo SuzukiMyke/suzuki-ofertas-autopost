@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from ofertas import encaminhar, imagem_post
+from ofertas import cupons, encaminhar, imagem_post
 from ofertas.cupons import codigos_esgotados
 from ofertas.links import links_de_loja
 
@@ -63,6 +63,27 @@ def mensagem_para_dict(msg) -> dict:
               for b in getattr(linha, "buttons", []) if isinstance(getattr(b, "url", None), str)]
     return {"text": getattr(msg, "message", None) or "", "entities": entidades,
             "reply_markup": {"inline_keyboard": [botoes]} if botoes else {}}
+
+
+def no_horario(ts: float, horario=None) -> bool:
+    """O post saiu dentro do horário do monitor (`horario` do monitor_canais.json, hora de Brasília)? De madrugada quase ninguém
+    aproveita a oferta (dono, 15/12/2026: só das 07:00 às 23:30). Sem horário no config, vale o dia todo."""
+    if not horario:
+        return True
+    from datetime import datetime, timedelta, timezone
+    agora = datetime.fromtimestamp(ts, timezone(timedelta(hours=-3)))
+    minuto = agora.hour * 60 + agora.minute
+    ini, fim = (int(h) * 60 + int(m) for h, m in (x.split(":") for x in horario))
+    return ini <= minuto < fim if ini <= fim else (minuto >= ini or minuto < fim)
+
+
+def esgotado_fora_do_horario(texto: str) -> list[str]:
+    """Aviso de cupom esgotado de madrugada: não posta, mas registra, para que de manhã a regra de 11/12 recuse as ofertas que
+    ainda usam esse cupom."""
+    codigos = codigos_esgotados(texto)
+    for c in codigos:
+        cupons.marcar_esgotado(c, mesmo_sem_post=True)
+    return codigos
 
 
 LOJAS_SEM_FOTO = ("magalu", "netshoes", "awin")   # sem API: a foto oficial vem da prévia do link no Telegram
@@ -134,6 +155,11 @@ def _rodar(log) -> None:
             msg = evento.message
             m = mensagem_para_dict(msg)
             if not links_de_loja(m) and not codigos_esgotados(m["text"]):
+                return
+            if not no_horario(msg.date.timestamp(), encaminhar._config_monitor()["horario"]):
+                mortos = esgotado_fora_do_horario(m["text"])
+                log(f"monitor: {getattr(evento.chat, 'username', None) or evento.chat_id}: fora do horário"
+                    + (f" (esgotado registrado sem postar: {', '.join(mortos)})" if mortos else ""))
                 return
             if codigos_esgotados(m["text"]):
                 if msg.photo:

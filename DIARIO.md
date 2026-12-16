@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-15 · local (monitor: só das 07:00 às 23:30 e repetido bloqueado por 5 dias)
+- Levantamento dos 4 canais (05 a 15/12, 6.392 posts): cada canal traz 70 a 80% de produtos que os outros não têm; o mesmo produto no mesmo preço volta em outro dia em 3% (Nerd) a 12% (Jersu) dos posts. Nenhum canal desligado.
+- Decidido (dono): o monitor só posta posts que saíram das 07:00 às 23:30 (`horario` no `monitor_canais.json`) e o mesmo produto fica bloqueado por 5 dias (`repetir_depois_horas` 120), salvo se o preço cair. Aviso de cupom esgotado de madrugada não posta, só registra (a regra de 11/12 continua valendo de manhã).
+- Estimativa: de ~416 para ~360 posts/dia (madrugada ~29, repetidos ~30). A hora das 00h concentra quase toda a madrugada (cupons/ofertas da meia-noite).
+
 ## 2026-12-16 - Dois carrosséis do mesmo dia não repetem tema; casa sem suporte de galão/celular (sessão do Reel)
 - Dono aprovou o de 10h (casa) e reprovou o de 18h: saiu "organizar a casa" de novo, com itens repetidos (cabide infantil) e um suporte de galão de água. Causa: o fallback caiu na mesma categoria do 10h, e o 18h foi gerado antes do 10h entrar nos recentes.
 - `gerar` agora tira dos candidatos o tema do outro carrossel do dia (se não estiver rejeitado/cancelado/falhou); `evita` de casa ganhou galão, bebedouro, celular, TV, notebook, controle remoto.

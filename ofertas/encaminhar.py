@@ -46,7 +46,8 @@ def _config_monitor() -> dict:
     except (OSError, ValueError):
         c = {}
     return {"canais": c.get("canais") or [], "desconto_minimo": float(c.get("desconto_minimo") or 0),
-            "max_por_hora": int(c["max_por_hora"]) if c.get("max_por_hora") is not None else 10, "repetir_depois_horas": float(c.get("repetir_depois_horas") or 24)}
+            "max_por_hora": int(c["max_por_hora"]) if c.get("max_por_hora") is not None else 10, "repetir_depois_horas": float(c.get("repetir_depois_horas") or 24),
+            "horario": c.get("horario")}
 
 
 def _arquivo_estado() -> Path:
