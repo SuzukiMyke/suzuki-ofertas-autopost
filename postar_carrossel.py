@@ -165,7 +165,7 @@ TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a
                                ["organizador", "caixa organizadora", "prateleira", "potes de armazenamento", "suporte", "sapateira", "cabide"],
                                ["organizador", "organizadora", "prateleira", "caixa", "pote", "suporte", "cesto", "gancho", "cabide", "sapateira", "porta ", "gaveta", "armazen"],
                                ["#organizacaodacasa", "#casaorganizada", "#achadinhos", "#ofertas"],
-                               ["pet", "cão", "cães", "gato", "natal", "fantasia", "som", "alexa", "alaxe", "bluetooth", "jesus", "oratório", "oratorio", "decorativo", "decorativa", "imagem", "santo", "santa", "estátua", "enfeite", "carro", "automotivo", "monitor", "led", "inteligente"])   # evita: caixa de som/Alexa e Jesus passaram por "caixa"/"prateleira" (16/12/2026)
+                               ["pet", "cão", "cães", "gato", "natal", "fantasia", "som", "alexa", "alaxe", "bluetooth", "jesus", "oratório", "oratorio", "decorativo", "decorativa", "imagem", "santo", "santa", "estátua", "enfeite", "carro", "automotivo", "monitor", "led", "inteligente", "galão", "galao", "bebedouro", "celular", "tv", "notebook", "controle remoto"])   # evita: caixa de som/Alexa e Jesus passaram por "caixa"/"prateleira" (16/12/2026)
 TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
                                   ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
                                   ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
@@ -190,7 +190,7 @@ TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da c
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
                                   ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"],
-                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem", "tinta", "pintar", "pintura"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
+                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem", "tinta", "pintar", "pintura", "toalha de banho", "toalhas de banho", "piscina"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
 CATEGORIAS_ACHADOS = [k for k, v in TEMAS.items() if v.get("categoria_achados")]
 for _k in ("ate30", "combo200"):
     TEMAS[_k]["capa_foto"] = True   # capa com foto real rotativa (dono, 09/12/2026)
@@ -510,6 +510,13 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     quando_prev = pl.data_do_post(hora=pl.HORA_CARROSSEL if hora is None else hora)
     tema = tema_do_dia(quando_prev, turno, tema_forcado)
     categorias = categoria_do_dia(quando_prev, turno)   # tema único por categoria: é o tema do dia sem tema sazonal e a reserva quando o sazonal não fecha
+    # o outro carrossel do mesmo dia (10h/18h) já usa um tema: este não repete (dono, 16/12/2026: duas vezes "organizar a casa" no mesmo dia, com itens repetidos)
+    usados = {ag.get("tema") for t in ("", "10h") if t != turno
+              for ag in [pl.ler_dados(pl.caminho_agenda(id_do_post(dia, t)))] if ag and ag.get("status") not in ("rejeitado", "cancelado", "falhou")}
+    if not tema_forcado:
+        categorias = [c for c in categorias if c not in usados]
+        if tema in usados:
+            tema = None
     if not tema:
         tema, categorias = categorias[0], categorias[1:]
     if tema:

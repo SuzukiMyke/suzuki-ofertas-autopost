@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-16 - Dois carrosséis do mesmo dia não repetem tema; casa sem suporte de galão/celular (sessão do Reel)
+- Dono aprovou o de 10h (casa) e reprovou o de 18h: saiu "organizar a casa" de novo, com itens repetidos (cabide infantil) e um suporte de galão de água. Causa: o fallback caiu na mesma categoria do 10h, e o 18h foi gerado antes do 10h entrar nos recentes.
+- `gerar` agora tira dos candidatos o tema do outro carrossel do dia (se não estiver rejeitado/cancelado/falhou); `evita` de casa ganhou galão, bebedouro, celular, TV, notebook, controle remoto.
+
 ## 2026-12-15 - Casa e limpeza mais estritas, e mesmo tipo de item não repete em 7 dias (sessão do Reel)
 - Dono reprovou os carrosséis de 16/12: casa trouxe caixa de som Alexa e um Jesus decorativo (entraram por "caixa"/"prateleira"); limpeza trouxe fita de vedação de carro e refil Oral-B (por "esponja"/"limpa") e um suporte de vassoura já usado em 12/12 com redação diferente.
 - `evita` de `cat_casa` e `cat_limpeza` ampliado (som, bluetooth, decorativo, carro, refil, dental...); `parecido_recente` agora também barra o mesmo TIPO de item (2+ palavras de tipo em comum) nos últimos 7 dias. Os de 16/12 foram reprovados; pet e fitness voltam na rotação.
