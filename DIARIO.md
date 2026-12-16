@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-15 - Casa e limpeza mais estritas, e mesmo tipo de item não repete em 7 dias (sessão do Reel)
+- Dono reprovou os carrosséis de 16/12: casa trouxe caixa de som Alexa e um Jesus decorativo (entraram por "caixa"/"prateleira"); limpeza trouxe fita de vedação de carro e refil Oral-B (por "esponja"/"limpa") e um suporte de vassoura já usado em 12/12 com redação diferente.
+- `evita` de `cat_casa` e `cat_limpeza` ampliado (som, bluetooth, decorativo, carro, refil, dental...); `parecido_recente` agora também barra o mesmo TIPO de item (2+ palavras de tipo em comum) nos últimos 7 dias. Os de 16/12 foram reprovados; pet e fitness voltam na rotação.
+
 ## 2026-12-15 - Filtro de tema: palavra curta só casa como palavra inteira (sessão do Reel)
 - Carrossel de pet de 15/12 18h saiu com "Kit Churrasco Espetos para Air Fryer": a palavra `pet` casava dentro de "es-PET-os". `serve_ao_tema` agora usa palavra inteira (com plural) para palavras de até 4 letras. Teste novo. Pendente: o filtro de fitness deixa passar meias e blusa cropped (`top`, `faixa`, `corda`, `tapete`), e o carrossel de fitness de 15/12 10h saiu com 5 produtos (regra do tema único: menor, mínimo 3). O teste `test_videos.py::...limpeza_apaga` falha por data (não é desta mudança).
 - Também 15/12: o calendário ainda mandava quarta ("até R$ 30") e sexta ("combo R$ 200") às 10h para temas por faixa de preço, que misturam assuntos (prévia de 16/12 saiu com cabelo, balança, ferramenta). Tirei essas duas linhas de `CALENDARIO`: esses dias rodam por categoria. Fitness: sem blusa/cropped/varal/tapete de banheiro.

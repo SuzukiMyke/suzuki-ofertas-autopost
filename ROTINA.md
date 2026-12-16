@@ -22,6 +22,10 @@ desligados, de reserva (só um lugar pode ouvir o Telegram).
 - Custo zero: nada de IA paga aqui sem o dono aprovar o custo antes.
 - Canal do Telegram: por enquanto só o de teste `@SuzukiLab`.
 
+## Edição de uma oferta avulsa para o Instagram
+
+Para escolher um produto do canal, preparar a capa no Canva e montar o Reel com voz e legendas no CapCut, consulte o [fluxo com o exemplo da omeleteira Mondial](conhecimento/2026-12-09-do-telegram-ao-reel.md).
+
 ## Testes manuais
 - `gerar.yml` com a opção `agora` marcada: publica assim que o dono aprovar (cuidado: publica de verdade).
 - Rodar localmente: `python3 postar_dia.py --prever` (só gera a arte para olhar) e `python3 -m pytest tests`.

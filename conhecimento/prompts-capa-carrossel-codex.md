@@ -2,7 +2,7 @@
 
 Criado em 07/12/2026, a pedido do dono, que não gostou da capa atual (carrinho sobre fundo azul + "Ofertas que valem o clique"): "monte alguma coisa nova, me mande um prompt, vou pedir para o codex gerar algo".
 Base: `contexto-redes` (paleta, vocabulário, honestidade) e o estilo de arte que o dono aprovou em 04/12/2026 (fundo azul-marinho com listras de luz, logo no topo, pessoa sorrindo olhando o celular, título em letras 3D brilhantes, faixa amarela "pincelada").
-Anexar sempre `brand/logo-suzuki-ofertas.png` ao pedido. Regra do projeto: **a capa não leva número de produtos** (dono, 06 e 07/12/2026).
+Use a **logo oficial de 09/12/2026** em `brand/logo-suzuki-ofertas.png` (aro metálico, sacola branca e etiqueta vermelha). Ao gerar ou reaproveitar um fundo, reserve espaço para a marca e aplique o PNG original na montagem final. Confira a logo na prévia. Regra do projeto: **a capa não leva número de produtos** (dono, 06 e 07/12/2026).
 
 ## Como usar o resultado
 1. Escolher a melhor variação e salvar em `brand/capas/` (ex.: `capa-nova-1.jpg`, 1080x1350).
@@ -18,7 +18,7 @@ Crie a CAPA de um carrossel de Instagram, formato vertical 4:5 (1080x1350 px), p
 ESTILO: promoção com acabamento de designer, energia alta e limpa. Fundo azul-marinho (#012D6B) com listras diagonais de luz em azul vivo (#034EE7) e vermelho (#F60213), com brilho e profundidade. Paleta fechada: azul-marinho #012D6B, azul vivo #034EE7, vermelho #F60213, amarelo #FEC618 e branco. Nada fora dessa paleta.
 
 COMPOSIÇÃO (de cima para baixo):
-1. No topo, centralizado, o LOGO anexo (logo-suzuki-ofertas.png) exatamente como está, sem redesenhar, com um leve brilho ao redor.
+1. No topo, reserve espaço centralizado para inserir o PNG oficial depois da geração. Entregue essa área livre de símbolos e texto.
 2. No centro, o TÍTULO em letras grossas, em caixa alta, estilo 3D brilhante com contorno e sombra, branco com detalhes em amarelo, em até 3 linhas: "OFERTAS QUE" / "VALEM O" / "CLIQUE". Legível mesmo no celular com brilho baixo.
 3. Atrás ou ao lado do título, uma pessoa sorrindo olhando para o celular (foto realista, pessoa comum, brasileira, roupas casuais), cortada na cintura, em um dos cantos, sem tapar o título. Mão segurando o celular com a tela mostrando um carrinho de compras e etiquetas de desconto em forma de ícones (sem texto legível na tela).
 4. Elementos de oferta flutuando ao redor, em 3D: etiquetas de preço vermelhas, um carrinho de compras, sacolas, estrelinhas e confete dourado. Sem números nem textos nas etiquetas.

@@ -47,9 +47,11 @@ DIAS_SEM_PARECIDO = 7
 
 def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
     """True se já postamos algo do mesmo tipo (títulos parecidos) nos últimos dias."""
-    from ofertas.ranking import _mesmo_produto
+    from ofertas.ranking import _mesmo_produto, _tipo
     corte = (hoje or agora_brt().date()) - timedelta(days=DIAS_SEM_PARECIDO)
-    return any(date.fromisoformat(r["dia"]) >= corte and _mesmo_produto(o, {"titulo": r["titulo"]})
+    tipo_o = _tipo(o["titulo"])
+    # mesmo anúncio OU mesmo tipo de item (2+ palavras de tipo em comum, ex.: "suporte vassoura/rodo" com redação diferente; dono, 15/12/2026)
+    return any(date.fromisoformat(r["dia"]) >= corte and (_mesmo_produto(o, {"titulo": r["titulo"]}) or len(tipo_o & _tipo(r["titulo"])) >= 2)
                for r in recentes)
 
 
