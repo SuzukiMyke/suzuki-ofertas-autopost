@@ -50,5 +50,19 @@
   "pedido_por": "sessao local, a pedido do dono",
   "saida": "[canal] fonte ignorada: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))\n[tema] sem ofertas suficientes para 'cat_limpeza': tentando 'cat_cozinha'\nPrévia enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-15T22:59:45"
+ },
+ {
+  "id": "refazer-beleza-10h-1712",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10",
+   "--tema",
+   "cat_beleza"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-17",
+  "pedido_por": "sessao local, a pedido do dono"
  }
 ]
