@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-17 - Beleza sem tinta de portão nem aroma de ambiente (sessão do Reel)
+- Dono apontou produto equivocado no carrossel de 10h de 17/12 (beleza): "Tinta Direto na Ferrugem Esmalte Sintético Para Portão" entrou por "esmalte"; havia também essências/umidificador de ambiente. `evita` de `cat_beleza` ampliado (tinta, ferrugem, portão, parede, ambiente, difusor...). Carrossel refeito.
+
 ## 2026-12-15 · local (monitor: só das 07:00 às 23:30 e repetido bloqueado por 5 dias)
 - Levantamento dos 4 canais (05 a 15/12, 6.392 posts): cada canal traz 70 a 80% de produtos que os outros não têm; o mesmo produto no mesmo preço volta em outro dia em 3% (Nerd) a 12% (Jersu) dos posts. Nenhum canal desligado.
 - Decidido (dono): o monitor só posta posts que saíram das 07:00 às 23:30 (`horario` no `monitor_canais.json`) e o mesmo produto fica bloqueado por 5 dias (`repetir_depois_horas` 120), salvo se o preço cair. Aviso de cupom esgotado de madrugada não posta, só registra (a regra de 11/12 continua valendo de manhã).

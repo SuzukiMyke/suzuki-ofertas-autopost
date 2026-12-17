@@ -173,7 +173,8 @@ TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "A
 TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e cuidados", "Beleza e cuidados",
                                  ["hidratante", "shampoo", "máscara capilar", "creme para o rosto", "perfume", "esmalte", "kit skincare"],
                                  ["hidratante", "creme", "shampoo", "condicionador", "máscara", "mascara", "sérum", "serum", "sabonete", "perfume", "body", "loção", "locao", "protetor", "esmalte", "batom", "skincare", "capilar", "cabelo", "facial"],
-                                 ["#beleza", "#skincare", "#achadinhos", "#ofertas"], ["pet", "cães", "cão", "gato", "ração"])
+                                 ["#beleza", "#skincare", "#achadinhos", "#ofertas"],
+                                 ["pet", "cães", "cão", "gato", "ração", "tinta", "ferrugem", "portão", "portao", "sintético", "sintetico", "parede", "ambiente", "umidificador", "difusor", "aromatizador", "automotivo", "carro"])   # esmalte sintético p/ portão e aroma de ambiente passaram em beleza (17/12/2026)
 TEMAS["cat_celular"] = _categoria("celular", "pro celular e tecnologia", "pro celular e tecnologia", "Celular e tecnologia",
                                   ["carregador", "cabo usb", "suporte para celular", "fone bluetooth", "capinha", "power bank", "mouse"],
                                   ["carregador", "cabo", "fone", "suporte", "capinha", "película", "pelicula", "power", "usb", "bluetooth", "mouse", "teclado", "caixa de som", "ring light", "hub"],
