@@ -97,3 +97,11 @@ def test_casa_barra_suporte_de_galao_e_de_celular():
     assert not pc.serve_ao_tema({"titulo": "Suporte para Galão de Água 20 litros com Torneira"}, casa)
     assert not pc.serve_ao_tema({"titulo": "Suporte para Celular de Mesa"}, casa)
     assert pc.serve_ao_tema({"titulo": "Suporte De Shampoo Preto Organizador Banheiro"}, casa)
+
+
+def test_beleza_barra_tinta_esmalte_de_portao_e_aroma_de_ambiente():
+    import postar_carrossel as pc
+    b = pc.TEMAS["cat_beleza"]
+    assert not pc.serve_ao_tema({"titulo": "Tinta Direto na Ferrugem Esmalte Sintético Para Portão"}, b)
+    assert not pc.serve_ao_tema({"titulo": "Essências 20ml + Umidificador Aromas para Casa Perfume Ambiente"}, b)
+    assert pc.serve_ao_tema({"titulo": "Esmalte Risque Cremoso Vermelho"}, b)
