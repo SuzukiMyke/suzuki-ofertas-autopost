@@ -183,7 +183,7 @@ TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para 
                               ["coleira", "petisco", "caminha pet", "brinquedo para cachorro", "arranhador", "comedouro", "tapete higiênico"],
                               ["pet", "cão", "cães", "cachorro", "gato", "gatos", "ração", "racao", "coleira", "petisco", "arranhador", "comedouro", "caminha", "antipulgas", "tapete higi"],
                               ["#pet", "#amopets", "#achadinhos", "#ofertas"],
-                              ["natal", "almofada", "decoração", "decoracao", "sofá", "sofa", "enfeite", "humano"])   # almofada de Natal entrou por "ração" dentro de "decoração" (17/12/2026)
+                              ["natal", "almofada", "decoração", "decoracao", "sofá", "sofa", "enfeite", "humano", "petisqueira", "churrasco", "festa", "frios", "servir"])   # almofada de Natal entrou por "ração" dentro de "decoração" (17/12/2026)
 TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
                                   ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
                                   ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete yoga", "tapete de yoga", "tapete de treino", "tapete para treino", "squeeze"],
