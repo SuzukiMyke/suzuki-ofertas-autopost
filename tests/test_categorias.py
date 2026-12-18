@@ -105,3 +105,12 @@ def test_beleza_barra_tinta_esmalte_de_portao_e_aroma_de_ambiente():
     assert not pc.serve_ao_tema({"titulo": "Tinta Direto na Ferrugem Esmalte Sintético Para Portão"}, b)
     assert not pc.serve_ao_tema({"titulo": "Essências 20ml + Umidificador Aromas para Casa Perfume Ambiente"}, b)
     assert pc.serve_ao_tema({"titulo": "Esmalte Risque Cremoso Vermelho"}, b)
+
+
+def test_pet_nao_casa_racao_dentro_de_decoracao():
+    import postar_carrossel as pc
+    pet = pc.TEMAS["cat_pet"]
+    assert not pc.serve_ao_tema({"titulo": "Almofadas Retangular Laço Natal Decoração Super Elegante"}, pet)
+    assert pc.serve_ao_tema({"titulo": "Caminha Pet Redonda Sherpa"}, pet)
+    assert pc.serve_ao_tema({"titulo": "Ração Premium para Cães 10kg"}, pet)
+    assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Gavetas"}, pc.TEMAS["cat_casa"])
