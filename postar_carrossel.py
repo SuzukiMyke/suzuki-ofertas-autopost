@@ -187,7 +187,7 @@ TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para 
 TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
                                   ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
                                   ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete yoga", "tapete de yoga", "tapete de treino", "tapete para treino", "squeeze"],
-                                  ["#treino", "#fitness", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "blusa", "cropped", "vestido", "varal", "camisola"])   # blusa/cropped/varal entraram por "top "/"corda" (15/12/2026)
+                                  ["#treino", "#fitness", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "blusa", "cropped", "vestido", "varal", "camisola", "blusinha", "brinquedo", "laptop", "minigame", "infantil", "frente única", "frente unica", "crianças", "criancas"])   # blusa/cropped/varal entraram por "top "/"corda" (15/12/2026)
 TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da casa", "Limpeza da casa",
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
