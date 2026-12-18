@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-18 - Pet sem almofada de Natal: "ração" não casa dentro de "decoração" (sessão do Reel)
+- Dono reprovou o carrossel de pet das 10h de 18/12: tinha "Almofadas ... Natal Decoração" porque `ração` (tema pet) casava dentro de "deco-RAÇÃO". `serve_ao_tema` agora exige começo de palavra para termos com mais de 4 letras (plural/derivados ainda casam: "organizador" → "organizadores") e `cat_pet` ganhou `evita` (natal, almofada, decoração, sofá, enfeite).
+
 ## 2026-12-17 - Beleza sem tinta de portão nem aroma de ambiente (sessão do Reel)
 - Dono apontou produto equivocado no carrossel de 10h de 17/12 (beleza): "Tinta Direto na Ferrugem Esmalte Sintético Para Portão" entrou por "esmalte"; havia também essências/umidificador de ambiente. `evita` de `cat_beleza` ampliado (tinta, ferrugem, portão, parede, ambiente, difusor...). Carrossel refeito.
 

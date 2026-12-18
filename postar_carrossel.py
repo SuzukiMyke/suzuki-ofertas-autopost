@@ -182,7 +182,8 @@ TEMAS["cat_celular"] = _categoria("celular", "pro celular e tecnologia", "pro ce
 TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para pets",
                               ["coleira", "petisco", "caminha pet", "brinquedo para cachorro", "arranhador", "comedouro", "tapete higiênico"],
                               ["pet", "cão", "cães", "cachorro", "gato", "gatos", "ração", "racao", "coleira", "petisco", "arranhador", "comedouro", "caminha", "antipulgas", "tapete higi"],
-                              ["#pet", "#amopets", "#achadinhos", "#ofertas"])
+                              ["#pet", "#amopets", "#achadinhos", "#ofertas"],
+                              ["natal", "almofada", "decoração", "decoracao", "sofá", "sofa", "enfeite", "humano"])   # almofada de Natal entrou por "ração" dentro de "decoração" (17/12/2026)
 TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
                                   ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
                                   ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete yoga", "tapete de yoga", "tapete de treino", "tapete para treino", "squeeze"],
@@ -350,8 +351,10 @@ def _candidatas(tema_ativo: bool, historico: dict, recentes: list[dict], teto, m
 def _palavra_no_titulo(w: str, titulo: str) -> bool:
     """Palavra curta ('pet', 'gato', 'cão') só vale como palavra inteira, com plural: 'es-PET-os' (kit churrasco) não é pet (dono, 15/12/2026)."""
     w = w.lower()
-    if len(w.strip()) > 4 or w != w.strip():
+    if w != w.strip():
         return w in titulo
+    if len(w) > 4:   # começo de palavra: "ração" não casa dentro de "decoração" (almofada de Natal no carrossel de pet, 17/12/2026); "organizador" ainda casa "organizadores"
+        return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}", titulo) is not None
     return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}s?(?![a-zà-ú0-9])", titulo) is not None
 
 
