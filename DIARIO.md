@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-18 - Pet sem petisqueira de festa (sessão do Reel)
+- Dono reprovou "Kit Petisqueira Barquinha" (travessa de petiscos para churrasco/festa) no carrossel de pet: entrou por "petisco". `evita` de `cat_pet`: petisqueira, churrasco, festa, frios, servir.
+
 ## 2026-12-18 - Pet sem almofada de Natal: "ração" não casa dentro de "decoração" (sessão do Reel)
 - Dono reprovou o carrossel de pet das 10h de 18/12: tinha "Almofadas ... Natal Decoração" porque `ração` (tema pet) casava dentro de "deco-RAÇÃO". `serve_ao_tema` agora exige começo de palavra para termos com mais de 4 letras (plural/derivados ainda casam: "organizador" → "organizadores") e `cat_pet` ganhou `evita` (natal, almofada, decoração, sofá, enfeite).
 

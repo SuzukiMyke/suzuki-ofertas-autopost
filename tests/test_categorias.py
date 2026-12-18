@@ -114,3 +114,18 @@ def test_pet_nao_casa_racao_dentro_de_decoracao():
     assert pc.serve_ao_tema({"titulo": "Caminha Pet Redonda Sherpa"}, pet)
     assert pc.serve_ao_tema({"titulo": "Ração Premium para Cães 10kg"}, pet)
     assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Gavetas"}, pc.TEMAS["cat_casa"])
+
+
+def test_pet_barra_petisqueira_de_festa():
+    import postar_carrossel as pc
+    pet = pc.TEMAS["cat_pet"]
+    assert not pc.serve_ao_tema({"titulo": "5 Unidades vPetisqueira Barquinha Canoa Petiscos Churrasco Festa Frios"}, pet)
+    assert pc.serve_ao_tema({"titulo": "Petisco Natural para Cães 500g"}, pet)
+
+
+def test_fitness_barra_blusinha_e_brinquedo():
+    import postar_carrossel as pc
+    f = pc.TEMAS["cat_fitness"]
+    assert not pc.serve_ao_tema({"titulo": "Blusinha Frente Única Feminina Academia"}, f)
+    assert not pc.serve_ao_tema({"titulo": "Laptop Minigame Notebook brinquedo eletrônico crianças treino"}, f)
+    assert pc.serve_ao_tema({"titulo": "Cordas de Pular Profissionais Academia"}, f)
