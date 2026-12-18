@@ -66,5 +66,19 @@
   "pedido_por": "sessao local, a pedido do dono",
   "saida": "Prévia enviada ao dono. Carrossel 2026-12-17-carrossel-10h com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-17T08:23:33"
+ },
+ {
+  "id": "refazer-pet-10h-1812",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10",
+   "--tema",
+   "cat_pet"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-18",
+  "pedido_por": "sessao local, a pedido do dono"
  }
 ]
