@@ -77,8 +77,10 @@
    "--tema",
    "cat_pet"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-18",
-  "pedido_por": "sessao local, a pedido do dono"
+  "pedido_por": "sessao local, a pedido do dono",
+  "saida": "Prévia enviada ao dono. Carrossel 2026-12-18-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-18T00:09:58"
  }
 ]
