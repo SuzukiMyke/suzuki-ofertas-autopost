@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-19 - Fitness sem pillow top de cama (sessão do Reel)
+- Refazendo o fitness de 19/12 18h (regra do dono: rejeitado = refazer), a prévia trouxe um "Pillow Top ... Anti-escaras Solteiro Casal" (topo de colchão, entrou por "top "/"colchonete"). Barrado antes de o dono ver: `evita` de `cat_fitness` ganhou pillow, escara, casal, solteiro, queen, massageador.
+
 ## 2026-12-19 - Memória de produtos recentes cobre os 7 dias inteiros (sessão do Reel)
 - O carrossel de limpeza de 19/12 (rejeitado) trouxe de novo um suporte de vassouras já usado em 12/12: `titulos_recentes.json` guardava só os últimos 60 títulos (cerca de 4 dias), então a regra de 7 dias sem repetir não via 12/12. Agora guarda 200. Regra nova do dono no CLAUDE.md ("Carrossel rejeitado"): investigar, corrigir, refazer e reenviar sem pedir.
 

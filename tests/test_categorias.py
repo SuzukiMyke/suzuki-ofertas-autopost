@@ -137,3 +137,10 @@ def test_fitness_barra_garrafa_de_azeite_e_mordedor_de_bebe():
     assert not pc.serve_ao_tema({"titulo": "LYOR - Garrafa para Azeite de Vidro com Tampa Plástica 200ml"}, f)
     assert not pc.serve_ao_tema({"titulo": "Kit 6 Peças Mordedor Bebe Sensorial Silicone Chocalho Halter Baby"}, f)
     assert pc.serve_ao_tema({"titulo": "Garrafa Academia Squeeze 1 Litro"}, f)
+
+
+def test_fitness_barra_pillow_top_de_cama():
+    import postar_carrossel as pc
+    f = pc.TEMAS["cat_fitness"]
+    assert not pc.serve_ao_tema({"titulo": "Pillow Top Massageador Colchonete Caixa De Ovo Anti-escaras Solteiro Casal Queen"}, f)
+    assert pc.serve_ao_tema({"titulo": "Colchonete de Academia Yoga Pilates 90x40"}, f)
