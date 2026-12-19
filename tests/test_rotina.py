@@ -48,7 +48,7 @@ def test_nao_repete_produto_parecido():
     novo = {"titulo": "40 Peças / 46 Peças Jogo De Chave Catraca Caixa De Ferramentas"}
     rec = [{"dia": "2026-11-28", "titulo": "Jogo De Chave Catraca 46 Peças Reparo De Carros"}]
     assert pl.parecido_recente(novo, rec, date(2026, 11, 29))
-    assert not pl.parecido_recente(novo, rec, date(2026, 12, 10))                          # já passou a semana
+    assert not pl.parecido_recente(novo, rec, date(2027, 1, 5))                           # já passaram os 30 dias
     assert not pl.parecido_recente({"titulo": "Garrafa Térmica Inox 1 Litro"}, rec, date(2026, 11, 29))
 
 
