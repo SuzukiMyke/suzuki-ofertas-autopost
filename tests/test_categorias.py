@@ -144,3 +144,18 @@ def test_fitness_barra_pillow_top_de_cama():
     f = pc.TEMAS["cat_fitness"]
     assert not pc.serve_ao_tema({"titulo": "Pillow Top Massageador Colchonete Caixa De Ovo Anti-escaras Solteiro Casal Queen"}, f)
     assert pc.serve_ao_tema({"titulo": "Colchonete de Academia Yoga Pilates 90x40"}, f)
+
+
+def test_repeticao_30_dias_mesmo_produto_e_14_dias_mesmo_tipo():
+    import pipeline as pl
+    from datetime import date
+    hoje = date(2026, 12, 19)
+    ovos = {"titulo": "Porta Ovos Geladeira 20 a 30 Ovos Dispenser Rolante 4 Andares"}
+    # mesmo produto 20 dias atrás: ainda barra; 35 dias atrás: libera
+    assert pl.parecido_recente(ovos, [{"dia": "2026-11-29", "titulo": "Porta Ovos 4 Andares Rolante Geladeira Ovos Dispenser"}], hoje=hoje)
+    assert not pl.parecido_recente(ovos, [{"dia": "2026-11-10", "titulo": "Porta Ovos 4 Andares Rolante Geladeira Ovos Dispenser"}], hoje=hoje)
+    # mesmo tipo (redação diferente) barra em 14 dias, libera depois
+    v = {"titulo": "10 Pcs Suporte Organizador De Vassouras E Rodos Mop"}
+    r = "5 Peças Suporte Para Vassouras Rodo Parede"
+    assert pl.parecido_recente(v, [{"dia": "2026-12-10", "titulo": r}], hoje=hoje)
+    assert not pl.parecido_recente(v, [{"dia": "2026-11-25", "titulo": r}], hoje=hoje)

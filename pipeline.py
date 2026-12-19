@@ -42,17 +42,23 @@ def decidir(preco_arte: float, atual: dict | None, tolerancia: float = TOLERANCI
 
 
 # ---------- repetição ----------
-DIAS_SEM_PARECIDO = 7
+DIAS_SEM_PARECIDO = 30       # mesmo produto (anúncio parecido): não repete em 30 dias (dono, 19/12/2026: "não pode ficar repetindo produto em curto prazo")
+DIAS_SEM_MESMO_TIPO = 14     # mesmo TIPO de item (2+ palavras de tipo em comum): não repete em 14 dias
 
 
 def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
     """True se já postamos algo do mesmo tipo (títulos parecidos) nos últimos dias."""
     from ofertas.ranking import _mesmo_produto, _tipo
-    corte = (hoje or agora_brt().date()) - timedelta(days=DIAS_SEM_PARECIDO)
+    hoje = hoje or agora_brt().date()
+    corte, corte_tipo = hoje - timedelta(days=DIAS_SEM_PARECIDO), hoje - timedelta(days=DIAS_SEM_MESMO_TIPO)
     tipo_o = _tipo(o["titulo"])
-    # mesmo anúncio OU mesmo tipo de item (2+ palavras de tipo em comum, ex.: "suporte vassoura/rodo" com redação diferente; dono, 15/12/2026)
-    return any(date.fromisoformat(r["dia"]) >= corte and (_mesmo_produto(o, {"titulo": r["titulo"]}) or len(tipo_o & _tipo(r["titulo"])) >= 2)
-               for r in recentes)
+    for r in recentes:
+        dia = date.fromisoformat(r["dia"])
+        if dia >= corte and _mesmo_produto(o, {"titulo": r["titulo"]}):
+            return True
+        if dia >= corte_tipo and len(tipo_o & _tipo(r["titulo"])) >= 2:
+            return True
+    return False
 
 
 # ---------- datas ----------
