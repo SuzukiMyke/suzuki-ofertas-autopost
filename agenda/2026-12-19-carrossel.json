@@ -3,7 +3,7 @@
  "tipo": "carrossel",
  "dia": "2026-12-19",
  "data_post": "2026-12-19T18:00:00",
- "legenda": "5 achados pra limpeza da casa por R$ 155,36 🔥\n\nLimpeza da casa: Shopee.\n\n1. Espanador de Pó Mop — para tirar poeira de lugares estreitos - R$ 14,70 (-79%)\n2. Mini Máquina de Lavar — para lavar roupas e panos no balde - R$ 25,98 (-57%)\n3. Esfregao Rodo Limpeza — para esfregar e limpar o chão - R$ 27,98 (-52%)\n4. Suporte Inox com 7 — para pendurar vassoura e mop sem furar - R$ 27,80 (-42%)\n5. Kit Escova Sanitária — para limpar o vaso sanitário - R$ 58,90 (-41%)\n\nPreço sujeito a alteração.\n\nComenta QUERO + o número que eu mando o link 📩\nSegue @suzukiofertas pra ver todo dia.\n\n#limpeza #casalimpa #achadinhos #ofertas #shopee",
+ "legenda": "6 achados pra limpeza da casa por R$ 178,35 🔥\n\nLimpeza da casa: Shopee.\n\n1. Espanador de Pó Mop — para tirar poeira de lugares estreitos - R$ 14,70 (-79%)\n2. Mini Máquina de Lavar — para lavar roupas e panos no balde - R$ 25,98 (-57%)\n3. Esfregao Rodo Limpeza — para esfregar e limpar o chão - R$ 27,98 (-52%)\n4. Suporte Inox com 7 — para pendurar vassoura e mop sem furar - R$ 27,80 (-42%)\n5. Kit Escova Sanitária — para limpar o vaso sanitário - R$ 58,90 (-41%)\n6. Kit 3 Capas Vassoura — para limpar o chão com a vassoura - R$ 22,99 (-38%)\n\nPreço sujeito a alteração.\n\nComenta QUERO + o número que eu mando o link 📩\nSegue @suzukiofertas pra ver todo dia.\n\n#limpeza #casalimpa #achadinhos #ofertas #shopee",
  "estilo_titulo": "tema-cat_limpeza",
  "tema": "cat_limpeza",
  "palavra": "QUERO",
@@ -87,6 +87,22 @@
    "link_produto": "https://shopee.com.br/product/1779380294/47813015691",
    "link_afiliado": "https://s.shopee.com.br/5Auw3CBlzc",
    "uso": "para limpar o vaso sanitário"
+  },
+  {
+   "fonte": "shopee",
+   "id": "shopee:44566332448",
+   "titulo": "Kit 3 Capas Vassoura Pano De Chão Multiuso Reutilizável Cores aleatória",
+   "foto": "https://cf.shopee.com.br/file/br-11134207-820m9-ms3i2ghj6kg7de",
+   "loja": "Hiei Importados",
+   "preco": 22.99,
+   "preco_original": 37.08,
+   "desconto_pct": 38.0,
+   "comissao_pct": 3.0,
+   "vendas": 2592,
+   "avaliacao": 4.8,
+   "link_produto": "https://shopee.com.br/product/1504908689/44566332448",
+   "link_afiliado": "https://s.shopee.com.br/2BHKTg17tq",
+   "uso": "para limpar o chão com a vassoura"
   }
  ],
  "urls_imagens": [
@@ -96,15 +112,17 @@
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-04.jpg",
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-05.jpg",
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-06.jpg",
-  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-07.jpg"
+  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-07.jpg",
+  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-08.jpg"
  ],
  "urls_produtos": [
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-02.jpg",
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-03.jpg",
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-04.jpg",
   "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-05.jpg",
-  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-06.jpg"
+  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-06.jpg",
+  "https://raw.githubusercontent.com/SuzukiMyke/suzuki-ofertas-autopost/claude/autopost-dados/posts/2026-12-19-carrossel/slide-07.jpg"
  ],
- "status": "rejeitado",
- "geracao": "2026-12-19T10:59:33"
+ "status": "aguardando",
+ "geracao": "2026-12-19T11:11:39"
 }
