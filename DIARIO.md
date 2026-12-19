@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-19 - Memória de produtos recentes cobre os 7 dias inteiros (sessão do Reel)
+- O carrossel de limpeza de 19/12 (rejeitado) trouxe de novo um suporte de vassouras já usado em 12/12: `titulos_recentes.json` guardava só os últimos 60 títulos (cerca de 4 dias), então a regra de 7 dias sem repetir não via 12/12. Agora guarda 200. Regra nova do dono no CLAUDE.md ("Carrossel rejeitado"): investigar, corrigir, refazer e reenviar sem pedir.
+
 ## 2026-12-19 - Fitness sem garrafa de azeite nem mordedor de bebê (sessão do Reel)
 - Dono reprovou os dois carrosséis de 19/12 (limpeza 10h, fitness 18h). O de fitness trazia garrafa de azeite (entrou por "garrafa") e mordedor de bebê (por "halter"). `evita` de `cat_fitness`: azeite, vidro, mordedor, bebê, baby, chocalho. (Nota: o 10h de 18/12 foi publicado como "natal100", tema misto de presentes, depois que a sessão o marcou rejeitado e o dono tocou em Aprovar na prévia.)
 
