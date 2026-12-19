@@ -159,3 +159,10 @@ def test_repeticao_30_dias_mesmo_produto_e_14_dias_mesmo_tipo():
     r = "5 Peças Suporte Para Vassouras Rodo Parede"
     assert pl.parecido_recente(v, [{"dia": "2026-12-10", "titulo": r}], hoje=hoje)
     assert not pl.parecido_recente(v, [{"dia": "2026-11-25", "titulo": r}], hoje=hoje)
+
+
+def test_casa_barra_sutia_que_casou_por_suporte():
+    import postar_carrossel as pc
+    casa = pc.TEMAS["cat_casa"]
+    assert not pc.serve_ao_tema({"titulo": "Sutiã Top Sem Alça Fecho Frontal Sem fio Suporte alto Perfeito para Conforto Diário"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Moderna Sapateira Multiuso 4 andares"}, casa)
