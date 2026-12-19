@@ -136,5 +136,19 @@
   "pedido_por": "sessao local, a pedido do dono",
   "saida": "Prévia enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-19T11:27:56"
+ },
+ {
+  "id": "refazer-casa-10h-1912-b",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10",
+   "--tema",
+   "cat_casa"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-19",
+  "pedido_por": "sessao local, a pedido do dono (sem repetidos)"
  }
 ]
