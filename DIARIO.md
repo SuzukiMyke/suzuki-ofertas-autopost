@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-19 - Casa: "suporte" solto não vale mais (sessão do Reel)
+- Segunda prévia do refazer casa 20/12 trouxe suporte de disco de corte (ferramenta) e suporte de ventosa para telefone: entraram pela palavra solta "suporte". `exige` de `cat_casa` agora só aceita "suporte" em frases (de parede, de shampoo, porta, de esponja, de papel) e `evita` ganhou telefone, disco, furadeira, adaptador, lixa, infantil.
+
 ## 2026-12-19 - Casa sem sutiã (sessão do Reel)
 - Ao refazer o carrossel de casa de 20/12 (sem repetidos), a prévia trouxe um "Sutiã Top Sem Alça ... Suporte alto": entrou por "suporte". `evita` de `cat_casa` ganhou sutiã, lingerie, calcinha, sem alça, fecho frontal, sem fio. Barrado antes do dono aprovar.
 

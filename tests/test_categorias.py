@@ -166,3 +166,12 @@ def test_casa_barra_sutia_que_casou_por_suporte():
     casa = pc.TEMAS["cat_casa"]
     assert not pc.serve_ao_tema({"titulo": "Sutiã Top Sem Alça Fecho Frontal Sem fio Suporte alto Perfeito para Conforto Diário"}, casa)
     assert pc.serve_ao_tema({"titulo": "Moderna Sapateira Multiuso 4 andares"}, casa)
+
+
+def test_casa_nao_aceita_suporte_solto_de_ferramenta_ou_telefone():
+    import postar_carrossel as pc
+    casa = pc.TEMAS["cat_casa"]
+    assert not pc.serve_ao_tema({"titulo": "Haste Eixo Suporte Adaptador Universal Disco De Corte Furadeira"}, casa)
+    assert not pc.serve_ao_tema({"titulo": "Suporte De Ventosa De Silicone Para Telefone"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Kit 2 Suportes Porta Shampoo Organizador Banheiro"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Suporte de Parede Multifuncional Caixa de Armazenamento"}, casa)
