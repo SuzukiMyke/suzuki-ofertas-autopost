@@ -168,5 +168,19 @@
   "pedido_por": "sessao local, a pedido do dono (sem repetidos)",
   "saida": "[tema] busca 'organizador' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrévia enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 5 produtos aguardando aprovação.",
   "terminado": "2026-12-19T12:34:37"
+ },
+ {
+  "id": "refazer-casa-10h-1912-d",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10",
+   "--tema",
+   "cat_casa"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-19",
+  "pedido_por": "sessao local, a pedido do dono (sem repetidos)"
  }
 ]
