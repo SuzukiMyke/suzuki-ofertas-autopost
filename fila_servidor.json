@@ -179,8 +179,10 @@
    "--tema",
    "cat_casa"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-19",
-  "pedido_por": "sessao local, a pedido do dono (sem repetidos)"
+  "pedido_por": "sessao local, a pedido do dono (sem repetidos)",
+  "saida": "r'}}]\n[tema] busca 'faca de cozinha' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrévia enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-19T12:42:36"
  }
 ]
