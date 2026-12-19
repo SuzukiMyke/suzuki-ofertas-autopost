@@ -131,8 +131,10 @@
    "--tema",
    "cat_casa"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-19",
-  "pedido_por": "sessao local, a pedido do dono"
+  "pedido_por": "sessao local, a pedido do dono",
+  "saida": "Prévia enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-19T11:27:56"
  }
 ]
