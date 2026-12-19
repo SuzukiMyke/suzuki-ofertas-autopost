@@ -120,5 +120,19 @@
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
   "saida": "[tema] sem ofertas suficientes para 'cat_fitness': tentando 'cat_limpeza'\nPrévia enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovação.",
   "terminado": "2026-12-19T10:59:41"
+ },
+ {
+  "id": "refazer-10h-1912-casa",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10",
+   "--tema",
+   "cat_casa"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-19",
+  "pedido_por": "sessao local, a pedido do dono"
  }
 ]
