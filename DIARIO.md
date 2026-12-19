@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-19 - Casa sem sutiã (sessão do Reel)
+- Ao refazer o carrossel de casa de 20/12 (sem repetidos), a prévia trouxe um "Sutiã Top Sem Alça ... Suporte alto": entrou por "suporte". `evita` de `cat_casa` ganhou sutiã, lingerie, calcinha, sem alça, fecho frontal, sem fio. Barrado antes do dono aprovar.
+
 ## 2026-12-19 - Intervalo maior entre produtos repetidos (sessão do Reel)
 - Dono: "não pode ficar repetindo produto em curto prazo, as publicações ficam iguais". O carrossel de casa de 20/12 repetia porta-ovos (16/12, 08/12, 02/12), suporte de shampoo, potes de marmita, ganchos... A memória `titulos_recentes.json` guardava só 60 títulos.
 - Agora: mesmo produto não repete em **30 dias** (`DIAS_SEM_PARECIDO`), mesmo TIPO de item (2+ palavras de tipo) em **14 dias** (`DIAS_SEM_MESMO_TIPO`); a lista guarda até 800 títulos e foi reconstruída a partir das agendas já publicadas/aprovadas dos últimos 30 dias. Efeito esperado: lotes menores em categorias com pouco catálogo (cai para outra categoria única).
