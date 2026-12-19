@@ -129,3 +129,11 @@ def test_fitness_barra_blusinha_e_brinquedo():
     assert not pc.serve_ao_tema({"titulo": "Blusinha Frente Única Feminina Academia"}, f)
     assert not pc.serve_ao_tema({"titulo": "Laptop Minigame Notebook brinquedo eletrônico crianças treino"}, f)
     assert pc.serve_ao_tema({"titulo": "Cordas de Pular Profissionais Academia"}, f)
+
+
+def test_fitness_barra_garrafa_de_azeite_e_mordedor_de_bebe():
+    import postar_carrossel as pc
+    f = pc.TEMAS["cat_fitness"]
+    assert not pc.serve_ao_tema({"titulo": "LYOR - Garrafa para Azeite de Vidro com Tampa Plástica 200ml"}, f)
+    assert not pc.serve_ao_tema({"titulo": "Kit 6 Peças Mordedor Bebe Sensorial Silicone Chocalho Halter Baby"}, f)
+    assert pc.serve_ao_tema({"titulo": "Garrafa Academia Squeeze 1 Litro"}, f)

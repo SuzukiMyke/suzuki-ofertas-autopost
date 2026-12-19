@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-19 - Fitness sem garrafa de azeite nem mordedor de bebê (sessão do Reel)
+- Dono reprovou os dois carrosséis de 19/12 (limpeza 10h, fitness 18h). O de fitness trazia garrafa de azeite (entrou por "garrafa") e mordedor de bebê (por "halter"). `evita` de `cat_fitness`: azeite, vidro, mordedor, bebê, baby, chocalho. (Nota: o 10h de 18/12 foi publicado como "natal100", tema misto de presentes, depois que a sessão o marcou rejeitado e o dono tocou em Aprovar na prévia.)
+
 ## 2026-12-18 - Pet sem petisqueira de festa (sessão do Reel)
 - Dono reprovou "Kit Petisqueira Barquinha" (travessa de petiscos para churrasco/festa) no carrossel de pet: entrou por "petisco". `evita` de `cat_pet`: petisqueira, churrasco, festa, frios, servir.
 
