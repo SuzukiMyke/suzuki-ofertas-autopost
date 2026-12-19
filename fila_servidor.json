@@ -108,5 +108,15 @@
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
   "saida": "Prévia enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovação.",
   "terminado": "2026-12-19T10:54:15"
+ },
+ {
+  "id": "refazer-18h-1912-b",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-19",
+  "pedido_por": "sessao local, regra do dono: rejeitado = refazer"
  }
 ]
