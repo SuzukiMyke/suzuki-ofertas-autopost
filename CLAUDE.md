@@ -55,6 +55,9 @@ estrutura e gancho, nunca para copiar ou reeditar.
 ## Carrossel rejeitado (decidido pelo dono em 19/12/2026)
 Rejeitar significa que o carrossel tem algo errado. A IA, sem o dono pedir: (1) investiga o que está errado (item fora do tema, repetido, foto ruim, tema misto) e por que o filtro deixou passar; (2) corrige o filtro com teste e entrada no `DIARIO.md`; (3) refaz o post (fila do servidor, sem `--tema` fixo quando o calendário já manda categoria; nunca tema misto) e confere item por item; (4) deixa a prévia nova no Telegram para o dono aprovar. Nunca aprovar nem publicar por conta própria. Se o tema do dia não fecha 3 produtos bons, cair para outra categoria única, nunca misturar. Cuidado: prévia antiga no Telegram mantém os botões ativos e valem para o mesmo post; avisar o dono para rejeitar só a mensagem nova.
 
+## Carrossel sempre com 6 itens (decidido pelo dono em 21/12/2026)
+Todo carrossel tem exatamente 6 produtos, de um tema único. Nunca gerar nem enviar para aprovação carrossel com menos (`MINIMO_PRODUTOS = 6`); se nenhuma das 12 categorias fecha 6, não gera e avisa o dono.
+
 ## Hermes Agent (decidido pelo dono em 02/12/2026)
 - O trabalho do projeto é feito no Claude Code. O Hermes Agent (instalado no Windows do dono) serve só como ponte para outros modelos
   (GPT, Gemini etc.): tarefa avulsa ou segunda opinião. Ele lê este CLAUDE.md quando aberto na pasta do projeto.

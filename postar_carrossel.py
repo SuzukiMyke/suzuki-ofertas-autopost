@@ -480,8 +480,8 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
     return escolhidas
 
 
-MINIMO_TEMA_MENOR = 3   # dono (10/12/2026): sem produto para fechar o tema, sai um carrossel menor do mesmo tema (nunca mistura)
-MINIMO_PRODUTOS = 5  # relatório do dono (08/12/2026): tema único, 5 a 6 itens (antes 8, pedido em 07/12).
+MINIMO_TEMA_MENOR = 6   # dono (21/12/2026): "proibido carrossel sem 6 itens daqui pra frente": nada de carrossel menor (antes 3, decisão de 10/12)
+MINIMO_PRODUTOS = 6  # dono (21/12/2026): todo carrossel tem 6 itens, nunca menos (antes 5). Sem 6 produtos em nenhuma das 12 categorias: não gera e avisa.
 # (histórico) # dono, 07/12/2026: "precisa ser no mínimo 8 produtos, não menos que isso" (ele recusava os de 4 e de 6). Menos que isso: não envia para aprovar, avisa.
 
 
