@@ -90,6 +90,7 @@ def main():
                 proxima_ponte = time.time() + vigia_ponte.INTERVALO
                 try:
                     vigia_ponte.registrar()
+                    vigia_ponte.avisar_se_precisa_qr(tg.avisar_dono)   # sessão do WhatsApp caiu: aviso único ao dono (21/12/2026)
                 except Exception as e:   # nunca derruba o servidor
                     log(f"registro da ponte: erro {type(e).__name__}")
             agora = pl.agora_brt()

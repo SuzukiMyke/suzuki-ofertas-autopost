@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Ponte do WhatsApp: LOGOUT às 07:19 e aviso novo ao dono (sessão do Reel)
+- A ponte parou: o WhatsApp desconectou a sessão (`WHATSAPP_DESCONECTADO`, motivo LOGOUT, 07:19 BRT, logo após publicar a mensagem 9033) e a ponte passou a pedir QR; o Docker a religava a cada ~66 s (27 reinícios). Sem falta de disco/memória; `whatsapp-web.js` já está na última versão (1.34.8). Os `ECONNRESET` do Telegram são ruído antigo. Por que o WhatsApp desconectou NÃO está provado (hipóteses: aparelho removido em "Aparelhos conectados", invalidação do WhatsApp para cliente não oficial, celular offline); LOGOUTs anteriores: 06/12 23:40 e 07/12 13:14.
+- Correção de detecção: `vigia_ponte.avisar_se_precisa_qr` manda UM aviso ao dono no Telegram quando a ponte pede QR (repete só após 6 h parada; zera ao reconectar). Antes ninguém era avisado e o dono descobriu sozinho. Reconexão continua exigindo o QR no celular dele.
+
 ## 2026-12-19 - Casa: "suporte" solto não vale mais (sessão do Reel)
 - Segunda prévia do refazer casa 20/12 trouxe suporte de disco de corte (ferramenta) e suporte de ventosa para telefone: entraram pela palavra solta "suporte". `exige` de `cat_casa` agora só aceita "suporte" em frases (de parede, de shampoo, porta, de esponja, de papel) e `evita` ganhou telefone, disco, furadeira, adaptador, lixa, infantil.
 

@@ -108,6 +108,38 @@ def registrar(agora: float | None = None) -> int:
     return len(novos)
 
 
+AVISO_QR = ("⚠️ A ponte do WhatsApp foi desconectada pelo próprio WhatsApp (motivo: LOGOUT) e só volta lendo um QR no celular. "
+            "Os posts continuam sendo gerados e aprovados normalmente, mas NÃO estão indo para o canal do WhatsApp. "
+            "Peça no chat do projeto: \"reconectar a ponte do WhatsApp\" e deixe o celular na mão (Aparelhos conectados > Conectar aparelho).")
+REAVISAR_S = 6 * 3600
+
+
+def avisar_se_precisa_qr(avisar, agora: float | None = None) -> bool:
+    """Se a ponte pede QR (sessão do WhatsApp caiu), avisa o dono UMA vez (de novo só depois de 6 h se seguir parada).
+    Quando o WhatsApp volta (CONNECTED), zera o aviso para o próximo incidente. Devolve True se avisou."""
+    agora = agora or time.time()
+    try:
+        ultimo = json.loads(_arquivo().read_text(encoding="utf-8").splitlines()[-1])
+        quando = time.mktime(time.strptime(ultimo["ts"][:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone
+    except (OSError, ValueError, KeyError, IndexError):
+        return False
+    try:
+        est = json.loads(_estado_arquivo().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        est = {}
+    if ultimo.get("estado") == "WHATSAPP_ESTADO" and ultimo.get("valor") == "CONNECTED":
+        if est.pop("aviso_qr", None) is not None:
+            _estado_arquivo().write_text(json.dumps(est), encoding="utf-8")
+        return False
+    precisa = str(ultimo.get("code", "")).startswith("WHATSAPP_QR_NECESSARIO") and agora - quando < 900
+    if not precisa or agora - float(est.get("aviso_qr", 0)) < REAVISAR_S:
+        return False
+    avisar(AVISO_QR)
+    est["aviso_qr"] = agora
+    _estado_arquivo().write_text(json.dumps(est), encoding="utf-8")
+    return True
+
+
 def resumo(horas: float = 6) -> str:
     """Linha do tempo legível dos últimos N horas (hora de Brasília aproximada: UTC-3)."""
     corte = time.time() - horas * 3600

@@ -30,3 +30,22 @@ def test_registrar_grava_e_nao_repete(tmp_path, monkeypatch):
     assert v.registrar(agora=1796950060) == 0   # nada novo desde a última leitura
     ev = json.loads((tmp_path / "ev.jsonl").read_text().splitlines()[0])
     assert ev["code"] == "X" and ev["ctx"]["reinicios"] == "2" and ev["ctx"]["rede"]["telegram"].startswith("302")
+
+
+def test_avisa_uma_vez_quando_a_ponte_pede_qr_e_zera_ao_reconectar(tmp_path, monkeypatch):
+    import time
+    monkeypatch.setenv("VIGIA_PONTE_ARQ", str(tmp_path / "ev.jsonl"))
+    agora = time.time()
+    ts = time.strftime("%Y-%m-%dT%H:%M:%S.0Z", time.gmtime(agora - 60))
+    arq = tmp_path / "ev.jsonl"
+    arq.write_text(json.dumps({"ts": ts, "estado": "PARADO", "code": "WHATSAPP_QR_NECESSARIO_SESSAO_LOCAL_NAO_CONFIRMADA"}) + "\n", encoding="utf-8")
+    enviados = []
+    assert v.avisar_se_precisa_qr(enviados.append, agora) is True
+    assert v.avisar_se_precisa_qr(enviados.append, agora + 120) is False   # laço de reinício: não repete o aviso
+    assert len(enviados) == 1 and "QR" in enviados[0]
+    with arq.open("a", encoding="utf-8") as f:   # voltou
+        f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S.0Z", time.gmtime(agora + 200)), "estado": "WHATSAPP_ESTADO", "valor": "CONNECTED"}) + "\n")
+    assert v.avisar_se_precisa_qr(enviados.append, agora + 300) is False
+    with arq.open("a", encoding="utf-8") as f:   # caiu de novo: avisa de novo
+        f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S.0Z", time.gmtime(agora + 400)), "estado": "PARADO", "code": "WHATSAPP_QR_NECESSARIO_X"}) + "\n")
+    assert v.avisar_se_precisa_qr(enviados.append, agora + 420) is True
