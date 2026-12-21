@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 (08:00) - Ponte do WhatsApp religada por QR (sessão do Reel)
+- Dono escaneou o QR (2ª tentativa; a 1ª expirou). `PONTE_ATIVA` às 07:55 BRT, 0 reinícios, publicando de novo (mensagem 9034 em diante), 10 itens pendentes na fila.
+- Detalhe novo: no celular do dono o aparelho da ponte seguia como "conectado" mesmo com o servidor reportando LOGOUT, ou seja, a sessão NÃO foi removida pelo celular; o desencontro ficou do lado do servidor (sessão local do navegador da ponte). Causa raiz ainda não provada. Pendente: apagar a entrada antiga em "Aparelhos conectados"; se cair de novo, o aviso do `vigia_ponte` chega no Telegram do dono.
+
 ## 2026-12-21 - Ponte do WhatsApp: LOGOUT às 07:19 e aviso novo ao dono (sessão do Reel)
 - A ponte parou: o WhatsApp desconectou a sessão (`WHATSAPP_DESCONECTADO`, motivo LOGOUT, 07:19 BRT, logo após publicar a mensagem 9033) e a ponte passou a pedir QR; o Docker a religava a cada ~66 s (27 reinícios). Sem falta de disco/memória; `whatsapp-web.js` já está na última versão (1.34.8). Os `ECONNRESET` do Telegram são ruído antigo. Por que o WhatsApp desconectou NÃO está provado (hipóteses: aparelho removido em "Aparelhos conectados", invalidação do WhatsApp para cliente não oficial, celular offline); LOGOUTs anteriores: 06/12 23:40 e 07/12 13:14.
 - Correção de detecção: `vigia_ponte.avisar_se_precisa_qr` manda UM aviso ao dono no Telegram quando a ponte pede QR (repete só após 6 h parada; zera ao reconectar). Antes ninguém era avisado e o dono descobriu sozinho. Reconexão continua exigindo o QR no celular dele.
