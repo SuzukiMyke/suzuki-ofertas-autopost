@@ -198,5 +198,27 @@
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
   "saida": "PI: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\n[tema] sem ofertas suficientes para 'cat_pet': tentando 'cat_fitness'\nPrévia enviada ao dono. Carrossel 2026-12-21-carrossel-10h com 5 produtos aguardando aprovação.",
   "terminado": "2026-12-21T08:35:54"
+ },
+ {
+  "id": "novo-10h-2212",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-21",
+  "pedido_por": "sessao local: hoje nada foi aprovado"
+ },
+ {
+  "id": "novo-18h-2212",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-21",
+  "pedido_por": "sessao local: hoje nada foi aprovado"
  }
 ]
