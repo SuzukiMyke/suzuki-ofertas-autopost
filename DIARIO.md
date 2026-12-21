@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Cinco categorias novas de carrossel (sessão do Reel)
+- Pedido do dono: mais temas para ter mais opções (fitness e limpeza são rasos). Novas: cama e banho, ferramentas e reparos, escritório e estudos, viagem, jardim e varanda (total 12; o rodízio usa todas). Cada uma com `exige`/`evita` ajustados olhando no servidor os produtos reais que a Shopee devolveu (candidatos por categoria: cama e banho 19, ferramentas 34, escritório 61, viagem 38, jardim ~90).
+- Risco: as palavras ainda deixam passar algum item estranho (como aconteceu com as outras categorias); cada carrossel segue passando pela sua aprovação e, se reprovar, a regra "rejeitado = refazer" corrige o filtro. Automóveis ficou de fora (decisão anterior do dono: depois).
+
 ## 2026-12-21 - Carrosséis com menos de 6 produtos: causa era a regra de repetição (sessão do Reel)
 - Medido no servidor (funil por categoria): com a regra "mesmo tipo = 2+ palavras em comum em 14 dias" (PR #225) os candidatos caíram de 63 para 6 em casa e de 39 para 0 em cozinha, mesmo havendo dezenas de produtos bons. Os carrosséis curtos de 15/12 (fitness, 5), 21/12 18h (celular, 5) e 21/12 10h (réveillon, 3) vêm daí e do catálogo raso.
 - Ajuste: tipo exige 3+ palavras em comum (`PALAVRAS_MESMO_TIPO`), mantendo o mesmo produto bloqueado por 30 dias. Candidatos por categoria passam a 19-60 (casa 41, cozinha 24, beleza 60, celular 39, pet 57, fitness 23, limpeza 19).

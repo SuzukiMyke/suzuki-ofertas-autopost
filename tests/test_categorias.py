@@ -184,3 +184,18 @@ def test_tipo_com_so_duas_palavras_em_comum_nao_barra():
     novo = {"titulo": "Suporte De Parede Para Vassouras Rodo"}
     rec = [{"dia": "2026-12-15", "titulo": "Kit Prateleira Banheiro Rodo Vassoura Grande Cozinha"}]
     assert not pl.parecido_recente(novo, rec, hoje=date(2026, 12, 19))
+
+
+def test_categorias_novas_barram_o_que_nao_combina():
+    import postar_carrossel as pc
+    assert pc.serve_ao_tema({"titulo": "Kit Lencol Extra Macio 400 Fios Micropercal"}, pc.TEMAS["cat_cama_banho"])
+    assert not pc.serve_ao_tema({"titulo": "Travesseiro Encosto Anatômico Pós Cirúrgico"}, pc.TEMAS["cat_cama_banho"])
+    assert pc.serve_ao_tema({"titulo": "Kit De Ferramentas 46 Peças Jogo De Soquetes"}, pc.TEMAS["cat_ferramentas"])
+    assert not pc.serve_ao_tema({"titulo": "Parafina Bronzeadora Morena Efeito Fita Isolante"}, pc.TEMAS["cat_ferramentas"])
+    assert pc.serve_ao_tema({"titulo": "Agenda Executiva 2027 Caderno de Planejamento"}, pc.TEMAS["cat_escritorio"])
+    assert not pc.serve_ao_tema({"titulo": "Caneta Lapis Henna Efeito Microblading Sobrancelhas"}, pc.TEMAS["cat_escritorio"])
+    assert pc.serve_ao_tema({"titulo": "Kit 7 Pecas Bolsa Organizadoras Para Mala Viagem"}, pc.TEMAS["cat_viagem"])
+    assert not pc.serve_ao_tema({"titulo": "Cadeado Bicicleta Corrente Reforçado"}, pc.TEMAS["cat_viagem"])
+    assert pc.serve_ao_tema({"titulo": "Mangueira de Jardim Trançada 3 Camadas"}, pc.TEMAS["cat_jardim"])
+    assert not pc.serve_ao_tema({"titulo": "Torneira de Cozinha Gourmet Mangueira Flexível"}, pc.TEMAS["cat_jardim"])
+    assert len(pc.CATEGORIAS_ACHADOS) == 12

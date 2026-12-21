@@ -203,22 +203,22 @@ TEMAS["cat_ferramentas"] = _categoria("ferramentas", "para ferramentas e reparos
                                       ["chave de fenda", "kit ferramentas", "fita isolante", "trena", "furadeira", "alicate", "parafusadeira"],
                                       ["ferramenta", "chave", "alicate", "martelo", "trena", "furadeira", "parafusadeira", "serra", "fita isolante", "fita veda", "nível", "nivel", "maleta", "lanterna", "cola", "broca"],
                                       ["#ferramentas", "#bricolagem", "#achadinhos", "#ofertas"],
-                                      ["pet", "cães", "cão", "gato", "brinquedo", "infantil", "bebê", "bebe", "boneca", "maquiagem", "cabelo", "unha", "carro", "automotivo", "moto", "bike", "bicicleta", "celular", "fone"])
+                                      ["pet", "cães", "cão", "gato", "brinquedo", "infantil", "bebê", "bebe", "boneca", "maquiagem", "cabelo", "unha", "carro", "automotivo", "moto", "bike", "bicicleta", "celular", "fone", "bronzeadora", "beads", "pixel", "dupla face", "parafina", "sobrancelha", "veda frestas"])
 TEMAS["cat_escritorio"] = _categoria("escritorio", "para escritório e estudos", "pra escritório e estudos", "Escritório e estudos",
                                      ["caderno", "caneta", "agenda", "organizador de mesa", "mouse pad", "suporte notebook", "lápis"],
                                      ["caderno", "caneta", "agenda", "lápis", "lapis", "marca texto", "pasta", "mouse pad", "suporte notebook", "suporte para notebook", "organizador de mesa", "papel", "grampeador", "régua", "regua", "post-it", "planner"],
                                      ["#escritorio", "#papelaria", "#achadinhos", "#ofertas"],
-                                     ["pet", "cães", "cão", "gato", "natal", "sutiã", "papel higiênico", "papel higienico", "papel toalha", "papel de parede", "parede", "infantil", "fantasia", "cabelo", "unha", "carro", "laço", "laco", "lupa", "amplificador", "estilete", "cortadora", "broche", "maquiagem", "joias", "gaveteiro", "cílios"])
+                                     ["pet", "cães", "cão", "gato", "natal", "sutiã", "papel higiênico", "papel higienico", "papel toalha", "papel de parede", "parede", "infantil", "fantasia", "cabelo", "unha", "carro", "laço", "laco", "lupa", "amplificador", "estilete", "cortadora", "broche", "maquiagem", "joias", "gaveteiro", "cílios", "henna", "sobrancelha", "microblading", "papelão", "papelao", "capa agenda", "cartão", "cartao"])
 TEMAS["cat_viagem"] = _categoria("viagem", "pra viagem", "pra viagem", "Viagem",
                                  ["mala de viagem", "mochila", "necessaire", "organizador de mala", "travesseiro de pescoço", "garrafa dobrável", "cadeado"],
                                  ["mala", "mochila", "necessaire", "bagagem", "viagem", "pescoço", "pescoco", "cadeado", "etiqueta de mala", "pochete", "bolsa de viagem"],
                                  ["#viagem", "#malaprontinha", "#achadinhos", "#ofertas"],
-                                 ["pet", "cães", "cão", "gato", "escolar", "infantil", "bebê", "bebe", "natal", "carro", "automotivo", "moto", "notebook", "fantasia", "mochila térmica de entrega", "broche", "alfinete", "badge", "guarda-chuva", "balança", "balanca", "peixe", "cílios", "cilios", "lash", "amostras", "maquiagem"])
+                                 ["pet", "cães", "cão", "gato", "escolar", "infantil", "bebê", "bebe", "natal", "carro", "automotivo", "moto", "notebook", "fantasia", "mochila térmica de entrega", "bicicleta", "bike", "corrente", "broche", "alfinete", "badge", "guarda-chuva", "balança", "balanca", "peixe", "cílios", "cilios", "lash", "amostras", "maquiagem"])
 TEMAS["cat_jardim"] = _categoria("jardim", "pro jardim e varanda", "pro jardim e varanda", "Jardim e varanda",
                                  ["vaso de planta", "mangueira", "regador", "luminária solar", "suporte para vasos", "tesoura de poda", "jardinagem"],
                                  ["vaso", "mangueira", "regador", "jardim", "jardinagem", "planta", "poda", "luminária solar", "luminaria solar", "varanda", "cachepô", "cachepo", "horta", "adubo", "semente"],
                                  ["#jardim", "#plantas", "#achadinhos", "#ofertas"],
-                                 ["pet", "cães", "cão", "gato", "natal", "fantasia", "sanitário", "sanitario", "vaso sanitário", "vaso sanitario", "acessório vaso", "carro", "automotivo", "praia", "artificial", "artificiais", "jiboia", "hera", "sala"])
+                                 ["pet", "cães", "cão", "gato", "natal", "fantasia", "sanitário", "sanitario", "vaso sanitário", "vaso sanitario", "acessório vaso", "carro", "automotivo", "praia", "artificial", "artificiais", "jiboia", "hera", "sala", "torneira", "ducha", "led", "neon", "fita", "higiênica", "higienica", "cozinha", "banheiro"])
 
 CATEGORIAS_ACHADOS = [k for k, v in TEMAS.items() if v.get("categoria_achados")]
 for _k in ("ate30", "combo200"):
