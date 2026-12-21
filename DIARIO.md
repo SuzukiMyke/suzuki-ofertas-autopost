@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 (noite) - Casa sem necessaire (sessão do Reel)
+- Refazendo o 18h de 22/12 (agora com 6 itens obrigatórios) apareceu uma "Necessaire Feminina ... Porta Maquiagem" na categoria casa (entrou por "porta "). `evita` de `cat_casa`: necessaire, maquiagem, feminina, masculina, bolsa.
+
 ## 2026-12-21 - Regra do dono: proibido carrossel sem 6 itens (sessão do Reel)
 - Decisão do dono (21/12/2026): "proibido carrossel sem 6 itens daqui pra frente". `MINIMO_PRODUTOS` e `MINIMO_TEMA_MENOR` agora são 6: o gerador tenta o tema do calendário e, se faltar, as 12 categorias, e se nenhuma fecha 6 produtos NÃO gera carrossel menor: avisa o dono uma vez (mensagem "NÃO foi gerado"). Substitui a decisão de 10/12 (mínimo 3) e a de 08/12 (5 a 6).
 

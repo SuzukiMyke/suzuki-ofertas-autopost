@@ -207,3 +207,10 @@ def test_ferramentas_sem_aplicador_de_botao_e_com_teto_menor():
     assert not pc.serve_ao_tema({"titulo": "Alicate Aplicador com 160 Botões de Pressão de Metal, Kit para Roupas"}, f)
     assert pc.serve_ao_tema({"titulo": "Alicate Universal Titanium Descascador Crimpador"}, f)
     assert f["max_preco"] == 60
+
+
+def test_casa_barra_necessaire_de_maquiagem():
+    import postar_carrossel as pc
+    casa = pc.TEMAS["cat_casa"]
+    assert not pc.serve_ao_tema({"titulo": "Necessaire Feminina Personalizada com Alça Porta Maquiagem Bolsa Viagem"}, casa)
+    assert pc.serve_ao_tema({"titulo": "Caixa Organizadora 60 Litros Transparente Com Tampa"}, casa)
