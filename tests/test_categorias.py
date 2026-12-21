@@ -86,8 +86,8 @@ def test_casa_e_limpeza_barram_caixa_de_som_jesus_e_fita_de_carro():
 def test_mesmo_tipo_recente_com_redacao_diferente_conta_como_repetido():
     import pipeline as pl
     from datetime import date
-    rec = [{"dia": "2026-12-12", "titulo": "5 Peças Suporte Para Vassouras Rodo Suporte De Parede"}]
-    o = {"titulo": "5 pcs Mop Suporte Vassoura Utensílios Multiuso Organizadores De Vassouras E Rodos"}
+    rec = [{"dia": "2026-12-12", "titulo": "5 pcs Mop Suporte Vassoura Utensílios Organizadores De Vassouras E Rodos"}]
+    o = {"titulo": "10 Pcs Suporte Organizador De Vassouras E Rodos Mop Sem Furar"}
     assert pl.parecido_recente(o, rec, hoje=date(2026, 12, 15))
 
 
@@ -156,9 +156,9 @@ def test_repeticao_30_dias_mesmo_produto_e_14_dias_mesmo_tipo():
     assert not pl.parecido_recente(ovos, [{"dia": "2026-11-10", "titulo": "Porta Ovos 4 Andares Rolante Geladeira Ovos Dispenser"}], hoje=hoje)
     # mesmo tipo (redação diferente) barra em 14 dias, libera depois
     v = {"titulo": "10 Pcs Suporte Organizador De Vassouras E Rodos Mop"}
-    r = "5 Peças Suporte Para Vassouras Rodo Parede"
+    r = "5 pcs Mop Suporte Vassoura Utensílios Multiuso Organizadores De Vassouras E Rodos"
     assert pl.parecido_recente(v, [{"dia": "2026-12-10", "titulo": r}], hoje=hoje)
-    assert not pl.parecido_recente(v, [{"dia": "2026-11-25", "titulo": r}], hoje=hoje)
+    assert not pl.parecido_recente(v, [{"dia": "2026-11-10", "titulo": r}], hoje=hoje)   # passou dos 30 dias
 
 
 def test_casa_barra_sutia_que_casou_por_suporte():
@@ -175,3 +175,12 @@ def test_casa_nao_aceita_suporte_solto_de_ferramenta_ou_telefone():
     assert not pc.serve_ao_tema({"titulo": "Suporte De Ventosa De Silicone Para Telefone"}, casa)
     assert pc.serve_ao_tema({"titulo": "Kit 2 Suportes Porta Shampoo Organizador Banheiro"}, casa)
     assert pc.serve_ao_tema({"titulo": "Suporte de Parede Multifuncional Caixa de Armazenamento"}, casa)
+
+
+def test_tipo_com_so_duas_palavras_em_comum_nao_barra():
+    """Com 2 palavras o catálogo secava (casa 63 -> 6 candidatos); com 3 só bloqueia o mesmo tipo de verdade."""
+    import pipeline as pl
+    from datetime import date
+    novo = {"titulo": "Suporte De Parede Para Vassouras Rodo"}
+    rec = [{"dia": "2026-12-15", "titulo": "Kit Prateleira Banheiro Rodo Vassoura Grande Cozinha"}]
+    assert not pl.parecido_recente(novo, rec, hoje=date(2026, 12, 19))

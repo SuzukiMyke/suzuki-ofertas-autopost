@@ -43,7 +43,8 @@ def decidir(preco_arte: float, atual: dict | None, tolerancia: float = TOLERANCI
 
 # ---------- repetição ----------
 DIAS_SEM_PARECIDO = 30       # mesmo produto (anúncio parecido): não repete em 30 dias (dono, 19/12/2026: "não pode ficar repetindo produto em curto prazo")
-DIAS_SEM_MESMO_TIPO = 14     # mesmo TIPO de item (2+ palavras de tipo em comum): não repete em 14 dias
+DIAS_SEM_MESMO_TIPO = 14     # mesmo TIPO de item (3+ palavras de tipo em comum): não repete em 14 dias
+PALAVRAS_MESMO_TIPO = 3      # com 2 palavras o catálogo secava: casa 63 -> 6, cozinha 51 -> 0 candidatos (medido no servidor em 21/12/2026); com 3 sobram 41 e 24
 
 
 def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
@@ -56,7 +57,7 @@ def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) ->
         dia = date.fromisoformat(r["dia"])
         if dia >= corte and _mesmo_produto(o, {"titulo": r["titulo"]}):
             return True
-        if dia >= corte_tipo and len(tipo_o & _tipo(r["titulo"])) >= 2:
+        if dia >= corte_tipo and len(tipo_o & _tipo(r["titulo"])) >= PALAVRAS_MESMO_TIPO:
             return True
     return False
 
