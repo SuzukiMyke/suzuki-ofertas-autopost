@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Carrosséis com menos de 6 produtos: causa era a regra de repetição (sessão do Reel)
+- Medido no servidor (funil por categoria): com a regra "mesmo tipo = 2+ palavras em comum em 14 dias" (PR #225) os candidatos caíram de 63 para 6 em casa e de 39 para 0 em cozinha, mesmo havendo dezenas de produtos bons. Os carrosséis curtos de 15/12 (fitness, 5), 21/12 18h (celular, 5) e 21/12 10h (réveillon, 3) vêm daí e do catálogo raso.
+- Ajuste: tipo exige 3+ palavras em comum (`PALAVRAS_MESMO_TIPO`), mantendo o mesmo produto bloqueado por 30 dias. Candidatos por categoria passam a 19-60 (casa 41, cozinha 24, beleza 60, celular 39, pet 57, fitness 23, limpeza 19).
+
 ## 2026-12-21 (09:00) - Aviso de QR repetia a cada minuto: corrigido (sessão do Reel)
 - O aviso novo da ponte (PR #228) chegava repetido no Telegram do dono: `registrar` reescrevia o arquivo de estado todo minuto e apagava o marcador "já avisei". Agora o marcador fica em arquivo próprio (`.aviso.json`) e há teste cobrindo o minuto seguinte. Erro meu: o teste anterior não passava pelo `registrar`.
 
