@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Regra do dono: proibido carrossel sem 6 itens (sessão do Reel)
+- Decisão do dono (21/12/2026): "proibido carrossel sem 6 itens daqui pra frente". `MINIMO_PRODUTOS` e `MINIMO_TEMA_MENOR` agora são 6: o gerador tenta o tema do calendário e, se faltar, as 12 categorias, e se nenhuma fecha 6 produtos NÃO gera carrossel menor: avisa o dono uma vez (mensagem "NÃO foi gerado"). Substitui a decisão de 10/12 (mínimo 3) e a de 08/12 (5 a 6).
+
 ## 2026-12-21 (noite) - Ferramentas: sem aplicador de botão e teto de R$ 60 (sessão do Reel)
 - 22/12 10h (escritório, 6 produtos) foi aprovado; 22/12 18h (ferramentas, 5 produtos) foi rejeitado: alicate aplicador de botões de roupa e brocas de vidro no meio de itens de R$ 17-25, mais uma parafusadeira de R$ 99,99. Ferramentas agora tem teto de R$ 60 por item e `evita` botões, costura, roupas, diamantada. Hoje (21/12) nenhum carrossel foi publicado: o de 10h (fitness, 5) e o de 18h (celular, 5) foram rejeitados; os dois de 22/12 saíram já com as regras novas.
 

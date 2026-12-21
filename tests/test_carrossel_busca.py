@@ -97,8 +97,8 @@ def test_menos_de_8_produtos_nao_vai_para_aprovacao_e_avisa_uma_vez(monkeypatch,
     for _ in range(2):                                                                            # o servidor tenta de novo a cada ciclo
         with pytest.raises(SystemExit) as e:
             pc.gerar()
-        assert "mínimo 3" in str(e.value) and "2 ofertas" in str(e.value)
-    assert len(avisos) == 1 and "2 produtos (mínimo 3)" in avisos[0] and "beleza" in avisos[0]    # avisou UMA vez, com o motivo
+        assert "mínimo 6" in str(e.value) and "2 ofertas" in str(e.value)
+    assert len(avisos) == 1 and "2 produtos (mínimo 6)" in avisos[0] and "beleza" in avisos[0]    # avisou UMA vez, com o motivo
 
 
 def test_o_minimo_acompanha_o_pedido_quando_ele_e_menor_que_8(monkeypatch, tmp_path):
@@ -109,5 +109,5 @@ def test_o_minimo_acompanha_o_pedido_quando_ele_e_menor_que_8(monkeypatch, tmp_p
     avisos = []
     monkeypatch.setattr(pc.tg, "avisar_dono", lambda t: avisos.append(t))
     with pytest.raises(SystemExit) as e:
-        pc.gerar(n=5)                                   # --produtos 5: o mínimo vira 5 (não exige 8 de quem pediu 5)
-    assert "mínimo 3" in str(e.value) and "mínimo 3" in avisos[0]
+        pc.gerar(n=5)                                   # --produtos 5: o mínimo vira 5 (não exige 6 de quem pediu 5)
+    assert "mínimo 5" in str(e.value) and "mínimo 5" in avisos[0]
