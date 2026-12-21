@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 (09:00) - Aviso de QR repetia a cada minuto: corrigido (sessão do Reel)
+- O aviso novo da ponte (PR #228) chegava repetido no Telegram do dono: `registrar` reescrevia o arquivo de estado todo minuto e apagava o marcador "já avisei". Agora o marcador fica em arquivo próprio (`.aviso.json`) e há teste cobrindo o minuto seguinte. Erro meu: o teste anterior não passava pelo `registrar`.
+
 ## 2026-12-21 (08:00) - Ponte do WhatsApp religada por QR (sessão do Reel)
 - Dono escaneou o QR (2ª tentativa; a 1ª expirou). `PONTE_ATIVA` às 07:55 BRT, 0 reinícios, publicando de novo (mensagem 9034 em diante), 10 itens pendentes na fila.
 - Detalhe novo: no celular do dono o aparelho da ponte seguia como "conectado" mesmo com o servidor reportando LOGOUT, ou seja, a sessão NÃO foi removida pelo celular; o desencontro ficou do lado do servidor (sessão local do navegador da ponte). Causa raiz ainda não provada. Pendente: apagar a entrada antiga em "Aparelhos conectados"; se cair de novo, o aviso do `vigia_ponte` chega no Telegram do dono.
