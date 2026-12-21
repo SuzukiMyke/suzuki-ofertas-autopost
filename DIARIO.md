@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 (noite) - Ferramentas: sem aplicador de botão e teto de R$ 60 (sessão do Reel)
+- 22/12 10h (escritório, 6 produtos) foi aprovado; 22/12 18h (ferramentas, 5 produtos) foi rejeitado: alicate aplicador de botões de roupa e brocas de vidro no meio de itens de R$ 17-25, mais uma parafusadeira de R$ 99,99. Ferramentas agora tem teto de R$ 60 por item e `evita` botões, costura, roupas, diamantada. Hoje (21/12) nenhum carrossel foi publicado: o de 10h (fitness, 5) e o de 18h (celular, 5) foram rejeitados; os dois de 22/12 saíram já com as regras novas.
+
 ## 2026-12-21 - Cinco categorias novas de carrossel (sessão do Reel)
 - Pedido do dono: mais temas para ter mais opções (fitness e limpeza são rasos). Novas: cama e banho, ferramentas e reparos, escritório e estudos, viagem, jardim e varanda (total 12; o rodízio usa todas). Cada uma com `exige`/`evita` ajustados olhando no servidor os produtos reais que a Shopee devolveu (candidatos por categoria: cama e banho 19, ferramentas 34, escritório 61, viagem 38, jardim ~90).
 - Risco: as palavras ainda deixam passar algum item estranho (como aconteceu com as outras categorias); cada carrossel segue passando pela sua aprovação e, se reprovar, a regra "rejeitado = refazer" corrige o filtro. Automóveis ficou de fora (decisão anterior do dono: depois).

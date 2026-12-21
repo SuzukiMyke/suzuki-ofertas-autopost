@@ -203,7 +203,8 @@ TEMAS["cat_ferramentas"] = _categoria("ferramentas", "para ferramentas e reparos
                                       ["chave de fenda", "kit ferramentas", "fita isolante", "trena", "furadeira", "alicate", "parafusadeira"],
                                       ["ferramenta", "chave", "alicate", "martelo", "trena", "furadeira", "parafusadeira", "serra", "fita isolante", "fita veda", "nível", "nivel", "maleta", "lanterna", "cola", "broca"],
                                       ["#ferramentas", "#bricolagem", "#achadinhos", "#ofertas"],
-                                      ["pet", "cães", "cão", "gato", "brinquedo", "infantil", "bebê", "bebe", "boneca", "maquiagem", "cabelo", "unha", "carro", "automotivo", "moto", "bike", "bicicleta", "celular", "fone", "bronzeadora", "beads", "pixel", "dupla face", "parafina", "sobrancelha", "veda frestas"])
+                                      ["pet", "cães", "cão", "gato", "brinquedo", "infantil", "bebê", "bebe", "boneca", "maquiagem", "cabelo", "unha", "carro", "automotivo", "moto", "bike", "bicicleta", "celular", "fone", "bronzeadora", "beads", "pixel", "dupla face", "parafina", "sobrancelha", "veda frestas", "botões", "botoes", "costura", "roupas", "camisa", "diamantada", "copo"])
+TEMAS["cat_ferramentas"]["max_preco"] = 60   # sem parafusadeira de R$ 99 no meio de itens de R$ 17-25 (dono rejeitou o de 22/12 18h)
 TEMAS["cat_escritorio"] = _categoria("escritorio", "para escritório e estudos", "pra escritório e estudos", "Escritório e estudos",
                                      ["caderno", "caneta", "agenda", "organizador de mesa", "mouse pad", "suporte notebook", "lápis"],
                                      ["caderno", "caneta", "agenda", "lápis", "lapis", "marca texto", "pasta", "mouse pad", "suporte notebook", "suporte para notebook", "organizador de mesa", "papel", "grampeador", "régua", "regua", "post-it", "planner"],

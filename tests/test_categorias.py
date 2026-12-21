@@ -199,3 +199,11 @@ def test_categorias_novas_barram_o_que_nao_combina():
     assert pc.serve_ao_tema({"titulo": "Mangueira de Jardim Trançada 3 Camadas"}, pc.TEMAS["cat_jardim"])
     assert not pc.serve_ao_tema({"titulo": "Torneira de Cozinha Gourmet Mangueira Flexível"}, pc.TEMAS["cat_jardim"])
     assert len(pc.CATEGORIAS_ACHADOS) == 12
+
+
+def test_ferramentas_sem_aplicador_de_botao_e_com_teto_menor():
+    import postar_carrossel as pc
+    f = pc.TEMAS["cat_ferramentas"]
+    assert not pc.serve_ao_tema({"titulo": "Alicate Aplicador com 160 Botões de Pressão de Metal, Kit para Roupas"}, f)
+    assert pc.serve_ao_tema({"titulo": "Alicate Universal Titanium Descascador Crimpador"}, f)
+    assert f["max_preco"] == 60
