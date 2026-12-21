@@ -32,6 +32,11 @@ def _estado_arquivo() -> Path:
     return _arquivo().with_suffix(".estado.json")
 
 
+def _aviso_arquivo() -> Path:
+    """Estado do aviso de QR em arquivo PRÓPRIO: `registrar` reescreve o estado principal a cada minuto e apagava o marcador (aviso repetido, 21/12/2026)."""
+    return _arquivo().with_suffix(".aviso.json")
+
+
 def interpretar(linha: str) -> dict | None:
     """Uma linha de `docker logs -t` -> evento enxuto, ou None se for rotina (publicação, fila, etc.)."""
     ts, _, resto = linha.partition(" ")
@@ -124,19 +129,19 @@ def avisar_se_precisa_qr(avisar, agora: float | None = None) -> bool:
     except (OSError, ValueError, KeyError, IndexError):
         return False
     try:
-        est = json.loads(_estado_arquivo().read_text(encoding="utf-8"))
+        est = json.loads(_aviso_arquivo().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         est = {}
     if ultimo.get("estado") == "WHATSAPP_ESTADO" and ultimo.get("valor") == "CONNECTED":
         if est.pop("aviso_qr", None) is not None:
-            _estado_arquivo().write_text(json.dumps(est), encoding="utf-8")
+            _aviso_arquivo().write_text(json.dumps(est), encoding="utf-8")
         return False
     precisa = str(ultimo.get("code", "")).startswith("WHATSAPP_QR_NECESSARIO") and agora - quando < 900
     if not precisa or agora - float(est.get("aviso_qr", 0)) < REAVISAR_S:
         return False
     avisar(AVISO_QR)
     est["aviso_qr"] = agora
-    _estado_arquivo().write_text(json.dumps(est), encoding="utf-8")
+    _aviso_arquivo().write_text(json.dumps(est), encoding="utf-8")
     return True
 
 

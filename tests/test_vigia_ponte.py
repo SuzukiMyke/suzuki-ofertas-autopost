@@ -49,3 +49,18 @@ def test_avisa_uma_vez_quando_a_ponte_pede_qr_e_zera_ao_reconectar(tmp_path, mon
     with arq.open("a", encoding="utf-8") as f:   # caiu de novo: avisa de novo
         f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S.0Z", time.gmtime(agora + 400)), "estado": "PARADO", "code": "WHATSAPP_QR_NECESSARIO_X"}) + "\n")
     assert v.avisar_se_precisa_qr(enviados.append, agora + 420) is True
+
+
+def test_aviso_de_qr_sobrevive_ao_registrar_do_minuto_seguinte(tmp_path, monkeypatch):
+    """Bug de 21/12: `registrar` reescrevia o estado e o aviso de QR era repetido a cada minuto."""
+    import time
+    monkeypatch.setenv("VIGIA_PONTE_ARQ", str(tmp_path / "ev.jsonl"))
+    agora = time.time()
+    ts = time.strftime("%Y-%m-%dT%H:%M:%S.0Z", time.gmtime(agora - 30))
+    (tmp_path / "ev.jsonl").write_text(json.dumps({"ts": ts, "estado": "PARADO", "code": "WHATSAPP_QR_NECESSARIO_X"}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(v, "_docker", lambda *a, **k: "")
+    enviados = []
+    assert v.avisar_se_precisa_qr(enviados.append, agora) is True
+    v.registrar(agora=agora + 60)   # o registro do minuto seguinte reescreve o estado principal
+    assert v.avisar_se_precisa_qr(enviados.append, agora + 70) is False
+    assert len(enviados) == 1
