@@ -219,8 +219,10 @@
    "--hora",
    "18"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-21",
-  "pedido_por": "sessao local: hoje nada foi aprovado"
+  "pedido_por": "sessao local: hoje nada foi aprovado",
+  "saida": "Prévia enviada ao dono. Carrossel 2026-12-22-carrossel com 5 produtos aguardando aprovação.",
+  "terminado": "2026-12-21T18:35:04"
  }
 ]
