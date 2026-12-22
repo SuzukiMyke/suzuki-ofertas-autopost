@@ -7,7 +7,6 @@ from pathlib import Path
 
 SELO = Path(__file__).resolve().parent.parent / "brand" / "marca-instagram.png"
 LARGURA = 0.25        # parte da largura da foto
-OPACIDADE = 0.80      # um pouco transparente
 MARGEM = 0.02         # das laterais
 MARGEM_ALTURA = 0.10  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
 LADO_MINIMO = 800     # foto menor que isso é ampliada, para o @ continuar legível
@@ -50,7 +49,6 @@ def aplicar(foto):
         larg = round(base.width * LARGURA)
         alt = round(larg * selo.height / selo.width)
         selo = selo.resize((larg, alt), Image.LANCZOS)
-        selo.putalpha(selo.getchannel("A").point(lambda a: round(a * OPACIDADE)))
         base.paste(selo, _canto(base, larg, alt, round(base.width * MARGEM), round(base.height * MARGEM_ALTURA)), selo)
         pasta = Path(tempfile.gettempdir()) / "suzuki-marca"
         pasta.mkdir(exist_ok=True)
