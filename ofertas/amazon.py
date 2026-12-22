@@ -99,6 +99,10 @@ _ASIN = re.compile(r"/(?:dp|gp/product|gp/aw/d|d)/([A-Z0-9]{10})(?:[/?#]|$)")
 SITESTRIPE = "https://www.amazon.com.br/associates/sitestripe/getShortUrl"
 
 
+class SemElegibilidade(RuntimeError):
+    """A Amazon recusou a consulta porque a conta não está elegível (menos de 10 vendas em 30 dias, pela regra dela)."""
+
+
 def buscar_por_asin(asin: str) -> dict | None:
     """Preço, título e foto atuais de um produto (getItems da Creators API)."""
     corpo = {"itemIds": [asin], "itemIdType": "ASIN", "marketplace": MARKETPLACE,
@@ -106,6 +110,8 @@ def buscar_por_asin(asin: str) -> dict | None:
     try:
         r = requests.post(API.replace("searchItems", "getItems"), timeout=30, json=corpo, headers={
             "Authorization": f"Bearer {_pegar_token()}", "Content-Type": "application/json", "x-marketplace": MARKETPLACE})
+        if r.status_code == 403 and "AssociateNotEligible" in r.text:
+            raise SemElegibilidade("Amazon: a conta não está elegível para consultar o produto")
         r.raise_for_status()
         itens = (r.json().get("itemsResult") or {}).get("items") or []
     except (requests.RequestException, ValueError) as e:
@@ -256,16 +262,27 @@ def converter(url: str) -> dict:
         raise ValueError("não achei o código do produto (ASIN) nesse link da Amazon")
     if not configurada():
         raise RuntimeError("Amazon: faltam as chaves da Creators API no servidor")
-    o = buscar_por_asin(m.group(1))
+    try:
+        o = buscar_por_asin(m.group(1))
+    except SemElegibilidade:
+        # plano B (dono, 22/12/2026): sem a consulta, vale o que o outro canal postou (preço, nome e foto), com o NOSSO link
+        o = {"fonte": "amazon", "id": f"amazon:{m.group(1)}", "titulo": None, "foto": None, "loja": "Amazon", "preco": None,
+             "preco_original": None, "confia_no_post": True}
+        return _com_nosso_link(o, f"https://www.amazon.com.br/dp/{m.group(1)}?tag={os.environ['AMAZON_PARTNER_TAG']}", m.group(1))
     if not o:
         raise ValueError("a Amazon não devolveu esse produto (indisponível ou sem estoque novo)")
     pix = preco_pix(m.group(1), o["preco"])
     if pix:   # a API só tem o preço cheio; o do Pix vem da página pública do produto
         o.update({"preco": pix, "pix": True, "preco_outros": o["preco"]})
-    curto = link_curto(o["link_afiliado"])
+    return _com_nosso_link(o, o["link_afiliado"], m.group(1))
+
+
+def _com_nosso_link(o: dict, url_longa: str, asin: str) -> dict:
+    """Põe no produto o NOSSO link: curto quando possível; senão o limpo com a nossa tag."""
+    curto = link_curto(url_longa)
     o["link_curto_ok"] = bool(curto)
     # sem a sessão da SiteStripe: link limpo do produto com a nossa tag (metade do tamanho e não depende de sessão)
-    o["link_afiliado"] = curto or f"https://www.amazon.com.br/dp/{m.group(1)}?tag={os.environ['AMAZON_PARTNER_TAG']}"
+    o["link_afiliado"] = curto or f"https://www.amazon.com.br/dp/{asin}?tag={os.environ['AMAZON_PARTNER_TAG']}"
     return o
 
 

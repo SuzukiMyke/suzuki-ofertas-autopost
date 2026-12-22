@@ -452,3 +452,21 @@ def test_produto_repetido_so_reposta_se_o_preco_do_post_for_menor(bot, monkeypat
     assert post("70,00") == "postado"           # mais barato que o último post: reposta
     assert post("80,00") == "repetido"          # mais caro que o último
     assert len(bot["canal"]) == 2
+
+
+def test_amazon_sem_consulta_posta_com_o_preco_do_outro_canal(bot, monkeypatch):
+    """A Amazon recusa a consulta (conta não elegível): vale o preço do post, sem SIM, com o nosso link (dono, 22/12/2026)."""
+    for v in ("AMAZON_CREATORS_CREDENTIAL_ID", "AMAZON_CREATORS_CREDENTIAL_SECRET", "AMAZON_PARTNER_TAG"):
+        monkeypatch.setenv(v, "nossa-20")
+
+    def recusa(asin):
+        raise amazon.SemElegibilidade("não elegível")
+    monkeypatch.setattr(amazon, "buscar_por_asin", recusa)
+    monkeypatch.setattr(amazon, "link_curto", lambda url: None)
+    post = "Fone Bluetooth X\n\nDe R$ 199,90\nPor R$ 89,90\n\nhttps://www.amazon.com.br/dp/B0F1N79TYM?tag=outro-20"
+    assert encaminhar.processar({"text": post}) == "postado"
+    texto = bot["canal"][0][1]
+    assert "Fone Bluetooth X" in texto and "Por R$ 89,90" in texto
+    assert "https://www.amazon.com.br/dp/B0F1N79TYM?tag=nossa-20" in texto and "outro-20" not in texto
+    assert bot["sim_nao"] == []
+    assert encaminhar.processar({"text": "Fone\nhttps://www.amazon.com.br/dp/B0F1N79TYM"}) == "sem preço"
