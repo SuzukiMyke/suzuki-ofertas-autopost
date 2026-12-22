@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from artes import render
 from artes.legenda import legenda_carrossel, legenda_oferta
 from artes.render import AVISO, H, W, arte_capa, arte_final, arte_oferta, reais
 from PIL import Image
@@ -5,6 +8,10 @@ from PIL import Image
 OFERTA = {"titulo": "Fone Bluetooth - Sem Fio", "preco": 42.89, "preco_original": 194.95,
           "desconto_pct": 78.0, "link_afiliado": "https://s.shopee.com.br/abc"}
 TAGS = ["#achadinhos", "#ofertas", "#promoção"]
+
+# A fonte do servidor é do Linux; no Windows o teste usa a Arial Bold, que tem as mesmas medidas.
+if not Path(render.TEXTO).exists():
+    render.TEXTO = "C:/Windows/Fonts/arialbd.ttf"
 
 
 def test_formato_preco():
