@@ -9,7 +9,7 @@ SELO = Path(__file__).resolve().parent.parent / "brand" / "marca-instagram.png"
 LARGURA = 0.25        # parte da largura da foto
 MARGEM = 0.02         # das laterais
 MARGEM_ALTURA = 0.10  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
-LADO_MINIMO = 800     # foto menor que isso é ampliada, para o @ continuar legível
+LADO_MINIMO = 1280    # foto menor que isso é ampliada (1280 é o que o Telegram mostra), para a marca não perder nitidez no zoom
 
 
 def _abrir(foto):
@@ -53,7 +53,7 @@ def aplicar(foto):
         pasta = Path(tempfile.gettempdir()) / "suzuki-marca"
         pasta.mkdir(exist_ok=True)
         saida = pasta / f"{hashlib.sha1(str(foto).encode()).hexdigest()[:16]}.jpg"
-        base.save(saida, "JPEG", quality=93)
+        base.save(saida, "JPEG", quality=95, subsampling=0)
         return str(saida)
     except Exception:
         return foto
