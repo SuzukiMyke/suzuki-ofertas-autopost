@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Prévia do Reel do fone no Telegram, aguardando Aprovar (chat dos Reels)
+- PR 238 mesclado com o ok do dono; prévia enviada pelo servidor (preço R$ 22,99 e vídeo aceitos no teste). Agenda `2026-12-23-reel`, sai 23/12 às 19h só se o dono tocar em Aprovar. Conferir quarta se publicou.
+
 ## 2026-12-21 - Primeiro Reel aprovado: fone OWS, quarta 23/12 às 19h (chat dos Reels)
 - Dono aprovou o vídeo pronto (`FONE_exato_final_v8`, 8 s, 1080x1920, mãos com o fone, voz feminina, "Chuta quanto custa esse fone Bluetooth" / "R$ 22,99!" / "Comenta QUERO"). Cópia e legenda só no PC: `saida/reels/2026-12-23-fone-ows/`. Ainda NÃO agendado nem publicado.
 - Decidido (dono): 3 Reels por semana, seg/qua/sex 19h; vídeo só da foto exata do anúncio; só postar se o link existir e o preço bater no dia.
