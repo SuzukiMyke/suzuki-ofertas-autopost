@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - Repos antigos Dados, Fotos e Docs arquivados (chat geral e servidor)
+- A pedido do dono: `SuzukiOfertas-Instagram-Dados`, `-Fotos` e `-Docs` arquivados no GitHub (só leitura, reversível; nada apagado). Sem referência a eles no código. `-Media` e `suzuki-ofertas-callback` mantidos.
+
 ## 2026-12-22 - PC do dono: dois programas antigos desligados (chat geral e servidor)
 - "API HTTPS Local" desativada a pedido do dono. "Awin Local" desativada depois de a extensão importar o histórico antigo (o dono confirmou que funcionou). Nada apagado; as duas tarefas do Windows podem ser reativadas.
 - A extensão em uso (projeto antigo, fora deste repositório) ganhou "Importar histórico antigo". O autopost não depende de nenhum dos dois.
