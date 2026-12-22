@@ -58,6 +58,24 @@ def _esperar(container: str, espera_max: int = 90):
     raise RuntimeError("Instagram não terminou de processar a mídia a tempo")
 
 
+def _container_reel(url_video: str, legenda: str) -> str:
+    """Cria o container do Reel (marcado como feito com IA) e espera o Instagram processar o vídeo. Ainda não publica."""
+    cont = _chamar("POST", f"{_uid()}/media", media_type="REELS", video_url=url_video, caption=legenda,
+                   share_to_feed="true", is_ai_generated="true")["id"]
+    _esperar(cont, espera_max=300)
+    return cont
+
+
+def testar_reel(url_video: str, legenda: str) -> None:
+    """Só confere se o Instagram aceita o vídeo: o container não é publicado e expira sozinho em 24 h."""
+    _container_reel(url_video, legenda)
+
+
+def publicar_reel(url_video: str, legenda: str) -> dict:
+    midia = _chamar("POST", f"{_uid()}/media_publish", creation_id=_container_reel(url_video, legenda))["id"]
+    return {"id": midia, "link": _chamar("GET", midia, fields="permalink").get("permalink")}
+
+
 LIMITE_CARROSSEL = 20
 
 
