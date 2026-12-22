@@ -57,3 +57,8 @@ def aplicar(foto):
         return str(saida)
     except Exception:
         return foto
+
+
+def apagar(caminho: str) -> None:
+    """Apaga a cópia marcada depois do envio (são centenas por dia)."""
+    Path(caminho).unlink(missing_ok=True)

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import requests
 
+from ofertas import marca
+
 RAIZ = Path(__file__).parent
 CANAL = os.environ.get("TELEGRAM_CANAL", "@SuzukiLab")  # por ora só o de TESTE; o real é @SuzukiOfertas
 LINK_TELEGRAM = "https://t.me/SuzukiOfertas"
@@ -214,6 +216,13 @@ def responder_clique(id_clique, texto):
 
 def publicar_canal(oferta, imagem=None):
     texto = texto_canal(oferta)
+    marcada = marca.aplicar(imagem)
+    if marcada != imagem:   # foto do canal sai com a marca do Instagram (dono, 22/12/2026)
+        try:
+            with open(marcada, "rb") as f:
+                return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto}, {"photo": f})
+        finally:
+            marca.apagar(marcada)
     if imagem and str(imagem).startswith("http"):  # foto por URL pública (ex.: lâmina do carrossel)
         return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto, "photo": str(imagem)})
     if imagem and Path(imagem).exists():
@@ -242,7 +251,16 @@ def publicar_texto_canal(canal, texto, foto=None, responder_a=None):
     dados = {"chat_id": canal}
     if responder_a:
         dados.update({"reply_to_message_id": responder_a, "allow_sending_without_reply": "true"})
-    return _foto_com_legenda(dados, texto, foto)
+    opcoes = [f for f in (foto if isinstance(foto, (list, tuple)) else [foto]) if f]
+    if not opcoes or len(texto) > 1024:
+        return _foto_com_legenda(dados, texto, opcoes)
+    # a primeira opção sai com a marca do Instagram (dono, 22/12/2026); as originais ficam de reserva
+    marcada = marca.aplicar(opcoes[0])
+    try:
+        return _foto_com_legenda(dados, texto, [marcada, *opcoes] if marcada != opcoes[0] else opcoes)
+    finally:
+        if marcada != opcoes[0]:
+            marca.apagar(marcada)
 
 
 def pedir_sim_nao(texto, foto, chave):
