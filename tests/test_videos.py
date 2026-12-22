@@ -105,14 +105,15 @@ def test_relatorio_vai_para_o_repositorio_privado_e_a_limpeza_apaga(tmp_path, mo
     bare, clone = _repo_com_remoto(tmp_path, monkeypatch)
     q = tmp_path / "quadro.jpg"
     q.write_bytes(b"jpg")
+    novo = f"{date.today().isoformat()}-novo"  # data fixa vencia depois de DIAS_GUARDAR
     videos.gravar_privado({"videos/2026-01-01-velho/relatorio.md": "# velho", "videos/2026-01-01-velho/quadro.jpg": q}, "novo")
-    videos.gravar_privado({"videos/2026-11-29-novo/relatorio.md": "# novo"}, "novo2")
+    videos.gravar_privado({f"videos/{novo}/relatorio.md": "# novo"}, "novo2")
     no_remoto = subprocess.run(["git", "-C", str(bare), "ls-tree", "-r", "--name-only", "main"], capture_output=True, text=True).stdout
-    assert "videos/2026-01-01-velho/quadro.jpg" in no_remoto and "videos/2026-11-29-novo/relatorio.md" in no_remoto
-    assert videos.listar_relatorios() == ["2026-01-01-velho", "2026-11-29-novo"]
+    assert "videos/2026-01-01-velho/quadro.jpg" in no_remoto and f"videos/{novo}/relatorio.md" in no_remoto
+    assert videos.listar_relatorios() == ["2026-01-01-velho", novo]
     assert videos.limpar_antigos() == 1
     no_remoto = subprocess.run(["git", "-C", str(bare), "ls-tree", "-r", "--name-only", "main"], capture_output=True, text=True).stdout
-    assert "velho" not in no_remoto and "2026-11-29-novo" in no_remoto
+    assert "velho" not in no_remoto and novo in no_remoto
 
 
 def test_sem_repositorio_privado_configurado_nao_processa_nada(monkeypatch):

@@ -38,7 +38,7 @@ def selo_numero(d, rotulo: str, direita: int, topo: int, tam: int = 92, cor=(246
 
 def nome_exibicao(o: dict, max_palavras: int = 4, max_chars: int = 30) -> str:
     """Nome curto: o que foi escrito à mão em nomes.json; senão, as primeiras palavras inteiras."""
-    escritos = json.loads(NOMES.read_text()) if NOMES.exists() else {}
+    escritos = json.loads(NOMES.read_text(encoding="utf-8")) if NOMES.exists() else {}
     if o.get("nome") or o.get("id") in escritos:
         return o.get("nome") or escritos[o["id"]]
     palavras = nome_curto(o["titulo"]).split()

@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - PC do dono: dois programas antigos desligados (chat geral e servidor)
+- "API HTTPS Local" desativada a pedido do dono. "Awin Local" desativada depois de a extensão importar o histórico antigo (o dono confirmou que funcionou). Nada apagado; as duas tarefas do Windows podem ser reativadas.
+- A extensão em uso (projeto antigo, fora deste repositório) ganhou "Importar histórico antigo". O autopost não depende de nenhum dos dois.
+- Testes agora passam também no Windows (300 de 300): fonte substituta no teste das artes, data do teste de limpeza deixou de ser fixa e `artes/estilos.py` lê `nomes.json` em UTF-8 (no servidor nada muda).
+
 ## 2026-12-22 - Marca d'água do Instagram nas fotos do canal (chat do conversor)
 - Pedido e aprovação do dono (rascunhos no Telegram): todas as fotos postadas no canal (ofertas, cupons, carrossel no canal) saem com o selo `brand/marca-instagram.png` (@suzukiofertas redesenhado, sem transparência, 25% da largura, sempre embaixo à direita e só muda de canto para não tapar o produto, afastado 6% de cima/baixo porque a prévia do celular corta). `ofertas/marca.py`; se falhar, sai a foto original. Fotos ampliadas para 2560 px para não borrar no zoom. As imagens vão junto para o WhatsApp pela ponte: conferir se publica normalmente. Instagram (carrossel/Reel) não muda.
 
