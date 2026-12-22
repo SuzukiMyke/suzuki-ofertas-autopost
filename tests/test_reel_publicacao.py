@@ -1,0 +1,53 @@
+"""Reel pronto: só publica aprovado, com link existente e preço igual ao do vídeo."""
+from datetime import datetime
+
+import aprovar_e_publicar as ap
+import automacao
+import postar_reel
+
+
+def _ag():
+    return {"id": "2026-12-23-reel", "tipo": "reel", "status": "aprovado", "data_post": "2026-12-23T19:00:00",
+            "link": "https://s.shopee.com.br/x", "preco": 22.99, "url_video": "https://x/v.mp4", "legenda": "l"}
+
+
+def _preparar(monkeypatch, preco):
+    avisos = []
+    monkeypatch.setattr(postar_reel.shopee, "converter", lambda link: {"preco": preco})
+    monkeypatch.setattr(ap.pl, "salvar_dados", lambda *a: None)
+    monkeypatch.setattr(ap.tg, "avisar_dono", avisos.append)
+    return avisos
+
+
+def test_preco_igual_libera(monkeypatch):
+    assert not _preparar(monkeypatch, 22.99)
+    assert ap._liberar_reel(_ag(), datetime(2026, 12, 23, 19, 0))
+
+
+def test_preco_diferente_nao_publica_e_avisa(monkeypatch):
+    avisos = _preparar(monkeypatch, 26.99)
+    ag = _ag()
+    assert not ap._liberar_reel(ag, datetime(2026, 12, 23, 19, 0))
+    assert ag["status"] == "falhou" and "26,99" in avisos[0]
+
+
+def test_api_fora_tenta_de_novo_e_desiste_depois_de_2h(monkeypatch):
+    avisos = _preparar(monkeypatch, 22.99)
+
+    def cai(link):
+        raise RuntimeError("System Error")
+    monkeypatch.setattr(postar_reel.shopee, "converter", cai)
+    ag = _ag()
+    assert not ap._liberar_reel(ag, datetime(2026, 12, 23, 19, 5)) and ag["status"] == "aprovado" and not avisos
+    assert not ap._liberar_reel(ag, datetime(2026, 12, 23, 21, 5)) and ag["status"] == "falhou" and avisos
+
+
+def test_fila_so_aceita_previa_de_reel_com_id_valido():
+    assert automacao.comando({"script": "reel", "args": ["--id", "2026-12-23-reel"]})[0] == "postar_reel.py"
+    for ruim in (["--id", "../x"], ["--id"], ["--forcar"], ["--id", "2026-12-23-reel", "--agora"]):
+        assert automacao.comando({"script": "reel", "args": ruim}) is None
+
+
+def test_reel_cancelado_nao_volta(monkeypatch):
+    monkeypatch.setattr(postar_reel.pl, "ler_dados", lambda *a, **k: {"status": "rejeitado"})
+    assert "nada a fazer" in postar_reel.gerar("2026-12-23-reel")

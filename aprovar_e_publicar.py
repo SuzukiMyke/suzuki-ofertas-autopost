@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 import instagram
 import pipeline as pl
+import postar_reel
 import telegram_bot as tg
 from ofertas import encaminhar
 
@@ -51,7 +52,29 @@ def deve_postar_no_canal(o: dict) -> bool:
     return not (o.get("fonte") == "canal" or o.get("ja_no_canal"))
 
 
+ESPERA_PRECO = timedelta(hours=2)   # Reel: por quanto tempo insiste se a API da Shopee estiver fora
+
+
+def _liberar_reel(ag, agora) -> bool:
+    """Reel só sai se o link existe e o preço bate no momento de publicar (dono, 21/12/2026)."""
+    try:
+        motivo = postar_reel.problema_de_preco(ag["link"], ag["preco"])
+    except Exception as e:
+        if agora - datetime.fromisoformat(ag["data_post"]) < ESPERA_PRECO:
+            print(f"[reel] preço não conferido ({type(e).__name__}); tento de novo", flush=True)
+            return False
+        motivo = "não consegui conferir o preço na Shopee por 2 horas"
+    if motivo:
+        ag["status"] = "falhou"
+        pl.salvar_dados({pl.caminho_agenda(ag["id"]): ag}, f"Reel {ag['id']} não publicado")
+        tg.avisar_dono(f"⚠️ NÃO publiquei o Reel {ag['id']}: {motivo}.")
+        return False
+    return True
+
+
 def _publicar(ag):
+    if ag.get("tipo") == "reel":
+        return instagram.publicar_reel(ag["url_video"], ag["legenda"])
     if ag.get("tipo") == "carrossel":
         return instagram.publicar_carrossel(ag["urls_imagens"], ag["legenda"])
     return instagram.publicar_foto(ag["url_imagem"], ag["legenda"])
@@ -63,6 +86,8 @@ def publicar_aprovados():
         ag = pl.ler_dados(pl.caminho_agenda(id_post))
         if not ag or not pl.deve_publicar(ag, agora):
             continue
+        if ag.get("tipo") == "reel" and not _liberar_reel(ag, agora):
+            continue
         try:
             r = _publicar(ag)
         except Exception as e:  # avisa uma vez e para (não repete a cada rodada)
@@ -72,7 +97,7 @@ def publicar_aprovados():
             continue
         ag.update({"status": "publicado", "instagram_id": r["id"], "instagram_link": r["link"]})
         pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Post {id_post} publicado")
-        tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}")
+        tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}" + (f"\n{ag['lembrete']}" if ag.get("lembrete") else ""))
         if ag.get("tipo") == "carrossel":  # os produtos (com link de afiliado) vão para o canal do Telegram
             for o, url in zip(ag["ofertas"], ag["urls_produtos"]):
                 if not deve_postar_no_canal(o):   # já está no canal (veio dele ou o mesmo produto foi postado lá): não repete

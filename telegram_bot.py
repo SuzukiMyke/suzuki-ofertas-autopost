@@ -136,6 +136,17 @@ def pedir_aprovacao_carrossel(id_post, imagem_resumo, quando, titulo, legenda_in
                                      "reply_markup": json.dumps(botoes)}, {"photo": f})
 
 
+def pedir_aprovacao_reel(id_post, video, quando, legenda_instagram, link, aviso=""):
+    """Prévia do Reel (o próprio vídeo) com Aprovar/Cancelar."""
+    topo = f"⚠️ {aviso}\n\n" if aviso else ""
+    texto = f"{topo}🎬 Reel do Instagram — {quando}\n\n📝 Legenda:\n{legenda_instagram}\n\n🔗 {link}\n\nAprovar para publicar?"
+    botoes = {"inline_keyboard": [[{"text": "✅ Aprovar", "callback_data": f"ap:{id_post}"},
+                                   {"text": "❌ Cancelar", "callback_data": f"rj:{id_post}"}]]}
+    with open(video, "rb") as f:
+        return _chamar("sendVideo", {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "caption": texto[:1000],
+                                     "supports_streaming": "true", "reply_markup": json.dumps(botoes)}, {"video": f})
+
+
 def enviar_video(caminho, legenda=""):
     """Manda um vídeo ao dono (prévia de Reel). Não publica nada."""
     with open(caminho, "rb") as f:
