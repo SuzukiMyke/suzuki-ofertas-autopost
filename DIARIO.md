@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - Link curto da Amazon: renovação pelo painel NÃO resolveu; ponte piscou (chat geral e servidor)
+- Login novo às ~19h18 caiu às ~19h36 (cerca de 18 min); o passo `renovar` (PR 247) rodou e também recebeu tela de login. Hipótese descartada. Três logins no dia, cada um durou minutos. Posts saem com o link completo. Próxima ideia, não testada: Chromium com tela virtual no contêiner.
+- Ponte Telegram-WhatsApp reiniciou sozinha às 19h34 (saída 0, sem motivo no log) e voltou em ~14 s. Sem post novo no canal depois disso até 19h44. Há 1 post antigo marcado para conferência.
+
 ## 2026-12-22 - Link curto da Amazon caiu de novo ~19h (chat geral e servidor)
 - A sessão restaurada às 18h38 morreu por volta das 18h54, no servidor e no perfil do PC (mesma sessão): a Amazon encerrou o login. Causa NÃO confirmada; o painel de associado no Chrome do dono segue logado e sem aviso visível. Posts saem com o link completo (mesma comissão).
 - O 403 da Creators API é a regra de 10 vendas qualificadas em 30 dias (documentação oficial). Pendente do dono: novo login e decidir se ofertas da Amazon saem com o preço do post, com SIM.
