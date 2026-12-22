@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 (noite) - Repo antigo Instagram-Decisoes arquivado (sessão do Reel)
+- A pedido do dono: `SuzukiOfertas-Instagram-Decisoes` arquivado no GitHub (só leitura, reversível). Tinha apenas README e dados de exemplo; o código atual não o usa.
+
 ## 2026-12-21 (noite) - Casa sem necessaire (sessão do Reel)
 - Refazendo o 18h de 22/12 (agora com 6 itens obrigatórios) apareceu uma "Necessaire Feminina ... Porta Maquiagem" na categoria casa (entrou por "porta "). `evita` de `cat_casa`: necessaire, maquiagem, feminina, masculina, bolsa.
 
