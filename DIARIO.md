@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - Amazon sem consulta de preço: posta com o do outro canal (chat geral e servidor)
+- Pedido do dono: enquanto a Creators API responder `AssociateNotEligible`, a oferta da Amazon sai com preço, nome e foto do post de origem, sem SIM, com o nosso link. Quando a consulta voltar, a conferência volta sozinha. Página pública da Amazon bloqueia o servidor (503), então não dá para conferir por ela.
+
 ## 2026-12-22 - Link curto da Amazon: renovação pelo painel NÃO resolveu; ponte piscou (chat geral e servidor)
 - Login novo às ~19h18 caiu às ~19h36 (cerca de 18 min); o passo `renovar` (PR 247) rodou e também recebeu tela de login. Hipótese descartada. Três logins no dia, cada um durou minutos. Posts saem com o link completo. Próxima ideia, não testada: Chromium com tela virtual no contêiner.
 - Ponte Telegram-WhatsApp reiniciou sozinha às 19h34 (saída 0, sem motivo no log) e voltou em ~14 s. Sem post novo no canal depois disso até 19h44. Há 1 post antigo marcado para conferência.
