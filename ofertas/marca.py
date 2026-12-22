@@ -6,8 +6,10 @@ import tempfile
 from pathlib import Path
 
 SELO = Path(__file__).resolve().parent.parent / "brand" / "marca-instagram.png"
-LARGURA = 0.40        # parte da largura da foto
-MARGEM = 0.02
+LARGURA = 0.25        # parte da largura da foto
+OPACIDADE = 0.80      # um pouco transparente
+MARGEM = 0.02         # das laterais
+MARGEM_ALTURA = 0.10  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
 LADO_MINIMO = 800     # foto menor que isso é ampliada, para o @ continuar legível
 
 
@@ -21,12 +23,12 @@ def _abrir(foto):
     return Image.open(foto)
 
 
-def _canto(base, larg: int, alt: int, m: int) -> tuple[int, int]:
+def _canto(base, larg: int, alt: int, m: int, mv: int) -> tuple[int, int]:
     """O canto com menos detalhe. Os de baixo têm preferência (só perdem se estiverem bem mais cheios)."""
     from PIL import ImageFilter, ImageStat
     bordas = base.convert("L").filter(ImageFilter.FIND_EDGES)
     w, h = base.size
-    cantos = [((w - larg - m, h - alt - m), 1.0), ((m, h - alt - m), 1.0), ((w - larg - m, m), 1.3), ((m, m), 1.3)]
+    cantos = [((w - larg - m, h - alt - mv), 1.0), ((m, h - alt - mv), 1.0), ((w - larg - m, mv), 1.3), ((m, mv), 1.3)]
     def cheio(item):
         (x, y), peso = item
         return (ImageStat.Stat(bordas.crop((x, y, x + larg, y + alt))).mean[0] + 1) * peso
@@ -48,7 +50,8 @@ def aplicar(foto):
         larg = round(base.width * LARGURA)
         alt = round(larg * selo.height / selo.width)
         selo = selo.resize((larg, alt), Image.LANCZOS)
-        base.paste(selo, _canto(base, larg, alt, round(base.width * MARGEM)), selo)
+        selo.putalpha(selo.getchannel("A").point(lambda a: round(a * OPACIDADE)))
+        base.paste(selo, _canto(base, larg, alt, round(base.width * MARGEM), round(base.height * MARGEM_ALTURA)), selo)
         pasta = Path(tempfile.gettempdir()) / "suzuki-marca"
         pasta.mkdir(exist_ok=True)
         saida = pasta / f"{hashlib.sha1(str(foto).encode()).hexdigest()[:16]}.jpg"
