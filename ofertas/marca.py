@@ -1,5 +1,5 @@
 """Marca d'água com o Instagram (@suzukiofertas) nas fotos das postagens (dono, 21/12/2026), para divulgar o perfil.
-Pequena, no canto mais "vazio" da foto, para não cobrir o produto. Se algo falhar, a foto segue sem marca."""
+Pequena, embaixo à direita; só muda de canto para não cobrir o produto. Se algo falhar, a foto segue sem marca."""
 import hashlib
 import io
 import tempfile
@@ -8,6 +8,7 @@ from pathlib import Path
 SELO = Path(__file__).resolve().parent.parent / "brand" / "marca-instagram.png"
 LARGURA = 0.25        # parte da largura da foto
 MARGEM = 0.02         # das laterais
+LIVRE = 0.005         # até 0,5% de contornos o canto conta como sem nada embaixo
 MARGEM_ALTURA = 0.10  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
 LADO_MINIMO = 2560    # foto menor que isso é ampliada (máximo que o Telegram guarda), para a marca não perder nitidez no zoom
 
@@ -23,15 +24,16 @@ def _abrir(foto):
 
 
 def _canto(base, larg: int, alt: int, m: int, mv: int) -> tuple[int, int]:
-    """O canto com menos detalhe. Os de baixo têm preferência (só perdem se estiverem bem mais cheios)."""
-    from PIL import ImageFilter, ImageStat
-    bordas = base.convert("L").filter(ImageFilter.FIND_EDGES)
+    """Sempre embaixo à direita; só muda se ali taparia o produto (dono, 22/12/2026). Aí vale o primeiro canto livre
+    e, se nenhum estiver livre, o que tapa menos."""
+    from PIL import ImageFilter
+    bordas = base.convert("L").filter(ImageFilter.FIND_EDGES).point(lambda v: 255 if v > 30 else 0)
     w, h = base.size
-    cantos = [((w - larg - m, h - alt - mv), 1.0), ((m, h - alt - mv), 1.0), ((w - larg - m, mv), 1.3), ((m, mv), 1.3)]
-    def cheio(item):
-        (x, y), peso = item
-        return (ImageStat.Stat(bordas.crop((x, y, x + larg, y + alt))).mean[0] + 1) * peso
-    return min(cantos, key=cheio)[0]
+    cantos = [(w - larg - m, h - alt - mv), (m, h - alt - mv), (w - larg - m, mv), (m, mv)]
+    def tapado(c):   # parte do canto que tem desenho (contornos)
+        x, y = c
+        return bordas.crop((x, y, x + larg, y + alt)).histogram()[255] / (larg * alt)
+    return next((c for c in cantos if tapado(c) <= LIVRE), None) or min(cantos, key=tapado)
 
 
 def aplicar(foto):

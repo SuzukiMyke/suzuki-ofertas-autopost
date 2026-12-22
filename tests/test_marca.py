@@ -22,3 +22,21 @@ def test_sem_foto_ou_foto_ruim_segue_sem_marca(tmp_path):
     ruim.write_bytes(b"nao e imagem")
     assert marca.aplicar(str(ruim)) == str(ruim)
     assert marca.aplicar(None) is None
+
+
+def test_prefere_embaixo_a_direita_e_so_muda_para_nao_tapar_o_produto(tmp_path):
+    from PIL import ImageDraw
+
+    def onde(produto):
+        base = Image.new("RGB", (1000, 1000), "white")
+        d = ImageDraw.Draw(base)
+        if produto:
+            for x in range(produto[0], produto[2], 8):
+                d.line((x, produto[1], x, produto[3]), fill="black", width=3)
+        x, y = marca._canto(base, 250, 85, 20, 100)
+        return ("baixo" if y > 500 else "cima", "direita" if x > 500 else "esquerda")
+
+    assert onde(None) == ("baixo", "direita")
+    assert onde((200, 200, 600, 900)) == ("baixo", "direita")       # produto longe do canto: não muda
+    assert onde((550, 700, 990, 950)) == ("baixo", "esquerda")      # taparia o produto: vai para o lado livre
+    assert onde((0, 700, 1000, 950)) == ("cima", "direita")
