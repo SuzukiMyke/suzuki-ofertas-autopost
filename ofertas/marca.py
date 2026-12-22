@@ -9,7 +9,7 @@ SELO = Path(__file__).resolve().parent.parent / "brand" / "marca-instagram.png"
 LARGURA = 0.25        # parte da largura da foto
 MARGEM = 0.02         # das laterais
 LIVRE = 0.005         # até 0,5% de contornos o canto conta como sem nada embaixo
-MARGEM_ALTURA = 0.10  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
+MARGEM_ALTURA = 0.06  # de cima e de baixo: o celular corta as bordas da foto na prévia do Telegram (dono, 22/12/2026)
 LADO_MINIMO = 2560    # foto menor que isso é ampliada (máximo que o Telegram guarda), para a marca não perder nitidez no zoom
 
 

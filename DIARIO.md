@@ -4,7 +4,7 @@ Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
 ## 2026-12-22 - Marca d'água do Instagram nas fotos do canal (chat do conversor)
-- Pedido e aprovação do dono (rascunhos no Telegram): todas as fotos postadas no canal (ofertas, cupons, carrossel no canal) saem com o selo `brand/marca-instagram.png` (@suzukiofertas redesenhado, sem transparência, 25% da largura, sempre embaixo à direita e só muda de canto para não tapar o produto, afastado 10% de cima/baixo porque a prévia do celular corta). `ofertas/marca.py`; se falhar, sai a foto original. Fotos ampliadas para 2560 px para não borrar no zoom. As imagens vão junto para o WhatsApp pela ponte: conferir se publica normalmente. Instagram (carrossel/Reel) não muda.
+- Pedido e aprovação do dono (rascunhos no Telegram): todas as fotos postadas no canal (ofertas, cupons, carrossel no canal) saem com o selo `brand/marca-instagram.png` (@suzukiofertas redesenhado, sem transparência, 25% da largura, sempre embaixo à direita e só muda de canto para não tapar o produto, afastado 6% de cima/baixo porque a prévia do celular corta). `ofertas/marca.py`; se falhar, sai a foto original. Fotos ampliadas para 2560 px para não borrar no zoom. As imagens vão junto para o WhatsApp pela ponte: conferir se publica normalmente. Instagram (carrossel/Reel) não muda.
 
 ## 2026-12-21 - Prévia do Reel do fone no Telegram, aguardando Aprovar (chat dos Reels)
 - PR 238 mesclado com o ok do dono; prévia enviada pelo servidor (preço R$ 22,99 e vídeo aceitos no teste). Agenda `2026-12-23-reel`, sai 23/12 às 19h só se o dono tocar em Aprovar. Conferir quarta se publicou.

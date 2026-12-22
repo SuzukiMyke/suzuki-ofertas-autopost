@@ -13,7 +13,7 @@ def test_marca_entra_no_canto_de_baixo_sem_encostar_na_borda(tmp_path):
     assert max(im.size) == marca.LADO_MINIMO
     mancha = im.point(lambda v: 255 if v < 200 else 0).getbbox()
     w, h = im.size
-    assert mancha[1] > h * 0.7 and mancha[3] < h * 0.93 and (mancha[2] - mancha[0]) < w * 0.27
+    assert mancha[1] > h * 0.7 and mancha[3] < h * 0.96 and (mancha[2] - mancha[0]) < w * 0.27
     marca.apagar(saida)
 
 
