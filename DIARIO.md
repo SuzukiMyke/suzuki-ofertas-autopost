@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-21 - Primeiro Reel aprovado: fone OWS, quarta 23/12 às 19h (chat dos Reels)
+- Dono aprovou o vídeo pronto (`FONE_exato_final_v8`, 8 s, 1080x1920, mãos com o fone, voz feminina, "Chuta quanto custa esse fone Bluetooth" / "R$ 22,99!" / "Comenta QUERO"). Cópia e legenda só no PC: `saida/reels/2026-12-23-fone-ows/`. Ainda NÃO agendado nem publicado.
+- Decidido (dono): 3 Reels por semana, seg/qua/sex 19h; vídeo só da foto exata do anúncio; só postar se o link existir e o preço bater no dia.
+- Conferir antes de postar: o vídeo mostra o fone preto e o dono informou preto R$ 26,99 (R$ 22,99 é a variação aleatória). Link e preço no dia 23/12; marcar "Feito com IA"; fixar o comentário à mão.
+- Pendente: os outros 2 Reels da semana (terça 22/12). O fluxo automático de Reel continua desligado.
+
 ## 2026-12-21 (noite) - Repo antigo Instagram-Decisoes arquivado (sessão do Reel)
 - A pedido do dono: `SuzukiOfertas-Instagram-Decisoes` arquivado no GitHub (só leitura, reversível). Tinha apenas README e dados de exemplo; o código atual não o usa.
 
