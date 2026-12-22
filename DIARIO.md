@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - Link curto da Amazon restaurado; consulta de preço recusada pela Amazon (chat geral e servidor)
+- Login do contêiner do link curto caiu (~12h50). O dono entrou de novo no perfil dedicado no PC; login exportado, importado no servidor e arquivo apagado nos dois lados. Teste real: amzn.to com a nossa tag, vigia zerado. Usar o `pc/amazon_curto_pc.py` do repositório (a cópia em `~/.suzuki-amazon-pc/` não tem `exportar`).
+- PENDENTE: a Creators API responde 403 `AssociateNotEligible` (desde pelo menos 11h14 de 22/12), então ofertas da Amazon encaminhadas falham ao consultar preço e foto. O login não resolve; o dono precisa ver a conta de associado. Alternativa possível (não feita): postar com o preço do post, com SIM do dono.
+
 ## 2026-12-22 - Repos antigos Dados, Fotos e Docs arquivados (chat geral e servidor)
 - A pedido do dono: `SuzukiOfertas-Instagram-Dados`, `-Fotos` e `-Docs` arquivados no GitHub (só leitura, reversível; nada apagado). Sem referência a eles no código. `-Media` e `suzuki-ofertas-callback` mantidos.
 
