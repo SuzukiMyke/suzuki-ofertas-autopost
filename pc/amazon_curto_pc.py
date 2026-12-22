@@ -54,6 +54,13 @@ def curto(page, url_longa: str) -> dict:
     return {"ok": True, "curto": c} if isinstance(c, str) and c.startswith("https://") else {"ok": False, "motivo": "sem shortUrl"}
 
 
+def renovar(page) -> None:
+    """Passa pelo painel de associados: a Amazon renova o acesso da SiteStripe ali, sem pedir senha (visto em 22/12/2026)."""
+    page.goto("https://associados.amazon.com.br/home", wait_until="load", timeout=45000)
+    page.wait_for_timeout(3000)   # o painel termina de se autenticar depois de carregar
+    page.goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+
+
 def login() -> None:
     from playwright.sync_api import sync_playwright
     PERFIL.mkdir(parents=True, exist_ok=True)
@@ -144,10 +151,12 @@ def servir() -> None:
                     log(f"recarga periódica falhou ({type(e).__name__}): reabrindo o navegador")
                     reabrir()
             r = None
-            for passo in ("direto", "recarregar", "reabrir"):
+            for passo in ("direto", "recarregar", "renovar", "reabrir"):
                 try:
                     if passo == "recarregar":
                         navegador["page"].goto(SITE + "/", wait_until="domcontentloaded", timeout=45000)
+                    elif passo == "renovar":
+                        renovar(navegador["page"])
                     elif passo == "reabrir":
                         reabrir()
                     r = curto(navegador["page"], url_longa)
@@ -156,7 +165,7 @@ def servir() -> None:
                             log(f"recuperou sozinho no passo '{passo}'")
                         return r
                     log(f"passo '{passo}': {r.get('motivo')}")
-                    if str(r.get("motivo", "")).startswith("sessão caiu") and passo == "recarregar":
+                    if str(r.get("motivo", "")).startswith("sessão caiu") and passo == "renovar":
                         break   # login perdido: reabrir o navegador não adianta (só o comando login resolve)
                 except Exception as e:
                     r = {"ok": False, "motivo": type(e).__name__}
