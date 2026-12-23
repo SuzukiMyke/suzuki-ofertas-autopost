@@ -277,11 +277,8 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
         chave = "shopee:" + hashlib.sha1(texto_novo.encode()).hexdigest()[:10]
         if not cupons.so_novos([{"codigo": chave}]):
             return "cupons da Shopee repetidos"
-        # a imagem é a tela de resgate do próprio site da Shopee, então vale a do post de origem (dono, 05/12/2026), salvo se
-        # tiver logo/@ de outro canal (mesma checagem das ofertas); sem imagem boa, sai só o texto
-        fotos = imagem_post.escolher(_foto_do_post(m), None)
-        try:
-            r = tg.publicar_texto_canal(CANAL, texto_novo, fotos)
+        try:   # sempre a arte do dono, nunca a imagem do post de origem (dono, 23/12/2026)
+            r = tg.publicar_texto_canal(CANAL, texto_novo, [str(cupons.IMAGEM_SHOPEE)])
         except Exception as e:
             avisar(f"❌ Falhou ao postar os cupons da Shopee: {e}")
             return f"erro ao postar cupons da Shopee: {e}"

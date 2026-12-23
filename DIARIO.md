@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-23 - Imagem própria nos posts de cupons da Shopee (pedido do dono; chat geral e servidor)
+- O post de cupons da Shopee sai sempre com `brand/cupom-shopee.jpg` (arte mandada pelo dono), não mais com a imagem do post de origem.
+
 ## 2026-12-23 - Lista dos produtos do carrossel para os Stories do Muse (pedido do dono; chat geral e servidor)
 - A cada carrossel: `stories/stories-<dia>-<10h|18h>.json` na branch de dados (`stories_muse.py`; formato e regras em `conhecimento/stories-muse.md`), com cópia fixa das fotos.
 - O Muse só monta/publica depois do Approve (ele confere `status` e `geracao` na agenda). O gerador não publica Story nenhum.

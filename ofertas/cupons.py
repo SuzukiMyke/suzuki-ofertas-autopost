@@ -14,6 +14,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 LISTA_ML = os.environ.get("ML_LISTA_LINK", "https://mercadolivre.com/sec/2mcy6vv")   # a lista do dono no perfil social do ML
 IMAGEM_ML = RAIZ / "brand" / "cupom-mercado-livre.jpg"                                 # arte "Mercado Livre Cupons" do canal dele
+IMAGEM_SHOPEE = RAIZ / "brand" / "cupom-shopee.jpg"                                     # arte "Shopee Cupons" mandada pelo dono
 SHOPEE_RESGATE = (os.environ.get("SHOPEE_RESGATE_1", "https://s.shopee.com.br/7puBpCvenu"),    # página de cupons da Shopee
                   os.environ.get("SHOPEE_RESGATE_2", "https://s.shopee.com.br/9pgI6u5PzR"))    # espaço tecnologia
 TEMPO_REPETIR = 24 * 3600      # cupom já postado nas últimas 24 h não entra de novo
