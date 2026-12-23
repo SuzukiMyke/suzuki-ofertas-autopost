@@ -19,7 +19,7 @@ from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_c
 from artes.estilos import nome_exibicao
 from artes.original import tem_cenario
 from artes.render import AVISO, baixar_foto
-from ofertas import amazon, awin, canal, shopee, usos
+from ofertas import amazon, awin, canal, shopee, tema_ia, usos
 from reels.roteiro import TETO_ATE
 from ofertas.ranking import (_mesmo_produto, _tipo, mesmo_tipo, carregar_reprovadas, filtrar_e_ranquear, filtrar_fotos,
                              registrar)
@@ -169,7 +169,7 @@ TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a
 TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
                                   ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
                                   ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
-                                  ["#cozinha", "#utilidadesdomesticas", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "boneca", "sabonete", "artesanal", "resina", "vela", "gesso"])
+                                  ["#cozinha", "#utilidadesdomesticas", "#achadinhos", "#ofertas"], ["pet", "cão", "cães", "gato", "natal", "boneca", "sabonete", "artesanal", "resina", "vela", "gesso", "canivete", "lavanderia", "sabão", "amaciante", "gancho de parede"])
 TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e cuidados", "Beleza e cuidados",
                                  ["hidratante", "shampoo", "máscara capilar", "creme para o rosto", "perfume", "esmalte", "kit skincare"],
                                  ["hidratante", "creme", "shampoo", "condicionador", "máscara", "mascara", "sérum", "serum", "sabonete", "perfume", "body", "loção", "locao", "protetor", "esmalte", "batom", "skincare", "capilar", "cabelo", "facial"],
@@ -178,7 +178,8 @@ TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e 
 TEMAS["cat_celular"] = _categoria("celular", "pro celular e tecnologia", "pro celular e tecnologia", "Celular e tecnologia",
                                   ["carregador", "cabo usb", "suporte para celular", "fone bluetooth", "capinha", "power bank", "mouse"],
                                   ["carregador", "cabo", "fone", "suporte", "capinha", "película", "pelicula", "power", "usb", "bluetooth", "mouse", "teclado", "caixa de som", "ring light", "hub"],
-                                  ["#tecnologia", "#acessoriosparacelular", "#achadinhos", "#ofertas"])
+                                  ["#tecnologia", "#acessoriosparacelular", "#achadinhos", "#ofertas"],
+                                  ["massagem", "massageador", "liquidificador"])   # entraram por "USB" (dono rejeitou o de 23/12 10h)
 TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para pets",
                               ["coleira", "petisco", "caminha pet", "brinquedo para cachorro", "arranhador", "comedouro", "tapete higiênico"],
                               ["pet", "cão", "cães", "cachorro", "gato", "gatos", "ração", "racao", "coleira", "petisco", "arranhador", "comedouro", "caminha", "antipulgas", "tapete higi"],
@@ -450,6 +451,13 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         outras = _amazon_do_tema(t, historico, recentes) if t.get("amazon") else []
     else:
         outras = [o for o in _outras_fontes(historico, recentes, cache) if (teto is None or o["preco"] <= teto) and (not t or serve_ao_tema(o, t))]
+    if t and t.get("categoria_achados"):   # o filtro por palavras deixa passar título cheio de termos de busca: o Claude confere o assunto
+        conferidas = tema_ia.do_tema(outras + boas, tema)
+        if conferidas is None:
+            FALHAS.append("conferência do tema pelo Claude (confira item por item)")
+        else:
+            ids = {o["id"] for o in conferidas}
+            outras, boas = [o for o in outras if o["id"] in ids], [o for o in boas if o["id"] in ids]
 
     def montar(pool_outras: list[dict], pool_boas: list[dict]) -> list[dict]:
         escolhidas.clear()
