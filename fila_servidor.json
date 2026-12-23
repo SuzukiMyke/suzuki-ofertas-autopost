@@ -278,6 +278,8 @@
    "--hora",
    "18"
   ],
-  "status": "pendente"
+  "status": "erro",
+  "saida": "TimeoutExpired: Command '['/home/suzuki/suzuki-ofertas-autopost/.venv/bin/python', 'postar_carrossel.py', '--hora', '18']' timed out after 900 seconds",
+  "terminado": "2026-12-22T23:25:24"
  }
 ]
