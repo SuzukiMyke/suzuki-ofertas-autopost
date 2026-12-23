@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 - Amazon do plano B saía sem foto (chat geral e servidor)
+- A imagem do outro canal é barrada quando tem logo ou preço (certo). Sem a API não havia foto da loja: agora a Amazon usa a prévia do link no Telegram, como Magalu e Netshoes.
+- ATENÇÃO (dono): o login do Claude no servidor (filtro de imagem e textos) vence entre 25 e 28/12; renovar com `claude setup-token` antes.
+
 ## 2026-12-22 - Amazon sem consulta de preço: posta com o do outro canal (chat geral e servidor)
 - Pedido do dono: enquanto a Creators API responder `AssociateNotEligible`, a oferta da Amazon sai com preço, nome e foto do post de origem, sem SIM, com o nosso link. Quando a consulta voltar, a conferência volta sozinha. Página pública da Amazon bloqueia o servidor (503), então não dá para conferir por ela.
 
