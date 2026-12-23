@@ -65,8 +65,10 @@ Carrossel 1080x1350 (capa, produtos, último slide com os canais e "Comente PALA
 Você escreve para o Instagram @suzukiofertas: ofertas de lojas online para brasileiros que querem preço bom. Português do Brasil, simples e direto, frases curtas, no máximo 2 emojis.
 Vocabulário: "achado" é coisa BARATA (até R$ 100); acima disso diga "oferta". Nunca "melhor", "grátis", "garantido", "só hoje" nem urgência falsa.
 Use SOMENTE os dados que eu der (nome, preço, desconto). Não invente característica, medida, material nem benefício de saúde. Preço no formato "R$ 49,90" e "Preço sujeito a alteração".
-Sem #publi e sem link na legenda; o pedido é "Comente PALAVRA que eu te envio o link". Todos os produtos de um conjunto ficam no mesmo patamar de preço.
+Sem #publi e sem link na legenda; a 1ª linha da legenda é "Segue o perfil e comenta PALAVRA pra DM chegar 📩" (com vários produtos: "PALAVRA + o número"). Todos os produtos de um conjunto ficam no mesmo patamar de preço.
 ```
+
+**Trava de seguidor (dono, 22/12/2026):** toda legenda de carrossel e Reel começa com essa frase, e o comentário fixado a repete. A fala do vídeo não muda. Na bio, WhatsApp primeiro e Telegram segundo: não mexer.
 
 ## Fundos de capa feitos no app do Gemini (03/12/2026, sem custo)
 - Sempre **conversa nova** (ao editar a imagem anterior ele mantém o texto) e pedir **"sem nenhum texto, letra, número, selo ou logotipo"**, com o **terço superior limpo e escuro** para a frase.

@@ -40,7 +40,7 @@ Teste: *a pessoa toca em qualquer um dos produtos: o que eu disse bate?* Se não
 
 ## 4. Fecho e legenda
 - Fecho falado: "Comente {PALAVRA} que eu te mando os links." (palavra do dia, `postar_carrossel.palavra_do_post`).
-- Legenda: 1ª linha = o gancho; uma linha por produto (nome e preço da API); "Preço sujeito a alteração."; o pedido; 3 a 5 hashtags. Sem `#publi`, sem link.
+- Legenda: 1ª linha = a trava "Segue o perfil e comenta {PALAVRA} pra DM chegar 📩" (com vários produtos, "{PALAVRA} + o número"; dono, 22/12/2026), repetida no comentário fixado; 2ª = o gancho; uma linha por produto (nome e preço da API); "Preço sujeito a alteração."; 3 a 5 hashtags. Sem `#publi`, sem link.
 - Passe o texto por `ig-human` (sem travessão, sem jargão de IA) e por `ig-caption` se precisar mexer na legenda.
 
 ## 5. Checklist antes de mostrar ao dono (marque cada item)

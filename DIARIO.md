@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Trava de seguidor no CTA (decisão do dono; chat geral e servidor)
+- 1ª linha da legenda (carrossel e Reel): "Segue o perfil e comenta QUERO (+ o número) pra DM chegar 📩"; o aviso de publicado lembra de fixar o comentário. Pesquisa do dono em ~100 perfis de ofertas; meta é ganhar seguidor (13 hoje, 1º Reel 23/12 19h).
+
 ## 2026-12-22 (noite) - Carrosséis de 23/12 rejeitados por incoerência: o Claude agora confere o tema (chat geral e servidor)
 - O filtro por palavras olha o título da loja, cheio de termos de busca: pistola de massagem e liquidificador entraram em celular por "USB"; canivete e pote de sabão em pó, em cozinha.
 - `ofertas/tema_ia.py`: depois das palavras, o Claude do servidor (Sonnet) diz o que cada produto é e reprova o que não é do assunto (acertou os 12 itens rejeitados; o Haiku errou). Se falhar, a prévia sai com aviso. Depende do login do Claude no servidor.

@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 import pipeline as pl
+from contexto import trava_cta
 import telegram_bot as tg
 from artes.capa_achados import capa_foto, capa_produto, melhor_foto
 from artes.carrossel import resumo, slide_capa_foto, slide_capa_simples, slide_capa_tema, slide_final, slide_produto
@@ -319,9 +320,7 @@ def legenda_carrossel(ofertas: list[dict], titulo: str, palavra: str = "QUERO", 
         soma_real = sum(o["preco"] for o in ofertas if o.get("preco"))
         titulo = f"{len(ofertas)} achados {cfg['gancho']} por " + f"R$ {soma_real:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
         soma = ""
-    return (f"{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n"
-            f"Comenta {palavra} + o número que eu mando o link 📩\n"
-            "Segue @suzukiofertas pra ver todo dia.\n\n" + " ".join(hashtags))
+    return f"{trava_cta(palavra, numero=True)}\n\n{titulo} 🔥\n\n{busca}{itens}\n{soma}\n{AVISO}.\n\n" + " ".join(hashtags)
 
 
 def _outras_fontes(historico: dict, recentes: list[dict], cache: Path) -> list[dict]:
@@ -643,6 +642,7 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
         return
     ag = {"id": id_post, "tipo": "carrossel", "dia": dia, "data_post": quando.strftime("%Y-%m-%dT%H:%M:%S"),
           "legenda": legenda_carrossel(ofertas, titulo, palavra, sum(o["preco"] for o in ofertas) if tema == "combo200" else None, tema),
+          "lembrete": f"📌 Comente e fixe no post: {trava_cta(palavra, numero=True)}",
           "estilo_titulo": estilo_titulo, "tema": tema, "palavra": palavra, "ofertas": ofertas,
           "urls_imagens": urls, "urls_produtos": urls[desloca:desloca + n],  # com capa de produto: lâmina 1 = produto 1; capa simples: produtos a partir da 2
           "status": "aguardando", "geracao": pl.agora_brt().isoformat(timespec="seconds")}
