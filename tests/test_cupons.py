@@ -122,7 +122,7 @@ def test_lista_de_cupom_de_outra_loja_nao_vira_post_do_mercado_livre():
 
 def test_esgotado_usa_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkeypatch, tmp_path):
     monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
-    cupons.registrar(["MELIF6"], 9)
+    cupons.registrar(["MELIF6"], 9, "shopee")   # fora do ML vale a imagem do aviso
     foto = tmp_path / "esgotou.jpg"
     foto.write_bytes(b"jpg")
     monkeypatch.setattr(encaminhar.imagem_post, "limpa", lambda arq: True)
@@ -131,6 +131,16 @@ def test_esgotado_usa_a_imagem_do_post_de_origem_quando_nao_tem_logo(bot, monkey
                         lambda canal, texto, foto=None, responder_a=None: enviados.append((foto, responder_a)) or {"message_id": 1})
     assert encaminhar.processar({"text": ESGOTADO, "foto_local": str(foto)}, automatico=True) == "esgotado avisado"
     assert enviados[0][0][0] == str(foto) and enviados[0][1] is None
+
+
+def test_esgotado_do_ml_usa_a_arte_do_dono_e_de_outra_loja_nao(bot, monkeypatch, tmp_path):
+    monkeypatch.setenv("CUPONS_ARQ", str(tmp_path / "cupons.json"))
+    cupons.registrar(["BOASFESTAS"], 7, "mercadolivre")
+    assert encaminhar.processar({"text": "❌ CUPOM BOASFESTAS ESGOTADO ❌"}, automatico=True) == "esgotado avisado"
+    assert bot["canal"][0][2] == [str(cupons.IMAGEM_ML_ESGOTADO)] and cupons.IMAGEM_ML_ESGOTADO.is_file()
+    cupons.registrar(["VENTILAR10"], 8, "shopee")
+    assert encaminhar.processar({"text": "❌ CUPOM VENTILAR10 ESGOTADO ❌"}, automatico=True) == "esgotado avisado"
+    assert not any(bot["canal"][1][2] or [])
 
 
 def test_dois_avisos_de_esgotado_viram_um_post_so(bot, monkeypatch, tmp_path):

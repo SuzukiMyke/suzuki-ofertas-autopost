@@ -239,7 +239,7 @@ def _publicar(o: dict) -> str:
     r = tg.publicar_texto_canal(CANAL, texto_canal(o), _fotos(o))
     codigos = [c for c in cupons.codigos_do_texto(o.get("cupom") or "") if c != CUPOM_PROPRIO]
     if codigos:   # guarda o post, para avisar "esgotado" como resposta a ele
-        cupons.registrar(codigos, r.get("message_id"))
+        cupons.registrar(codigos, r.get("message_id"), o.get("fonte"))
     return _link_do_post(r)
 
 
@@ -269,7 +269,7 @@ def _tratar_cupons(m: dict, texto: str, links: list[str], automatico: bool) -> s
         except Exception as e:
             avisar(f"❌ Converti os cupons, mas falhou ao postar no canal: {e}")
             return f"erro ao postar cupons: {e}"
-        cupons.registrar([c["codigo"] for c in novos], r.get("message_id"))
+        cupons.registrar([c["codigo"] for c in novos], r.get("message_id"), "mercadolivre")
         avisar(f"✅ Cupons postados: {_link_do_post(r)}")
         return "cupons postados"
     if not cupons.e_produto(texto) and _shopee_so_cupons(links):   # cupons da Shopee: os links de resgate do dono
@@ -299,7 +299,8 @@ def avisar_esgotados(ms: list[dict], automatico: bool = True) -> str:
 
 def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
     """Avisos de "cupom esgotado" (um ou vários que chegaram juntos): UM post só, respondendo ao post mais antigo do canal que tinha algum desses
-    cupons; só conta cupom que o próprio canal postou. Imagem: a do primeiro aviso que tiver imagem sem logo de outro canal."""
+    cupons; só conta cupom que o próprio canal postou. Imagem: cupom do Mercado Livre usa a arte do dono; o resto usa a do primeiro
+    aviso que tiver imagem sem logo de outro canal."""
     avisar = (lambda t: None) if automatico else _avisar
     feitos, regs = [], []
     for m in ms:
@@ -319,8 +320,9 @@ def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
     if not feitos:
         # no log: o código e se é repetição (já avisado antes) ou cupom que o canal não tinha postado, para investigar
         return f"esgotado de cupom que não postamos ({', '.join(f'{c}: {situacao[c]}' for c in avisados)})"
-    fotos = []
-    for m in ms:   # a tela "o cupom esgotou" do ML; com logo/@ de outro canal sai só texto
+    textos = [m.get("text") or m.get("caption") or "" for m in ms]
+    fotos = [str(cupons.IMAGEM_ML_ESGOTADO)] if cupons.so_do_ml(feitos, regs, textos) else []
+    for m in [] if fotos else ms:   # outras lojas: a imagem do aviso; com logo/@ de outro canal sai só texto
         fotos = imagem_post.escolher(_foto_do_post(m), None) or []
         if fotos:
             break
