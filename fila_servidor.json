@@ -312,7 +312,9 @@
    "--hora",
    "10"
   ],
-  "status": "pendente"
+  "status": "feito",
+  "saida": "térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-23-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-22T23:59:32"
  },
  {
   "id": "refazer-18h-1797994613",
