@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Categoria: o Claude escolhe pelo nome inteiro do produto (pedido do dono; chat geral e servidor)
+- A palavra do tema deixou de ser obrigatória nas 12 categorias (só dá prioridade); o Claude lê até 240 candidatos em blocos de 80. `evita` continua. Se o Claude falhar, volta a exigir a palavra e a prévia avisa. Dono aceita a geração mais demorada.
+
 ## 2026-12-22 (noite) - Trava de seguidor no CTA (decisão do dono; chat geral e servidor)
 - 1ª linha da legenda (carrossel e Reel): "Segue o perfil e comenta QUERO (+ o número) pra DM chegar 📩"; o aviso de publicado lembra de fixar o comentário. Pesquisa do dono em ~100 perfis de ofertas; meta é ganhar seguidor (13 hoje, 1º Reel 23/12 19h).
 
