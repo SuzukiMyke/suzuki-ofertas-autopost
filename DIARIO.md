@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Conferência dos refeitos: whisky e ketchup na cozinha (chat geral e servidor)
+- O assunto "cozinha" dizia "comida e bebida" e o Claude aprovou whisky e ketchup; agora só objetos. Beleza sem higiene íntima; álcool, cigarro, remédio e suplemento nunca entram.
+- O de 23/12 10h precisa ser rejeitado pelo dono e refeito; o das 18h (beleza) tem um protetor diário Carefree, decisão dele.
+
 ## 2026-12-22 (noite) - Geração do carrossel: limite de 15 min passou para 60 (chat geral e servidor)
 - O pedido das 10h estourou os 900 s da fila (várias categorias, cada uma lida pelo Claude). `pipeline.LIMITE_GERACAO_S` vale para a fila e para a rotina das 21h07.
 
