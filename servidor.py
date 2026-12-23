@@ -49,7 +49,7 @@ def gerar_do_dia() -> None:
     subprocess.run(["git", "pull", "--ff-only", "-q"], capture_output=True, timeout=120)
     for nome, args in EXECUCOES:
         try:
-            r = subprocess.run([sys.executable, "postar_carrossel.py", *args], capture_output=True, text=True, timeout=900)
+            r = subprocess.run([sys.executable, "postar_carrossel.py", *args], capture_output=True, text=True, timeout=pl.LIMITE_GERACAO_S)
             log(f"gerar {nome} (código {r.returncode}): {(r.stdout + r.stderr).strip()[-400:]}")
         except Exception as e:   # uma falha não impede a outra
             log(f"gerar {nome}: erro {type(e).__name__}: {e}")

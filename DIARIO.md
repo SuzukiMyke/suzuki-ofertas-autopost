@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Geração do carrossel: limite de 15 min passou para 60 (chat geral e servidor)
+- O pedido das 10h estourou os 900 s da fila (várias categorias, cada uma lida pelo Claude). `pipeline.LIMITE_GERACAO_S` vale para a fila e para a rotina das 21h07.
+
 ## 2026-12-22 (noite) - Categoria: o Claude escolhe pelo nome inteiro do produto (pedido do dono; chat geral e servidor)
 - A palavra do tema deixou de ser obrigatória nas 12 categorias (só dá prioridade); o Claude lê até 240 candidatos em blocos de 80. `evita` continua. Se o Claude falhar, volta a exigir a palavra e a prévia avisa. Dono aceita a geração mais demorada.
 

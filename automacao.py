@@ -64,7 +64,7 @@ def processar_fila(log=print, avisar=lambda msg: None, executar=subprocess.run) 
             log(f"fila: pedido {pedido_id} recusado")
         else:
             try:
-                r = executar([sys.executable, *cmd], capture_output=True, text=True, timeout=900, cwd=str(RAIZ))
+                r = executar([sys.executable, *cmd], capture_output=True, text=True, timeout=pl.LIMITE_GERACAO_S, cwd=str(RAIZ))
                 pedido.update(status="feito" if r.returncode == 0 else "erro", saida=(r.stdout + r.stderr).strip()[-300:])
             except Exception as e:   # timeout ou falha ao iniciar
                 pedido.update(status="erro", saida=f"{type(e).__name__}: {e}"[:300])

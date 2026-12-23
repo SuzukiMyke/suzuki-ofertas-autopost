@@ -20,6 +20,7 @@ FUSO = "America/Sao_Paulo"
 TOLERANCIA = 0.05         # variação de preço aceita antes de refazer/cancelar (decidido pelo dono)
 DESCONTO_MIN = 10         # abaixo disso deixou de ser oferta
 HORA_CARROSSEL = 18       # carrossel sai às 18h (horário de pico do perfil)
+LIMITE_GERACAO_S = 3600   # tempo máximo para gerar um carrossel: o Claude lê os nomes de cada categoria e pode tentar várias (dono, 22/12/2026: pode demorar)
 HASHTAGS = ["#achadinhos", "#ofertas", "#promoção", "#shopee"]
 
 
