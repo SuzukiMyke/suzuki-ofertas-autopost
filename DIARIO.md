@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-23 - Arte própria no aviso de cupom esgotado do Mercado Livre (pedido do dono; chat geral e servidor)
+- Sai com `brand/cupom-ml-esgotado.jpg`. A loja do cupom passa a ser anotada no registro; cupom antigo sem loja só conta como ML se o código tiver "MELI" ou o aviso citar o ML.
+
 ## 2026-12-23 - Imagem própria nos posts de cupons da Shopee (pedido do dono; chat geral e servidor)
 - O post de cupons da Shopee sai sempre com `brand/cupom-shopee.jpg` (arte mandada pelo dono), não mais com a imagem do post de origem.
 

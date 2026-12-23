@@ -15,6 +15,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 LISTA_ML = os.environ.get("ML_LISTA_LINK", "https://mercadolivre.com/sec/2mcy6vv")   # a lista do dono no perfil social do ML
 IMAGEM_ML = RAIZ / "brand" / "cupom-mercado-livre.jpg"                                 # arte "Mercado Livre Cupons" do canal dele
 IMAGEM_SHOPEE = RAIZ / "brand" / "cupom-shopee.jpg"                                     # arte "Shopee Cupons" mandada pelo dono
+IMAGEM_ML_ESGOTADO = RAIZ / "brand" / "cupom-ml-esgotado.jpg"                           # arte "cupom esgotado" do ML, do dono
 SHOPEE_RESGATE = (os.environ.get("SHOPEE_RESGATE_1", "https://s.shopee.com.br/7puBpCvenu"),    # página de cupons da Shopee
                   os.environ.get("SHOPEE_RESGATE_2", "https://s.shopee.com.br/9pgI6u5PzR"))    # espaço tecnologia
 TEMPO_REPETIR = 24 * 3600      # cupom já postado nas últimas 24 h não entra de novo
@@ -140,11 +141,19 @@ def so_novos(cupons: list[dict]) -> list[dict]:
             and not (d.get(c["codigo"], {}).get("esgotado") and agora - d[c["codigo"]]["ts"] < TEMPO_ESGOTADO)]
 
 
-def registrar(codigos: list[str], msg_id: int | None) -> None:
+def registrar(codigos: list[str], msg_id: int | None, loja: str | None = None) -> None:
     d = _ler()
     for c in codigos:
-        d[c] = {"ts": time.time(), "msg_id": msg_id, "esgotado": False}
+        d[c] = {"ts": time.time(), "msg_id": msg_id, "esgotado": False, "loja": loja}
     _gravar(d)
+
+
+def so_do_ml(codigos: list[str], registros: list[dict], textos: list[str]) -> bool:
+    """Todos os cupons avisados são do Mercado Livre? Vale a loja anotada no registro; sem ela (registro antigo), o "MELI"
+    no código ou o aviso citar o Mercado Livre."""
+    citado = any(_DO_ML.search(t or "") for t in textos)
+    return bool(codigos) and all(r["loja"] == "mercadolivre" if r.get("loja") else citado or "MELI" in c
+                                 for c, r in zip(codigos, registros))
 
 
 def postagem_do_cupom(codigo: str) -> dict | None:
