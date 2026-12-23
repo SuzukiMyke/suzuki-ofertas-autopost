@@ -1,4 +1,4 @@
-"""Conferência de tema pelo Claude do servidor (sem ferramentas), depois do filtro por palavras.
+"""Conferência de tema pelo Claude do servidor (sem ferramentas), de todos os candidatos da categoria.
 
 O filtro por palavras olha o título da loja, que vem cheio de termos de busca: em 22/12/2026 o carrossel de celular levou pistola de massagem e mini
 liquidificador (os dois dizem "USB") e o de cozinha levou canivete e pote de sabão em pó. O dono rejeitou os dois. Aqui o Claude lê a lista e diz
@@ -46,15 +46,27 @@ def _chamar(prompt: str, entrada: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
+BLOCO = 80   # títulos por chamada: resposta menor, menos chance de vir cortada
+
+
 def do_tema(ofertas: list[dict], tema: str) -> list[dict] | None:
     """As ofertas que são mesmo do assunto, na mesma ordem. None = não deu para conferir (quem chama decide e avisa o dono)."""
     assunto = ASSUNTOS.get(tema)
     if not assunto or not ofertas:
         return ofertas
-    lista = "\n".join(f"{i}. {(o.get('titulo') or '')[:140]}" for i, o in enumerate(ofertas, 1))
-    achado = re.search(r"\[.*\]", _chamar(PROMPT.format(assunto=assunto), lista) or "", re.S)
-    try:
-        aprovados = {int(x["n"]) for x in json.loads(achado.group(0)) if x["ok"] is True}
-    except (AttributeError, ValueError, TypeError, KeyError):
-        return None
-    return [o for i, o in enumerate(ofertas, 1) if i in aprovados]
+    aprovadas = []
+    for ini in range(0, len(ofertas), BLOCO):
+        bloco = ofertas[ini:ini + BLOCO]
+        lista = "\n".join(f"{i}. {(o.get('titulo') or '')[:200]}" for i, o in enumerate(bloco, 1))
+        sim = None
+        for _ in range(2):   # a primeira falha costuma ser passageira (22/12/2026): tenta mais uma vez
+            achado = re.search(r"\[.*\]", _chamar(PROMPT.format(assunto=assunto), lista) or "", re.S)
+            try:
+                sim = {int(x["n"]) for x in json.loads(achado.group(0)) if x["ok"] is True}
+                break
+            except (AttributeError, ValueError, TypeError, KeyError):
+                continue
+        if sim is None:
+            return None
+        aprovadas += [o for i, o in enumerate(bloco, 1) if i in sim]
+    return aprovadas

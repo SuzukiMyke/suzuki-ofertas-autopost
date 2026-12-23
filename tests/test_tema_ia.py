@@ -24,3 +24,23 @@ def test_palavras_barram_os_itens_rejeitados_de_23_12():
 
 def test_todas_as_categorias_tem_assunto():
     assert set(tema_ia.ASSUNTOS) == set(pc.CATEGORIAS_ACHADOS)
+
+
+def test_le_em_blocos_e_uma_falha_invalida_tudo(monkeypatch):
+    muitas = [{"id": str(i), "titulo": f"Produto {i}"} for i in range(tema_ia.BLOCO + 5)]
+    monkeypatch.setattr(tema_ia, "_chamar", lambda p, e: '[{"n":1,"ok":true}]')
+    assert [o["id"] for o in tema_ia.do_tema(muitas, "cat_cozinha")] == ["0", str(tema_ia.BLOCO)]
+    monkeypatch.setattr(tema_ia, "_chamar", lambda p, e: None if e.startswith("1. Produto 80") else "[]")
+    assert tema_ia.do_tema(muitas, "cat_cozinha") is None
+
+
+def test_sem_exigir_palavra_o_evita_continua_valendo():
+    t = pc.TEMAS["cat_cozinha"]
+    assert pc.serve_ao_tema({"titulo": "Mixer Elétrico Inox"}, t, exigir=False)
+    assert not pc.serve_ao_tema({"titulo": "Canivete Inox"}, t, exigir=False)
+
+
+def test_tenta_de_novo_quando_a_primeira_resposta_falha(monkeypatch):
+    respostas = iter([None, '[{"n":1,"ok":true}]'])
+    monkeypatch.setattr(tema_ia, "_chamar", lambda p, e: next(respostas))
+    assert [o["id"] for o in tema_ia.do_tema(OFERTAS, "cat_celular")] == ["a"]

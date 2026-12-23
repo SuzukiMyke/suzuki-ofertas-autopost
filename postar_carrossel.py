@@ -352,6 +352,7 @@ BUSCAS_TEMA = ["organizador", "utensílios de cozinha", "acessórios celular", "
 
 
 FALHAS: list[str] = []   # falhas que sobraram depois das tentativas (busca da Shopee, fonte ignorada): vão no aviso da prévia ao dono
+MAXIMO_A_CONFERIR = 240   # produtos por categoria que o Claude lê antes de escolher
 TENTATIVAS_BUSCA = 5     # a Shopee devolve 'System Error 10000' em ~40% das buscas (medido em 07/12/2026); 3 tentativas não bastavam
 
 
@@ -386,14 +387,14 @@ def _palavra_no_titulo(w: str, titulo: str) -> bool:
     return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}s?(?![a-zà-ú0-9])", titulo) is not None
 
 
-def serve_ao_tema(o: dict, t: dict) -> bool:
+def serve_ao_tema(o: dict, t: dict, exigir: bool = True) -> bool:
     """Título da loja tem alguma palavra do tema (`exige`) e nenhuma proibida (`evita`). Sem listas no tema, vale tudo."""
     titulo = " " + (o.get("titulo") or "").lower() + " "
     if t.get("nota_min") and o.get("avaliacao") is not None and o["avaliacao"] < t["nota_min"]:
         return False
     if t.get("vendas_min") and o.get("vendas") is not None and o["vendas"] < t["vendas_min"]:
         return False
-    if t.get("exige") and not any(_palavra_no_titulo(w, titulo) for w in t["exige"]):
+    if exigir and t.get("exige") and not any(_palavra_no_titulo(w, titulo) for w in t["exige"]):
         return False
     return not any(_palavra_no_titulo(w, titulo) for w in t.get("evita", []))
 
@@ -421,10 +422,22 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         cand += [o for o in _candidatas(True, historico, recentes, TETO_ATE, 10) if o["id"] not in vistos]
     if t and t.get("min_preco"):
         cand = [o for o in cand if o["preco"] >= t["min_preco"]]
+    julga = bool(t and t.get("categoria_achados"))   # categoria: quem escolhe é o Claude, lendo o nome inteiro (dono, 22/12/2026); sem exigir palavra
     if t:
-        cand = [o for o in cand if serve_ao_tema(o, t)]
+        cand = [o for o in cand if serve_ao_tema(o, t, exigir=not julga)]
         if t.get("ordem") == "vendas":   # "mais vendidos" (dono, 02/12/2026): a ordem vem do número de vendas informado pela loja
             cand = sorted(cand, key=lambda o: o.get("vendas") or 0, reverse=True)
+    do_canal = []
+    if julga:   # antes das fotos (que são caras de baixar): quem tem a palavra do tema vai na frente, o resto também é lido
+        do_canal = [o for o in _outras_fontes(historico, recentes, cache) if o["preco"] <= teto and serve_ao_tema(o, t, exigir=False)]
+        cand = sorted(cand, key=lambda o: not serve_ao_tema(o, t))[:MAXIMO_A_CONFERIR]
+        conferidas = tema_ia.do_tema(do_canal + cand, tema)
+        if conferidas is None:   # sem o Claude, volta a valer a exigência da palavra
+            FALHAS.append("conferência do tema pelo Claude (confira item por item)")
+            do_canal, cand = [o for o in do_canal if serve_ao_tema(o, t)], [o for o in cand if serve_ao_tema(o, t)]
+        else:
+            ids = {o["id"] for o in conferidas}
+            do_canal, cand = [o for o in do_canal if o["id"] in ids], [o for o in cand if o["id"] in ids]
     boas = filtrar_fotos(cand[:(150 if (t and t.get("categorias")) else 60)], lambda url: min(baixar_foto(url, cache).size))
     if not (t and t.get("so_buscas")):   # a capa não usa mais foto de produto: no tema de presentes, fundo branco também vale (cartão da marca)
         # Foto com cenário vem primeiro. Fundo liso (a maioria da Shopee: só 4 de 50 têm cenário) COMPLETA o carrossel no cartão de estúdio,
@@ -448,15 +461,10 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
         return not any(mesmo_tipo(o, e) for e in escolhidas)
     if t and t.get("so_buscas"):   # tema sazonal: só a busca do tema (Shopee e, se o tema pedir, Amazon)
         outras = _amazon_do_tema(t, historico, recentes) if t.get("amazon") else []
+    elif julga:
+        outras = do_canal
     else:
         outras = [o for o in _outras_fontes(historico, recentes, cache) if (teto is None or o["preco"] <= teto) and (not t or serve_ao_tema(o, t))]
-    if t and t.get("categoria_achados"):   # o filtro por palavras deixa passar título cheio de termos de busca: o Claude confere o assunto
-        conferidas = tema_ia.do_tema(outras + boas, tema)
-        if conferidas is None:
-            FALHAS.append("conferência do tema pelo Claude (confira item por item)")
-        else:
-            ids = {o["id"] for o in conferidas}
-            outras, boas = [o for o in outras if o["id"] in ids], [o for o in boas if o["id"] in ids]
 
     def montar(pool_outras: list[dict], pool_boas: list[dict]) -> list[dict]:
         escolhidas.clear()
