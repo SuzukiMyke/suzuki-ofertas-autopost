@@ -300,6 +300,8 @@
    "--hora",
    "18"
   ],
-  "status": "pendente"
+  "status": "erro",
+  "saida": "Já existe carrossel para 2026-12-23 (status aguardando): nada a fazer.",
+  "terminado": "2026-12-22T23:37:49"
  }
 ]
