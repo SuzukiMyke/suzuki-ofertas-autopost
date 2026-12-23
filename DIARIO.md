@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-23 - URGENTE (pedido do dono): Reel para sexta, 25/12 (chat geral e servidor; é do chat dos Reels)
+- Fazer na quinta/próxima sessão: tem que haver Reel pronto e aprovado para sexta 25/12. Legenda já com a trava de seguidor (`postar_reel` põe sozinho). Nada foi gerado nem gasto ainda.
+
 ## 2026-12-23 (madrugada) - Carrosséis de hoje refeitos e conferidos (chat geral e servidor)
 - O dono rejeitou os dois; refeitos pela fila: 10h jardim e 18h cozinha, 6 itens cada, conferidos na imagem, coerentes com o tema. Aguardam o Aprovar.
 - Atenção futura: produto com variação (mangueira 5 a 40 m, kit 2 a 10 luminárias) sai com o menor preço e foto do maior; o filtro não trata isso.
