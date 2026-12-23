@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Link curto: tela simulada também falhou; Amazon do plano B com foto (chat geral e servidor)
+- Chromium com tela simulada (xvfb) também perdeu o acesso em menos de 35 min: servidor voltou ao contêiner anterior e o código não foi juntado. Link curto da Amazon segue fora (sai o link completo); não repetir novos logins sem uma ideia nova.
+- Primeiro post da Amazon depois do PR 250 saiu com foto e sem marca de outro canal (conferido no canal).
+
 ## 2026-12-22 - Amazon do plano B saía sem foto (chat geral e servidor)
 - A imagem do outro canal é barrada quando tem logo ou preço (certo). Sem a API não havia foto da loja: agora a Amazon usa a prévia do link no Telegram, como Magalu e Netshoes.
 - ATENÇÃO (dono): o login do Claude no servidor (filtro de imagem e textos) vence entre 25 e 28/12; renovar com `claude setup-token` antes.
