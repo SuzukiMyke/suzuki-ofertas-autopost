@@ -86,7 +86,8 @@ def esgotado_fora_do_horario(texto: str) -> list[str]:
     return codigos
 
 
-LOJAS_SEM_FOTO = ("magalu", "netshoes", "awin")   # sem API: a foto oficial vem da prévia do link no Telegram
+# sem API: a foto oficial vem da prévia do link no Telegram (a Amazon entrou em 22/12/2026, quando passou a recusar a consulta)
+LOJAS_SEM_FOTO = ("magalu", "netshoes", "awin", "amazon")
 
 
 async def foto_da_loja(cliente, url: str, nome: str) -> str | None:
@@ -117,7 +118,11 @@ async def foto_oficial(cliente, m: dict, nome: str, log=print) -> str | None:
                 tipo = None
         if tipo not in LOJAS_SEM_FOTO:
             continue
-        for tentativa in dict.fromkeys([alvo, u]):
+        tentativas = [alvo, u]
+        asin = tipo == "amazon" and re.search(r"/(?:dp|gp/product|gp/aw/d|d)/([A-Z0-9]{10})(?:[/?#]|$)", alvo)
+        if asin:   # a página limpa do produto, sem os parâmetros do outro canal
+            tentativas.insert(0, f"https://www.amazon.com.br/dp/{asin.group(1)}")
+        for tentativa in dict.fromkeys(tentativas):
             foto = await foto_da_loja(cliente, tentativa, nome)
             if foto:
                 return foto
