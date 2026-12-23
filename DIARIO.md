@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-23 (madrugada) - Carrosséis de hoje refeitos e conferidos (chat geral e servidor)
+- O dono rejeitou os dois; refeitos pela fila: 10h jardim e 18h cozinha, 6 itens cada, conferidos na imagem, coerentes com o tema. Aguardam o Aprovar.
+- Atenção futura: produto com variação (mangueira 5 a 40 m, kit 2 a 10 luminárias) sai com o menor preço e foto do maior; o filtro não trata isso.
+
 ## 2026-12-22 (noite) - Conferência dos refeitos: whisky e ketchup na cozinha (chat geral e servidor)
 - O assunto "cozinha" dizia "comida e bebida" e o Claude aprovou whisky e ketchup; agora só objetos. Beleza sem higiene íntima; álcool, cigarro, remédio e suplemento nunca entram.
 - O de 23/12 10h precisa ser rejeitado pelo dono e refeito; o das 18h (beleza) tem um protetor diário Carefree, decisão dele.
