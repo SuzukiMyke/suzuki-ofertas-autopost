@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-22 (noite) - Carrosséis de 23/12 rejeitados por incoerência: o Claude agora confere o tema (chat geral e servidor)
+- O filtro por palavras olha o título da loja, cheio de termos de busca: pistola de massagem e liquidificador entraram em celular por "USB"; canivete e pote de sabão em pó, em cozinha.
+- `ofertas/tema_ia.py`: depois das palavras, o Claude do servidor (Sonnet) diz o que cada produto é e reprova o que não é do assunto (acertou os 12 itens rejeitados; o Haiku errou). Se falhar, a prévia sai com aviso. Depende do login do Claude no servidor.
+- Os dois de 23/12 serão refeitos pela fila; aguardam o Aprovar do dono.
+
 ## 2026-12-22 (noite) - Link curto: tela simulada também falhou; Amazon do plano B com foto (chat geral e servidor)
 - Chromium com tela simulada (xvfb) também perdeu o acesso em menos de 35 min: servidor voltou ao contêiner anterior e o código não foi juntado. Link curto da Amazon segue fora (sai o link completo); não repetir novos logins sem uma ideia nova.
 - Primeiro post da Amazon depois do PR 250 saiu com foto e sem marca de outro canal (conferido no canal).
