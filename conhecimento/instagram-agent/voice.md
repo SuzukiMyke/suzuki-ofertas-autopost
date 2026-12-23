@@ -15,7 +15,7 @@ bloco de contexto para prompts e registro de erros. Em conflito, vale a skill e 
 
 - **Three captions that sound most like me (já usadas):** "Isso aqui está com preço de queima 🔥" · "Achei e já salvei pra você 👇" · "Quer ficar por dentro das ofertas? Comente QUERO".
 - **On camera I am:** sem câmera; voz de IA local (Piper, grátis): **animada e rápida**, tom **divertido com humor leve** (brincadeira curta, sem exagero e sem afirmar o que não é verdade).
-- **Words I actually use:** gíria leve (bora, top, olha só), achei, achado, achadinho (só coisa barata), oferta, preço bom, vale o clique, salve, "Comente QUERO que eu te envio o link".
+- **Words I actually use:** gíria leve (bora, top, olha só), achei, achado, achadinho (só coisa barata), oferta, preço bom, vale o clique, salve, "Segue o perfil e comenta QUERO pra DM chegar 📩" (1ª linha da legenda e comentário fixado).
 - **Words I would never say out loud:** melhor, incrível, perfeito, grátis, garantido, milagre, só hoje, acaba agora; "achado" para produto caro (acima de R$ 100 é "oferta").
 - **Do I swear:** não.
 - **Emoji in captions:** poucos (1 ou 2): 🔥 😱 👇 📩 🔖.

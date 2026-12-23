@@ -24,8 +24,8 @@ def test_filtro_do_tema_barra_produto_de_outro_assunto():
 def test_legenda_do_tema_tem_gancho_com_a_soma_real_e_4_hashtags():
     ofs = [_of(1, "Organizador A", 11.45), _of(2, "Potes B", 42.00), _of(3, "Suporte C", 19.90)]
     leg = pc.legenda_carrossel(ofs, "Achados para organizar a casa", "QUERO", None, "cat_casa")
-    assert leg.startswith("3 achados pra organizar a casa por R$ 73,35 🔥")
-    assert "1. Organizador - R$ 11,45 (-50%)" in leg and "Comenta QUERO + o número" in leg
+    assert leg.startswith("Segue o perfil e comenta QUERO + o número pra DM chegar 📩\n\n3 achados pra organizar a casa por R$ 73,35 🔥")
+    assert "1. Organizador - R$ 11,45 (-50%)" in leg and "Segue o perfil e comenta QUERO + o número pra DM chegar" in leg
     assert len([h for h in leg.split("\n")[-1].split() if h.startswith("#")]) >= 4
 
 

@@ -9,9 +9,14 @@ RESERVA = (
     'Vocabulário: "achado" é coisa BARATA (até R$ 100); acima disso diga "oferta". Nunca "melhor", "grátis", "garantido", "só hoje" nem urgência falsa.\n'
     'Use SOMENTE os dados que eu der (nome, preço, desconto). Não invente característica, medida, material nem benefício de saúde. '
     'Preço no formato "R$ 49,90" e "Preço sujeito a alteração".\n'
-    'Sem #publi e sem link na legenda; o pedido é "Comente PALAVRA que eu te envio o link". Todos os produtos de um conjunto ficam no mesmo patamar de preço.'
+    'Sem #publi e sem link na legenda; a 1ª linha da legenda é "Segue o perfil e comenta PALAVRA pra DM chegar 📩". Todos os produtos de um conjunto ficam no mesmo patamar de preço.'
 )
 SKILL = Path(__file__).parent / ".claude/skills/contexto-redes/SKILL.md"
+
+
+def trava_cta(palavra: str = "QUERO", numero: bool = False) -> str:
+    """1ª linha da legenda e texto do comentário fixado (dono, 22/12/2026): pede para seguir antes de comentar."""
+    return f"Segue o perfil e comenta {palavra}{' + o número' if numero else ''} pra DM chegar 📩"
 
 
 def bloco() -> str:

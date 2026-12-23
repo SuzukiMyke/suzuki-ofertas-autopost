@@ -51,3 +51,11 @@ def test_fila_so_aceita_previa_de_reel_com_id_valido():
 def test_reel_cancelado_nao_volta(monkeypatch):
     monkeypatch.setattr(postar_reel.pl, "ler_dados", lambda *a, **k: {"status": "rejeitado"})
     assert "nada a fazer" in postar_reel.gerar("2026-12-23-reel")
+
+
+def test_reel_ganha_a_trava_de_seguidor_na_primeira_linha():
+    from postar_reel import com_trava
+    nova = com_trava("Chuta quanto custa? 👀\nFone por R$ 22,99\nComenta QUERO que eu mando o link 📩\nPreço sujeito a alteração")
+    assert nova == "Segue o perfil e comenta QUERO pra DM chegar 📩\n\nChuta quanto custa? 👀\nFone por R$ 22,99\nPreço sujeito a alteração"
+    assert com_trava(nova) == nova
+    assert com_trava("Três achados\nComenta QUERO + o número").startswith("Segue o perfil e comenta QUERO + o número pra DM chegar 📩")

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import instagram
 import pipeline as pl
+from contexto import trava_cta
 import telegram_bot as tg
 from ofertas import shopee
 
@@ -29,6 +30,14 @@ def problema_de_preco(link: str, preco: float) -> str | None:
     return None
 
 
+def com_trava(legenda: str) -> str:
+    """A trava de seguidor entra como 1ª linha (dono, 22/12/2026) e substitui o pedido antigo de comentário."""
+    linhas = legenda.splitlines()
+    pedido = [x for x in linhas if x.lower().startswith(("comenta ", "comente ", "segue o perfil e comenta"))]
+    resto = "\n".join(x for x in linhas if x not in pedido).strip()
+    return trava_cta(numero=any("número" in x for x in pedido)) + "\n\n" + resto
+
+
 def gerar(id_post: str) -> str:
     existente = pl.ler_dados(pl.caminho_agenda(id_post))
     if existente and existente.get("status") != "aguardando":
@@ -39,6 +48,7 @@ def gerar(id_post: str) -> str:
     video = pl.baixar_dados(f"reels/{id_post}.mp4", TMP / f"{id_post}.mp4")
     url = pl.url_publica(f"reels/{id_post}.mp4")
     avisos = []
+    legenda = com_trava(spec["legenda"])
     try:
         motivo = problema_de_preco(spec["link"], spec["preco"])
         if motivo:
@@ -46,14 +56,14 @@ def gerar(id_post: str) -> str:
     except Exception as e:
         avisos.append(f"Não consegui conferir o preço agora ({type(e).__name__}); confiro de novo na hora de publicar.")
     try:
-        instagram.testar_reel(url, spec["legenda"])
+        instagram.testar_reel(url, legenda)
     except Exception as e:
         avisos.append(f"O Instagram não aceitou o vídeo no teste: {e}")
     ag = {"id": id_post, "tipo": "reel", "status": "aguardando", "url_video": url, "data_post": spec["data_post"],
-          "legenda": spec["legenda"], "link": spec["link"], "preco": spec["preco"], "lembrete": spec.get("lembrete", "")}
+          "legenda": legenda, "link": spec["link"], "preco": spec["preco"], "lembrete": f"📌 Comente e fixe no Reel: {legenda.splitlines()[0]}"}
     pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Reel {id_post} aguardando aprovação")
     quando = f"{datetime.fromisoformat(spec['data_post']):%d/%m às %H:%M}"
-    tg.pedir_aprovacao_reel(id_post, video, quando, spec["legenda"], spec["link"], " ".join(avisos))
+    tg.pedir_aprovacao_reel(id_post, video, quando, legenda, spec["link"], " ".join(avisos))
     return f"prévia do Reel {id_post} enviada" + (" | " + " ".join(avisos) if avisos else " | preço e vídeo ok")
 
 
