@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 import pipeline as pl
+import stories_muse
 from contexto import trava_cta
 import telegram_bot as tg
 from artes.capa_achados import capa_foto, capa_produto, melhor_foto
@@ -658,6 +659,10 @@ def gerar(n=6, agora=False, forcar=False, prever=False, turno="", hora=None, tem
     tg.pedir_aprovacao_carrossel(id_post, resumo_img, f"{dia} às {quando:%H:%M}", titulo, ag["legenda"], aviso)
     arquivos.update({pl.caminho_agenda(id_post): ag, "historico.json": json.loads((TMP / "historico.json").read_text()),
                      "titulos_recentes.json": recentes[-800:] + [{"dia": dia, "titulo": o["titulo"]} for o in ofertas]})
+    try:   # lista para os Stories do Muse: se falhar, o carrossel segue normal
+        arquivos.update(stories_muse.arquivos(ag))
+    except Exception as e:
+        print(f"[stories] não exportado: {type(e).__name__}: {str(e)[:150]}")
     pl.salvar_dados(arquivos, f"Carrossel {id_post}: {n} produtos")
     print(f"Prévia enviada ao dono. Carrossel {id_post} com {n} produtos aguardando aprovação.")
 

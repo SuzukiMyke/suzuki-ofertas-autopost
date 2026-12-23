@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-23 - Lista dos produtos do carrossel para os Stories do Muse (pedido do dono; chat geral e servidor)
+- A cada carrossel: `stories/stories-<dia>-<10h|18h>.json` na branch de dados (`stories_muse.py`; formato e regras em `conhecimento/stories-muse.md`), com cópia fixa das fotos.
+- O Muse só monta/publica depois do Approve (ele confere `status` e `geracao` na agenda). O gerador não publica Story nenhum.
+
 ## 2026-12-23 - URGENTE (pedido do dono): Reel para sexta, 25/12 (chat geral e servidor; é do chat dos Reels)
 - Fazer na quinta/próxima sessão: tem que haver Reel pronto e aprovado para sexta 25/12. Legenda já com a trava de seguidor (`postar_reel` põe sozinho). Nada foi gerado nem gasto ainda.
 
