@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-24 - Estudo: Reel animado por código e anúncio de grupo de ofertas (chat de estudo)
+- Feito: nota `conhecimento/2026-12-24-reel-animado-por-codigo-e-anuncio-de-grupo-de-ofertas.md` (2 Reels, UMA FONTE cada). Ideias: folha de estilo escrita para os Reels, legenda com a palavra falada destacada, e "passou no canal hoje" (posts reais, um tema) como Story. Pode servir ao chat dos Reels. Nenhum código mudou.
+- Pendente (dono): se quer testar o "passou no canal hoje" como Story.
+
 ## 2026-12-23 - Arte própria no aviso de cupom esgotado do Mercado Livre (pedido do dono; chat geral e servidor)
 - Sai com `brand/cupom-ml-esgotado.jpg`. A loja do cupom passa a ser anotada no registro; cupom antigo sem loja só conta como ML se o código tiver "MELI" ou o aviso citar o ML.
 
