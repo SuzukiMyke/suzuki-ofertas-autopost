@@ -7,7 +7,7 @@ W, H = 1080, 1350
 AZUL, VERMELHO, AMARELO = (1, 45, 107), (246, 2, 19), (254, 198, 24)
 F = "/usr/share/fonts/opentype/inter/"
 WIN = {"Inter-ExtraBold.otf": "ariblk.ttf", "Inter-Black.otf": "ariblk.ttf",
-       "Inter-Medium.otf": "arial.ttf"}  # plano B no Windows (sem a fonte Inter)
+       "Inter-Medium.otf": "arial.ttf", "Inter-Bold.otf": "arialbd.ttf"}  # plano B no Windows (sem a fonte Inter)
 def fonte(n, t):
     try:
         return ImageFont.truetype(F + n, t)

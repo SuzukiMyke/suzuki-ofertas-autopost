@@ -137,10 +137,10 @@ def cartao(o, foto, w=860, h=1020, preco=True, circulo=0.0) -> Image.Image:
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([0, 0, w - 1, h - 1], 48, fill="white")
-    lado = min(w - 70, h - 330)
+    lado = min(w - 70, h - 365)
     img.alpha_composite(foto_q(foto, lado), ((w - lado) // 2, 30))
-    f = texto_f(46)
-    for i, l in enumerate(quebrar(d, o["nome"], f, w - 80, 2)):
+    f = texto_f(46 if w > 600 else 34)
+    for i, l in enumerate(quebrar(d, o["nome"], f, w - (80 if w > 600 else 36), 2)):
         d.text((w / 2, lado + 75 + i * 58), l, font=f, fill=ESCURO, anchor="mm")
     if preco:
         fp = titulo_f(116)
@@ -201,6 +201,7 @@ def rolagem(t, ofs, fotos):
         if -520 < y < H:
             img.alpha_composite(balao(o, f, foco), (90, int(y))) if y >= 0 else colar(img, balao(o, f, foco), W / 2, y + 250)
     topo_canal(img)
+    ImageDraw.Draw(img).rectangle([0, 1590, W, H], fill=PAPEL)
     colar(img, etiqueta("OLHA OS PREÇOS DE HOJE", 66, AZUL), W / 2, 1690, pulo(t / 0.5))
     ImageDraw.Draw(img).text((W / 2, 1800), AVISO, font=texto_f(34, "Bold"), fill=CINZA, anchor="mm")
     return img
@@ -211,7 +212,7 @@ def chegando(t, ofs, fotos):
     topo_canal(img)
     quando = [0.7, 3.5, 6.3]
     for k, (o, f) in enumerate(zip(ofs, fotos)):
-        y = 540 + k * 510
+        y = 510 + k * 495
         dt = t - quando[k]
         if dt < 0:
             if dt > -0.6:    # "digitando"
@@ -297,7 +298,7 @@ def adivinha(t, ofs, fotos):
         colar(img, etiqueta(str(n), 170, AMARELO, AZUL), W / 2, 1440, 1.3 - 0.3 * ease(frac * 2))
     else:
         colar(img, etiqueta(reais(ofs[i]["preco"]), 160), W / 2, 1440, 2.0 - pulo((s - 1.8) / 0.35), -3)
-    rodape(img)
+    ImageDraw.Draw(img).text((W / 2, 1650), AVISO, font=texto_f(34, "Bold"), fill="white", anchor="mm")
     return img
 
 
@@ -313,6 +314,7 @@ def vitrine(t, ofs, fotos):
         s = t - 1.5 - i * cada
         veu = Image.new("RGBA", img.size, (1, 20, 50, int(190 * ease(s / 0.25))))
         img.alpha_composite(veu)
+        manchete(img, "Qual você levava?", 320, AMARELO, ESCURO, 122)
         z = ease(s / 0.4)
         x = pos[i][0] + (W / 2 - pos[i][0]) * z
         y = pos[i][1] + (960 - pos[i][1]) * z
@@ -366,8 +368,8 @@ def carimbo(t, ofs, fotos):
     tremor = 14 * math.sin(s * 70) * max(0, 1 - (s - 1.0) * 4) if s > 1.0 else 0
     colar(img, cartao(ofs[i], fotos[i], preco=False), W / 2 + tremor, 930 + (1 - ease(s / 0.35)) * 1400, 1.0, 2 if i % 2 else -2)
     if s > 0.75:
-        colar(img, etiqueta(reais(ofs[i]["preco"]), 150), W / 2 + 90 + tremor, 1330, 3.0 - 2.0 * ease((s - 0.75) / 0.25), 9, ease((s - 0.75) / 0.2))
-    rodape(img, CINZA)
+        colar(img, etiqueta(reais(ofs[i]["preco"]), 150), W / 2 + 90 + tremor, 1405, 3.0 - 2.0 * ease((s - 0.75) / 0.25), 9, ease((s - 0.75) / 0.2))
+    ImageDraw.Draw(img).text((W / 2, 1640), AVISO, font=texto_f(34, "Bold"), fill=CINZA, anchor="mm")
     return img
 
 
