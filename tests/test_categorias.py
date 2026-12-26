@@ -214,3 +214,21 @@ def test_casa_barra_necessaire_de_maquiagem():
     casa = pc.TEMAS["cat_casa"]
     assert not pc.serve_ao_tema({"titulo": "Necessaire Feminina Personalizada com Alça Porta Maquiagem Bolsa Viagem"}, casa)
     assert pc.serve_ao_tema({"titulo": "Caixa Organizadora 60 Litros Transparente Com Tampa"}, casa)
+
+
+def test_anuncio_com_varias_opcoes_fica_de_fora():
+    import postar_carrossel as pc
+    f = pc.TEMAS["cat_ferramentas"]
+    for titulo in ("Kit 6/12 Brocas 3 em 1", "1/2/3 Caneta Rejunte", "10/40/30/20 Fita Isolante"):
+        assert not pc.serve_ao_tema({"titulo": titulo}, f, exigir=False), titulo
+    assert pc.serve_ao_tema({"titulo": "Jogo Soquete Longo 1/2 Impacto 10 Peças"}, f, exigir=False)
+
+
+def test_fita_isolante_nao_volta_em_poucos_dias():
+    from datetime import date
+
+    import pipeline as pl
+    recentes = [{"dia": "2026-12-22", "titulo": "Fita Isolante Colorida Antichama"}]
+    nova = {"titulo": "Fita isolante, 19 mm x 10 m, Branca VONDER"}
+    assert pl.parecido_recente(nova, recentes, date(2026, 12, 26))
+    assert not pl.parecido_recente(nova, recentes, date(2027, 1, 20))

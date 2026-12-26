@@ -4,6 +4,7 @@ Publica direto pela API da Meta, mas só depois do toque em "Aprovar" no Telegra
 Estado e imagens ficam na branch pública `claude/autopost-dados` (sem dado pessoal), porque cada
 sessão agendada começa do zero e a imagem precisa de URL pública para a API do Instagram.
 """
+import re
 import json
 import shutil
 import threading
@@ -48,6 +49,15 @@ DIAS_SEM_MESMO_TIPO = 14     # mesmo TIPO de item (3+ palavras de tipo em comum)
 PALAVRAS_MESMO_TIPO = 3      # com 2 palavras o catálogo secava: casa 63 -> 6, cozinha 51 -> 0 candidatos (medido no servidor em 21/12/2026); com 3 sobram 41 e 24
 
 
+# Itens cujo nome sozinho já diz o tipo: 2 palavras não chegam às 3 da regra geral (26/12/2026: fita isolante, soquete e brocas voltaram 4 dias depois).
+NOMES_DE_TIPO = ("fita isolante", "soquete", "broca", "trena")
+
+
+def _nomes_de_tipo(titulo: str) -> set[str]:
+    t = titulo.lower()
+    return {n for n in NOMES_DE_TIPO if re.search(rf"\b{n}s?\b", t)}
+
+
 def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
     """True se já postamos algo do mesmo tipo (títulos parecidos) nos últimos dias."""
     from ofertas.ranking import _mesmo_produto, _tipo
@@ -59,6 +69,8 @@ def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) ->
         if dia >= corte and _mesmo_produto(o, {"titulo": r["titulo"]}):
             return True
         if dia >= corte_tipo and len(tipo_o & _tipo(r["titulo"])) >= PALAVRAS_MESMO_TIPO:
+            return True
+        if dia >= corte_tipo and _nomes_de_tipo(o["titulo"]) & _nomes_de_tipo(r["titulo"]):
             return True
     return False
 
