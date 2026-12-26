@@ -325,5 +325,14 @@
   "status": "feito",
   "saida": "afa térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-23-carrossel com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-23T00:06:58"
+ },
+ {
+  "id": "previa-reel-suporte-28",
+  "script": "reel",
+  "args": [
+   "--id",
+   "2026-12-28-reel"
+  ],
+  "status": "pendente"
  }
 ]
