@@ -237,3 +237,11 @@ def test_fita_isolante_nao_volta_em_poucos_dias():
 def test_ferramentas_sem_tomada():
     import postar_carrossel as pc
     assert not pc.serve_ao_tema({"titulo": "Tomada Dupla De Parede Com Usb E Usb-c 10a"}, pc.TEMAS["cat_ferramentas"], exigir=False)
+
+
+def test_casa_sem_pasta_de_documento_nem_opcoes_com_ou():
+    import postar_carrossel as pc
+    casa = pc.TEMAS["cat_casa"]
+    assert not pc.serve_ao_tema({"titulo": "Porta Temperos Giratório 6, 9 ou 12 Potes de Vidro"}, casa, exigir=False)
+    assert not pc.serve_ao_tema({"titulo": "Pasta Sanfonada Para Documento A4"}, casa, exigir=False)
+    assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Multiuso Gavetas"}, casa)
