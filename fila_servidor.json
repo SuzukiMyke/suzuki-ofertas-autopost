@@ -355,8 +355,10 @@
    "--hora",
    "18"
   ],
-  "status": "pendente",
+  "status": "erro",
   "criado": "2026-12-26",
-  "pedido_por": "chat dos carrosseis: itens errados na refeita"
+  "pedido_por": "chat dos carrosseis: itens errados na refeita",
+  "saida": "Já existe carrossel para 2026-12-26 (status aguardando): nada a fazer.",
+  "terminado": "2026-12-26T12:58:04"
  }
 ]
