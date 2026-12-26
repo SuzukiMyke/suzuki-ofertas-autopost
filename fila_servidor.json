@@ -348,5 +348,15 @@
   "pedido_por": "chat dos carrosseis: 18h rejeitado",
   "saida": "afa térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-26-carrossel com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-26T12:48:54"
+ },
+ {
+  "id": "refazer-18h-2612-casa",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-26",
+  "pedido_por": "chat dos carrosseis: itens errados na refeita"
  }
 ]
