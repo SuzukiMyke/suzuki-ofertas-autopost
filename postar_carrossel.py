@@ -167,7 +167,7 @@ TEMAS["cat_casa"] = _categoria("casa", "para organizar a casa", "pra organizar a
                                ["organizador", "caixa organizadora", "prateleira", "potes de armazenamento", "suporte", "sapateira", "cabide"],
                                ["organizador", "organizadora", "prateleira", "caixa", "pote", "suporte de parede", "suporte parede", "suporte para parede", "suporte de shampoo", "suporte porta", "suportes porta", "suporte de esponja", "suporte de papel", "cesto", "gancho", "cabide", "sapateira", "porta ", "gaveta", "armazen"],
                                ["#organizacaodacasa", "#casaorganizada", "#achadinhos", "#ofertas"],
-                               ["pet", "cão", "cães", "gato", "natal", "fantasia", "som", "alexa", "alaxe", "bluetooth", "jesus", "oratório", "oratorio", "decorativo", "decorativa", "imagem", "santo", "santa", "estátua", "enfeite", "carro", "automotivo", "monitor", "led", "inteligente", "galão", "galao", "bebedouro", "celular", "tv", "notebook", "controle remoto", "telefone", "disco", "furadeira", "adaptador", "lixa", "infantil", "necessaire", "maquiagem", "feminina", "masculina", "bolsa", "sutiã", "sutia", "lingerie", "calcinha", "sem alça", "fecho frontal", "sem fio"])   # evita: caixa de som/Alexa e Jesus passaram por "caixa"/"prateleira" (16/12/2026)
+                               ["pet", "cão", "cães", "gato", "natal", "fantasia", "som", "alexa", "alaxe", "bluetooth", "jesus", "oratório", "oratorio", "decorativo", "decorativa", "imagem", "santo", "santa", "estátua", "enfeite", "carro", "automotivo", "monitor", "led", "inteligente", "galão", "galao", "bebedouro", "celular", "tv", "notebook", "controle remoto", "telefone", "disco", "furadeira", "adaptador", "lixa", "infantil", "documento", "escolar", "necessaire", "maquiagem", "feminina", "masculina", "bolsa", "sutiã", "sutia", "lingerie", "calcinha", "sem alça", "fecho frontal", "sem fio"])   # evita: caixa de som/Alexa e Jesus passaram por "caixa"/"prateleira" (16/12/2026)
 TEMAS["cat_cozinha"] = _categoria("cozinha", "para a cozinha", "pra cozinha", "Achados para a cozinha",
                                   ["utensílios de cozinha", "pote hermético", "escorredor", "forma de silicone", "faca de cozinha", "espremedor"],
                                   ["cozinha", "panela", "faca", "pote", "tábua", "tabua", "espremedor", "escorredor", "forma", "marmita", "fritadeira", "ralador", "colher", "jarra", "garrafa", "copo", "frigideira", "assadeira", "espátula", "espatula"],
@@ -389,7 +389,7 @@ def _palavra_no_titulo(w: str, titulo: str) -> bool:
 
 
 # Anúncio com várias opções no título ("Kit 6/12", "1/2/3 Caneta", "6/12 peças"): o preço é o da menor e a foto é da maior (26/12/2026).
-VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:/\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)", re.I)
+VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:/\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)|\b\d+\s+ou\s+\d+\s*(?:potes|pcs|peças|pecas|unid|andares|metros)", re.I)
 
 
 def serve_ao_tema(o: dict, t: dict, exigir: bool = True) -> bool:

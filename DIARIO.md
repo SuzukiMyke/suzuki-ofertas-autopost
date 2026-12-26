@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-26 - Casa: sem pasta de documentos nem "6, 9 ou 12 potes" (chat dos carrosséis)
+- A refeita do 18h caiu em casa e trouxe porta-temperos com várias opções e pasta de documentos. Barrados e refeito pela fila.
+
 ## 2026-12-26 - Primeiro relato do Muse (chat dos Reels)
 - Muse publicou o Reel do fone em 24/12 (~01h17) com R$ 32,20: era a origem do desencontro. Stories de 23 e 25/12 publicados, sem arquivar (Destaques não criados). Reel de ferramentas aprovado e não publicado (cartão de aprovação).
 - O Muse leu `conhecimento/muse-reels.md`, mas só salva a regra de avisar o Claude quando o dono confirmar na conversa dele.
