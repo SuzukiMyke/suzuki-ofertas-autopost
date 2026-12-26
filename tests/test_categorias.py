@@ -232,3 +232,8 @@ def test_fita_isolante_nao_volta_em_poucos_dias():
     nova = {"titulo": "Fita isolante, 19 mm x 10 m, Branca VONDER"}
     assert pl.parecido_recente(nova, recentes, date(2026, 12, 26))
     assert not pl.parecido_recente(nova, recentes, date(2027, 1, 20))
+
+
+def test_ferramentas_sem_tomada():
+    import postar_carrossel as pc
+    assert not pc.serve_ao_tema({"titulo": "Tomada Dupla De Parede Com Usb E Usb-c 10a"}, pc.TEMAS["cat_ferramentas"], exigir=False)
