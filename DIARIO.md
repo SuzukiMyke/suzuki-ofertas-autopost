@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-26 - Reels passam para o Muse (decisão do dono; chat dos Reels)
+- O Muse faz os Reels e avisa o Claude a cada ação; regras e formato em `conhecimento/muse-reels.md`. Não gerar Reel aqui sem o dono pedir; carrosséis não mudam.
+- Pendente (dono): Aprovar ou Cancelar a prévia do suporte de notebook (28/12 19h) para não coincidir com o Reel do Muse.
+
 ## 2026-12-26 - Prévia do Reel de segunda 28/12, 19h: suporte de notebook (chat dos Reels)
 - Um produto (R$ 19,99, Shopee), foto real do anúncio, voz Piper faber e sem música; prévia no Telegram, preço e vídeo conferidos pelo servidor. Aguarda o Aprovar. Custo zero.
 - Registro do Reel do fone acertado para "publicado" (está no perfil com data de 24/12). O Reel de 25/12 não saiu.
