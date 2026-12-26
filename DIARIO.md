@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-26 - Motivo do 18h rejeitado: tomada com USB (dono; chat dos carrosséis)
+- O dono disse o motivo: tomada com USB não é do tema ferramentas. Ferramentas agora barra tomada e interruptor, também na instrução ao Claude que escolhe os itens.
+
 ## 2026-12-26 - Ferramentas 18h rejeitado: tipo repetido e anúncio com várias opções (chat dos carrosséis)
 - O dono rejeitou o 18h; o motivo não foi dito. Achados: fita isolante, soquete e brocas já tinham saído em 22/12; "Kit 6/12" e "1/2/3" saem com o menor preço e a foto do maior.
 - Correção: fita isolante, soquete, broca e trena não voltam em 14 dias; título com várias opções (kit 6/12, 1/2/3) fica fora de todos os temas. Refeito pela fila.

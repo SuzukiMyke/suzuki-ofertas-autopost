@@ -20,7 +20,7 @@ ASSUNTOS = {
     "cat_fitness": "exercício físico e treino",
     "cat_limpeza": "limpar a casa",
     "cat_cama_banho": "roupa de cama e de banho (lençol, travesseiro, coberta, toalha, banheiro)",
-    "cat_ferramentas": "ferramentas e pequenos reparos em casa",
+    "cat_ferramentas": "ferramentas e pequenos reparos em casa (ferramentas e material para consertar; tomada, interruptor, extensão, adaptador, lâmpada e carregador NÃO entram)",
     "cat_escritorio": "escritório, papelaria e estudos",
     "cat_viagem": "bagagem e viagem",
     "cat_jardim": "plantas, jardim e varanda",
