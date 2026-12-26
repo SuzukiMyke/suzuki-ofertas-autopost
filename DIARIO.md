@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-26 - Estudo: roteiro em loop para Reels (chat de estudo)
+- Feito: nota `conhecimento/2026-12-26-storytelling-em-loop-para-reels.md` (UMA FONTE; nada testado): pergunta, virada e próximo gancho; avisar cedo o que vem no fim. Nenhum código mudou.
+
 ## 2026-12-25 - Estudo: 10 ferramentas de edição de vídeo com Claude (chat de estudo)
 - Feito: nota `conhecimento/2026-12-25-ferramentas-de-edicao-com-claude.md` (UMA FONTE; nada instalado nem testado). Úteis aos Reels: som em cada virada, destaque no preço falado, transições variadas do FFmpeg. Nenhum código mudou.
 
