@@ -336,5 +336,15 @@
   "status": "feito",
   "saida": "prévia do Reel 2026-12-28-reel enviada | preço e vídeo ok",
   "terminado": "2026-12-26T12:29:23"
+ },
+ {
+  "id": "refazer-18h-2612-repetido",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-26",
+  "pedido_por": "chat dos carrosseis: 18h rejeitado"
  }
 ]
