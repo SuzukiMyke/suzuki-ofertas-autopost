@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-26 - Teste de Reel em mini-história repassado ao Muse (chat dos Reels)
+- Pedido do dono vindo do chat de estudo. O Muse anotou como próxima tarefa (14h54); não gera pago nem publica sem o dono aprovar. Produto a definir.
+- O dono aprovou o plano no Muse (13h35): Reel de ferramentas hoje 19h (agendado, segundo o Muse), Destaques 27/12 14h, suporte de notebook (28/12) só se o dono aprovar a prévia. O Muse já manda a linha "ATUALIZAÇÃO PARA O CLAUDE".
+
 ## 2026-12-26 - Estudo: Reel em mini-história animada (chat de estudo)
 - Nota em `conhecimento/2026-12-26-reel-em-mini-historia-animada.md`: história com personagem 3D vende o produto; uma fonte, propaganda, áudio não ouvido.
 - Proposta para os Reels (Muse): testar 1 história curta com a foto real do produto. Depende do dono.
