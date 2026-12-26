@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-25 - Estudo: 10 ferramentas de edição de vídeo com Claude (chat de estudo)
+- Feito: nota `conhecimento/2026-12-25-ferramentas-de-edicao-com-claude.md` (UMA FONTE; nada instalado nem testado). Úteis aos Reels: som em cada virada, destaque no preço falado, transições variadas do FFmpeg. Nenhum código mudou.
+
 ## 2026-12-24 - Amostras de Reel "convite" (anúncio de grupo de ofertas, sem anúncio pago; chat dos Reels)
 - Pedido do dono (repassado pelo chat de estudo): 10 dinâmicas, um convite por vídeo, alternando canal do WhatsApp e seguir o perfil. Rodadas com 3 ofertas reais de cozinha e enviadas ao dono; código na branch `claude/reels-convite` (`reels/convite.py`), sem merge.
 - Ainda sem voz, fora do servidor e nada publicado. Gerar no dia da postagem (preço envelhece); não dizer "passou no canal" se não passou.
