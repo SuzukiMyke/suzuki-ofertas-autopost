@@ -388,9 +388,15 @@ def _palavra_no_titulo(w: str, titulo: str) -> bool:
     return re.search(rf"(?<![a-zà-ú0-9]){re.escape(w)}s?(?![a-zà-ú0-9])", titulo) is not None
 
 
+# Anúncio com várias opções no título ("Kit 6/12", "1/2/3 Caneta", "6/12 peças"): o preço é o da menor e a foto é da maior (26/12/2026).
+VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:/\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)", re.I)
+
+
 def serve_ao_tema(o: dict, t: dict, exigir: bool = True) -> bool:
     """Título da loja tem alguma palavra do tema (`exige`) e nenhuma proibida (`evita`). Sem listas no tema, vale tudo."""
     titulo = " " + (o.get("titulo") or "").lower() + " "
+    if VARIAS_OPCOES.search(titulo):
+        return False
     if t.get("nota_min") and o.get("avaliacao") is not None and o["avaliacao"] < t["nota_min"]:
         return False
     if t.get("vendas_min") and o.get("vendas") is not None and o["vendas"] < t["vendas_min"]:
