@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-28 - Estudo: 7 vídeos e análise do perfil sem seguidores (chat de estudo)
+- Perfil: 56 posts, 13 seguidores, segue 0; 2 Reels com 6 e 0 views. Nota em `conhecimento/2026-12-28-analise-videos-e-por-que-sem-seguidores.md`.
+- Proposto ao dono: 1 Reel por dia por 14 dias, interação real diária e Destaques. Nenhum vídeo novo resolve sozinho.
+
 ## 2026-12-28 - Estilo Vox repassado ao Muse (chat dos Reels)
 - Pedido do dono vindo do chat de estudo, só para o Reel de teste em mini-história. O Muse anotou (19h43): 4 quadros para aprovar antes de animar.
 - Lido no Muse: Splash (R$ 31,90) não tinha saído às 19h37, esperando o cartão de publicação; fila aprovada: monitor quarta (preço a corrigir), suporte sexta se a voz resolver.
