@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-28 - Estilo Vox repassado ao Muse (chat dos Reels)
+- Pedido do dono vindo do chat de estudo, só para o Reel de teste em mini-história. O Muse anotou (19h43): 4 quadros para aprovar antes de animar.
+- Lido no Muse: Splash (R$ 31,90) não tinha saído às 19h37, esperando o cartão de publicação; fila aprovada: monitor quarta (preço a corrigir), suporte sexta se a voz resolver.
+- Na conversa do Muse o dono pediu capas novas de carrossel (sem foto de produto nem imagem antiga). O Muse diz que repassou ao chat de carrosséis, mas ele não tem canal direto com o Claude: conferir lá.
+
 ## 2026-12-26 - Estudo: estilo Vox, variações em Reels de teste, assistente de voz (chat de estudo)
 - Nota em `conhecimento/2026-12-26-estilo-vox-reels-de-teste-e-assistente.md`.
 - Proposta (depende do dono): experimentar o estilo Vox com foto real do produto, aprovando 4 quadros antes. Reels de teste só com 200 seguidores.
