@@ -470,3 +470,46 @@ def test_amazon_sem_consulta_posta_com_o_preco_do_outro_canal(bot, monkeypatch):
     assert "https://www.amazon.com.br/dp/B0F1N79TYM?tag=nossa-20" in texto and "outro-20" not in texto
     assert bot["sim_nao"] == []
     assert encaminhar.processar({"text": "Fone\nhttps://www.amazon.com.br/dp/B0F1N79TYM"}) == "sem preço"
+
+
+def test_link_curto_da_amazon_tambem_usa_a_foto_grande(bot, monkeypatch, tmp_path):
+    """link.amazon e amzn.to não trazem o código: ele vem do conversor (post sem foto, 29/12/2026)."""
+    import io
+
+    from PIL import Image
+
+    from ofertas import imagem_post
+    monkeypatch.setenv("FOTOS_POST_DIR", str(tmp_path))
+    monkeypatch.setattr(imagem_post, "FOTO_AMAZON", "https://m.media-amazon.com/images/P/{}.jpg")
+    lado = {"px": 1000}
+
+    def baixar(url, timeout):
+        assert url.endswith("/images/P/B0FYJ1RKKP.jpg")
+        b = io.BytesIO()
+        Image.new("RGB", (lado["px"], lado["px"]), "white").save(b, "JPEG")
+
+        class R:
+            content = b.getvalue()
+
+            def raise_for_status(self):
+                pass
+        return R()
+    monkeypatch.setattr(imagem_post.requests, "get", baixar)
+    assert Image.open(imagem_post.foto_amazon("B0FYJ1RKKP")).size == (1000, 1000)
+    lado["px"] = 1   # código sem foto
+    assert imagem_post.foto_amazon("B0FYJ1RKKP") is None
+    lado["px"] = 1000
+    fotos = []
+    monkeypatch.setattr(encaminhar, "_publicar", lambda o: fotos.append(o["fotos"]) or "canal")
+    monkeypatch.setitem(encaminhar.CONVERSORES, "amazon", lambda url: {
+        "fonte": "amazon", "id": "amazon:B0FYJ1RKKP", "titulo": None, "foto": None, "preco": None, "preco_original": None,
+        "confia_no_post": True, "link_afiliado": "https://x"})
+    post = "TCHAU SUADEIRA, OLÁ!\nse refrescar nesse verão\n\nAr Condicionado AIWA 12.000 BTUs\n\nDe R$ 2.199 Por R$1.946\nhttps://link.amazon/B0hV9cI1A"
+    assert encaminhar.processar({"text": post, "foto_loja_local": "/tmp/previa.jpg"}, automatico=True) == "postado"
+    assert fotos[0][0].endswith("amazon_B0FYJ1RKKP.jpg")
+
+
+def test_titulo_pula_chamada_em_minusculas():
+    post = "TCHAU SUADEIRA!\nse refrescar nesse verão\n\nAr Condicionado AIWA 12.000 BTUs\nDe R$ 2.199 Por R$1.946"
+    assert encaminhar.titulo_do_texto(post) == "Ar Condicionado AIWA 12.000 BTUs"
+    assert encaminhar.titulo_do_texto("iPhone Air 256GB\nPor R$ 5.414") == "iPhone Air 256GB"

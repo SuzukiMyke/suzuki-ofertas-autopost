@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-29 - Post sem foto e sem nome do produto (dono; chat do conversor)
+- Link curto `link.amazon` não traz o código: a foto grande não era buscada e a prévia veio vazia. Agora a busca fica no conversor, onde o código já é conhecido (`imagem_post.foto_amazon`).
+- Nome do produto: linha que começa em minúsculas (resto de chamada) não vale mais como nome.
+- Pendente: o post antigo do ar-condicionado segue errado no canal (só o dono decide se corrige).
+
 ## 2026-12-29 - Foto borrada nos posts da Amazon (dono; chat do conversor)
 - Causa: quando a foto do canal de origem tem selo, o post usava a prévia de 600x315 da Amazon, ampliada para 2560 px.
 - Correção: `monitor.foto_amazon` busca a imagem oficial grande pelo código do produto (até 1200 px); sem ela, segue a prévia. Teste em 40 produtos recentes: 32 com foto grande.

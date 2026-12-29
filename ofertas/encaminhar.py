@@ -121,7 +121,10 @@ def titulo_do_texto(texto: str) -> str | None:
                 or re.search(r"(?i)loja oficial|link de compra|aproveite|frete|resgate", limpo)):
             continue
         candidatas.append(limpo)
-    return next((c for c in candidatas if not c.isupper()), candidatas[0] if candidatas else None)
+    normais = [c for c in candidatas if not c.isupper()]
+    # linha que começa em minúsculas é resto de chamada ("se refrescar nesse verão", 29/12/2026), não o nome do produto
+    nomes = [c for c in normais if not re.match(r"[a-zà-ÿ]+\s", c)]
+    return next(iter(nomes or normais or candidatas), None)
 
 
 _RESGATE = re.compile(r"(?i)\bresgat(e|ar)\b|tutorial")
@@ -473,6 +476,9 @@ def _processar(m: dict, automatico: bool) -> str:
         if not o.get("link_curto_ok", True) and time.time() - estado["aviso_amazon"] > 6 * 3600:   # só no log, no máximo a cada 6 h
             estado["aviso_amazon"] = time.time()
             print("[amazon] sessão da SiteStripe caiu: posts saem com o link completo (renovar o cookie só deixa o link mais curto)")
+    # o conversor já abriu o link (inclusive os curtos link.amazon e amzn.to): aqui o código do produto é certo
+    if o.get("fonte") == "amazon" and not o.get("foto") and str(o.get("id", "")).startswith("amazon:"):
+        o["foto"] = imagem_post.foto_amazon(o["id"].split(":", 1)[1])
     o["foto"] = o.get("foto") or m.get("foto_loja_local")   # lojas sem API: foto oficial achada pelo monitor
     o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
     estado["precos"][_chave_produto(o)] = o["preco"]
