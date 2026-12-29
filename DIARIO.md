@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-28 - Padrão de excelência entregue ao Muse (chat dos Reels)
+- Enviado às 22h48; o Muse anotou: 4 quadros antes e notas antes da prévia, começando pelo teste.
+- Muse: Splash publicado ~20h27 (R$ 31,90). O dono aprovou a voz nova e reclamou do gancho "chuta" repetido (anotado na skill `contexto-redes`).
+
 ## 2026-12-28 - Padrão de excelência dos Reels: falta enviar ao Muse (chat dos Reels)
 - Pedido do dono vindo do chat de estudo (`conhecimento/padrao-de-excelencia-reels.md`), para valer já no Reel de teste.
 - NÃO enviado: a extensão Claude in Chrome estava desconectada (duas tentativas). Reenviar quando o Chrome conectar.
