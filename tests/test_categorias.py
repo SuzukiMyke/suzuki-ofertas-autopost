@@ -255,3 +255,13 @@ def test_adesivo_de_peito_nao_entra_na_cozinha():
     assert not pc.serve_ao_tema(adesivo, t, exigir=False)
     assert not pc.serve_ao_tema({"titulo": "Enfeite em forma de coração"}, t)
     assert pc.serve_ao_tema({"titulo": "Forma de silicone para bolo"}, t)
+
+
+def test_beleza_sem_a_ia_nao_aceita_placa_sabao_nem_garrafa():
+    """29/12/2026: a conferência da IA falhou e o filtro de palavras levou placa, sabão em pó e garrafa térmica para beleza."""
+    t = pc.TEMAS["cat_beleza"]
+    for titulo in ("Frase Qual A Cor De Hoje? Com Esmalte Para Salão Manicure",
+                   "Sabão em Pó Premium 1,2,3 ou 4Kg | Limpeza Profunda e Perfume Duradouro",
+                   "Garrafa Inox Térmica Com Capinha Protetora De Silicone"):
+        assert not pc.serve_ao_tema({"titulo": titulo}, t), titulo
+    assert pc.serve_ao_tema({"titulo": "NIVEA Loção Deo-Hidratante Corporal Milk 200ml"}, t)
