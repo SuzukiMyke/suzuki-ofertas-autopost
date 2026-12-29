@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-29 - Refeito (beleza) saiu errado: conferência por IA do servidor não está filtrando (chat dos carrosséis)
+- Entraram placa de parede, sabão em pó e garrafa térmica. Beleza agora barra os três (teste com os títulos reais).
+- Pendente: conferir no servidor o login do Claude (provável causa). Dono precisa Rejeitar a prévia das 21h antes de refazer.
+
 ## 2026-12-29 - 18h (cozinha) rejeitado: adesivo de peito no meio (dono; chat dos carrosséis)
 - "Em Forma De Manga" casava com "forma". Agora "em forma de" não conta, e peça íntima fica barrada em todas as categorias (teste novo).
 - Provável que a conferência do Claude tenha falhado na geração (a IA não aprovaria isso): não confirmado no servidor. O login do Claude CLI deste PC expirou.
