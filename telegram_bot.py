@@ -228,10 +228,14 @@ def publicar_canal(oferta, imagem=None):
     if imagem and Path(imagem).exists():
         with open(imagem, "rb") as f:
             return _chamar("sendPhoto", {"chat_id": CANAL, "caption": texto}, {"photo": f})
-    return _chamar("sendMessage", {"chat_id": CANAL, "text": texto})
+    raise SemFoto("sem foto: o canal não recebe post só com texto")
 
 
-def _foto_com_legenda(dados, texto, fotos):
+class SemFoto(RuntimeError):
+    """Nenhuma foto serviu: post no canal só com texto é contra as regras (dono, 29/12/2026)."""
+
+
+def _foto_com_legenda(dados, texto, fotos, exigir=False):
     """Tenta cada foto na ordem (arquivo local -> envia o arquivo; senão, URL da loja); se nenhuma servir, vai só o texto."""
     if len(texto) <= 1024:
         for foto in [f for f in (fotos if isinstance(fotos, (list, tuple)) else [fotos]) if f]:
@@ -242,6 +246,8 @@ def _foto_com_legenda(dados, texto, fotos):
                 return _chamar("sendPhoto", {**dados, "caption": texto, "photo": foto})
             except RuntimeError:
                 continue
+    if exigir:
+        raise SemFoto("sem foto: o canal não recebe post só com texto")
     return _chamar("sendMessage", {**dados, "text": texto, "disable_web_page_preview": "true"})
 
 
@@ -253,11 +259,11 @@ def publicar_texto_canal(canal, texto, foto=None, responder_a=None):
         dados.update({"reply_to_message_id": responder_a, "allow_sending_without_reply": "true"})
     opcoes = [f for f in (foto if isinstance(foto, (list, tuple)) else [foto]) if f]
     if not opcoes or len(texto) > 1024:
-        return _foto_com_legenda(dados, texto, opcoes)
+        return _foto_com_legenda(dados, texto, opcoes, exigir=True)
     # a primeira opção sai com a marca do Instagram (dono, 22/12/2026); as originais ficam de reserva
     marcada = marca.aplicar(opcoes[0])
     try:
-        return _foto_com_legenda(dados, texto, [marcada, *opcoes] if marcada != opcoes[0] else opcoes)
+        return _foto_com_legenda(dados, texto, [marcada, *opcoes] if marcada != opcoes[0] else opcoes, exigir=True)
     finally:
         if marcada != opcoes[0]:
             marca.apagar(marcada)

@@ -59,7 +59,8 @@ def _ler_estado() -> dict:
         e = json.loads(_arquivo_estado().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         e = {}
-    return {"vistos": e.get("vistos") or {}, "precos": e.get("precos") or {}, "postados": e.get("postados") or [], "aviso_amazon": e.get("aviso_amazon") or 0}
+    return {"vistos": e.get("vistos") or {}, "precos": e.get("precos") or {}, "postados": e.get("postados") or [], "aviso_amazon": e.get("aviso_amazon") or 0,
+            "sem_foto": e.get("sem_foto") or [], "aviso_sem_foto": e.get("aviso_sem_foto") or 0}
 
 
 def _gravar_estado(e: dict) -> None:
@@ -68,6 +69,22 @@ def _gravar_estado(e: dict) -> None:
     e["postados"] = [t for t in e["postados"] if agora - t < 3600]
     e["precos"] = {k: v for k, v in e.get("precos", {}).items() if k in e["vistos"]}
     _arquivo_estado().write_text(json.dumps(e), encoding="utf-8")
+
+
+SEM_FOTO_AVISAR = 3               # ofertas sem foto em 1 hora que já contam como problema
+SEM_FOTO_INTERVALO = 6 * 3600     # no máximo um aviso a cada 6 h
+
+
+def _contar_sem_foto() -> None:
+    """Uma falta de foto isolada fica só no log; várias seguidas avisam o dono no Telegram, para ele não achar que só parou de
+    ter oferta (dono, 29/12/2026)."""
+    estado, agora = _ler_estado(), time.time()
+    estado["sem_foto"] = [t for t in estado["sem_foto"] if agora - t < 3600] + [agora]
+    if len(estado["sem_foto"]) >= SEM_FOTO_AVISAR and agora - estado["aviso_sem_foto"] >= SEM_FOTO_INTERVALO:
+        estado["aviso_sem_foto"] = agora
+        _avisar(f"⚠️ Atenção: {len(estado['sem_foto'])} ofertas não foram postadas na última hora por falta de foto. "
+                "O canal não recebe post só com texto; vale conferir o que houve.")
+    _gravar_estado(estado)
 
 
 def _chave_produto(o: dict) -> str:
@@ -329,6 +346,9 @@ def _avisar_esgotados(ms: list[dict], automatico: bool) -> str:
         fotos = imagem_post.escolher(_foto_do_post(m), None) or []
         if fotos:
             break
+    if not any(fotos):   # sem imagem não sai post (dono, 29/12/2026); o cupom já ficou marcado como esgotado
+        _avisar(f"⚠️ O cupom {', '.join(feitos)} esgotou, mas não postei o aviso: não há imagem sem logo de outro canal.")
+        return "esgotado sem imagem: não postei"
     try:
         # post solto (sem mencionar o post do cupom): foto + dizeres bastam (dono, 07/12/2026)
         tg.publicar_texto_canal(CANAL, cupons.texto_esgotado(feitos), fotos or None)
@@ -481,11 +501,19 @@ def _processar(m: dict, automatico: bool) -> str:
         o["foto"] = imagem_post.foto_amazon(o["id"].split(":", 1)[1])
     o["foto"] = o.get("foto") or m.get("foto_loja_local")   # lojas sem API: foto oficial achada pelo monitor
     o["fotos"] = imagem_post.escolher(_foto_do_post(m), o.get("foto"))   # imagem do post sem logo de outro canal > foto da loja
+    if not any(o["fotos"] or []):   # não marca como visto: se outro canal postar com foto, sai
+        avisar("❌ Não postei: não achei foto do produto.")
+        _contar_sem_foto()
+        return "sem foto: não postei"
     estado["precos"][_chave_produto(o)] = o["preco"]
     estado["vistos"][_chave_produto(o)] = time.time()   # vale também para o manual: o monitor não repete o que o dono postou
     if motivo is None:
         try:
             onde = _publicar(o)
+        except tg.SemFoto:   # a foto não foi aceita no envio: não marca como visto
+            avisar("❌ Não postei: a foto do produto falhou no envio.")
+            _contar_sem_foto()
+            return "sem foto: não postei"
         except Exception as e:
             _gravar_estado(estado)
             _avisar(f"❌ Converti, mas falhou ao postar no canal: {e}")

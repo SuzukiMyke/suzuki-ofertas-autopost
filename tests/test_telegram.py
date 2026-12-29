@@ -51,10 +51,10 @@ def test_nome_sem_cadastro_nao_corta_palavra():
     assert "…" not in n and o["titulo"].startswith(n)
 
 
-def test_canal_sem_foto_usa_sendmessage(rede):
-    tb.publicar_canal(OFERTA)
-    url, kw = rede[0]
-    assert url.endswith("/sendMessage") and kw["data"]["chat_id"] == "@SuzukiLab"
+def test_canal_sem_foto_nao_publica(rede):
+    with pytest.raises(tb.SemFoto):
+        tb.publicar_canal(OFERTA)
+    assert rede == []
 
 
 def test_canal_com_foto_usa_sendphoto(rede, tmp_path):
@@ -66,7 +66,7 @@ def test_canal_com_foto_usa_sendphoto(rede, tmp_path):
 
 def test_canal_pode_sair_por_outro_bot_e_dono_continua_no_principal(rede, monkeypatch):
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN_CANAL", "999:OUTRO-BOT")
-    tb.publicar_canal(OFERTA)
+    tb.publicar_canal(OFERTA, "https://f/1.jpg")
     tb.enviar_cola(OFERTA)
     assert "/bot999:OUTRO-BOT/" in rede[0][0] and f"/bot{TOKEN}/" in rede[1][0]
 

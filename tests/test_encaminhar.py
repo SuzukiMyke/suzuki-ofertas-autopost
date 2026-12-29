@@ -148,7 +148,7 @@ def test_link_de_cupom_e_pulado_e_erro_avisa_o_dono(bot, monkeypatch):
     def so_produto(url):
         if "cupom" in url:
             raise ValueError("cupom")
-        return {"titulo": "Nicho", "foto": None, "preco": 95.0, "preco_original": None, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
+        return {"titulo": "Nicho", "foto": "https://f/1.jpg", "preco": 95.0, "preco_original": None, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
     monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", so_produto)
     assert encaminhar.processar({"text": "Nicho\nPor R$ 95,00\nhttps://s.shopee.com.br/cupom1\nhttps://s.shopee.com.br/prod"}) == "postado"
     monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", lambda url: (_ for _ in ()).throw(RuntimeError("API fora")))
@@ -266,7 +266,7 @@ def test_amazon_sem_sessao_usa_link_limpo_com_a_tag(monkeypatch):
 
 
 def test_post_no_pix_pergunta_com_preco_do_pix_e_outros_meios(bot, monkeypatch):
-    o = {"titulo": "Suggar Cooktop", "foto": None, "preco": 365.0, "preco_original": 469.0, "pix": False,
+    o = {"titulo": "Suggar Cooktop", "foto": "https://f/1.jpg", "preco": 365.0, "preco_original": 469.0, "pix": False,
          "link_afiliado": "https://amzn.to/NOSSO"}
     monkeypatch.setitem(encaminhar.CONVERSORES, "amazon", lambda url: dict(o))
     post = "Cooktop Suggar\n\nDe R$ 469 por R$ 345 no Pix 💥\n\nLoja oficial na Amazon:\nhttps://link.amazon/B0dBEdgVa"
@@ -464,7 +464,7 @@ def test_amazon_sem_consulta_posta_com_o_preco_do_outro_canal(bot, monkeypatch):
     monkeypatch.setattr(amazon, "buscar_por_asin", recusa)
     monkeypatch.setattr(amazon, "link_curto", lambda url: None)
     post = "Fone Bluetooth X\n\nDe R$ 199,90\nPor R$ 89,90\n\nhttps://www.amazon.com.br/dp/B0F1N79TYM?tag=outro-20"
-    assert encaminhar.processar({"text": post}) == "postado"
+    assert encaminhar.processar({"text": post, "foto_loja_local": "https://f/loja.jpg"}) == "postado"
     texto = bot["canal"][0][1]
     assert "Fone Bluetooth X" in texto and "Por R$ 89,90" in texto
     assert "https://www.amazon.com.br/dp/B0F1N79TYM?tag=nossa-20" in texto and "outro-20" not in texto
@@ -513,3 +513,26 @@ def test_titulo_pula_chamada_em_minusculas():
     post = "TCHAU SUADEIRA!\nse refrescar nesse verão\n\nAr Condicionado AIWA 12.000 BTUs\nDe R$ 2.199 Por R$1.946"
     assert encaminhar.titulo_do_texto(post) == "Ar Condicionado AIWA 12.000 BTUs"
     assert encaminhar.titulo_do_texto("iPhone Air 256GB\nPor R$ 5.414") == "iPhone Air 256GB"
+
+
+def test_sem_foto_nao_posta_e_avisa_o_dono_quando_se_repete(bot, monkeypatch):
+    """Post só com texto é contra as regras; várias faltas na mesma hora viram um aviso (dono, 29/12/2026)."""
+    n = {"i": 0}
+
+    def sem_foto(url):
+        n["i"] += 1
+        return {"fonte": "mercadolivre", "id": f"ml:{n['i']}", "titulo": "Fone", "foto": None, "preco": 148.0,
+                "preco_original": None, "link_afiliado": "https://meli.la/x"}
+    monkeypatch.setitem(encaminhar.CONVERSORES, "mercadolivre", sem_foto)
+    for _ in range(2):
+        assert encaminhar.processar({"text": POST_ML}, automatico=True) == "sem foto: não postei"
+    assert bot["canal"] == [] and bot["avisos"] == []
+    for _ in range(3):
+        encaminhar.processar({"text": POST_ML}, automatico=True)
+    assert bot["canal"] == [] and len(bot["avisos"]) == 1 and "falta de foto" in bot["avisos"][0]
+
+
+def test_canal_nunca_recebe_so_texto(monkeypatch):
+    monkeypatch.setattr(tb, "_chamar", lambda metodo, dados, arquivos=None: pytest.fail(metodo))
+    with pytest.raises(tb.SemFoto):
+        tb.publicar_texto_canal("@canal", "Oferta", [None])
