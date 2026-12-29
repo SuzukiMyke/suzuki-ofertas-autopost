@@ -88,6 +88,16 @@ def esgotado_fora_do_horario(texto: str) -> list[str]:
 
 # sem API: a foto oficial vem da prévia do link no Telegram (a Amazon entrou em 22/12/2026, quando passou a recusar a consulta)
 LOJAS_SEM_FOTO = ("magalu", "netshoes", "awin", "amazon")
+FOTO_BOA = 500   # lado maior, em px; abaixo disso a foto fica borrada no canal (dono, 29/12/2026)
+
+
+def lado_maior(arquivo: str) -> int:
+    try:
+        from PIL import Image
+        with Image.open(arquivo) as img:
+            return max(img.size)
+    except Exception:
+        return 0
 
 
 async def foto_da_loja(cliente, url: str, nome: str) -> str | None:
@@ -122,10 +132,22 @@ async def foto_oficial(cliente, m: dict, nome: str, log=print) -> str | None:
         asin = tipo == "amazon" and re.search(r"/(?:dp|gp/product|gp/aw/d|d)/([A-Z0-9]{10})(?:[/?#]|$)", alvo)
         if asin:   # a página limpa do produto, sem os parâmetros do outro canal
             tentativas.insert(0, f"https://www.amazon.com.br/dp/{asin.group(1)}")
-        for tentativa in dict.fromkeys(tentativas):
-            foto = await foto_da_loja(cliente, tentativa, nome)
-            if foto:
-                return foto
+        if asin:   # a versão de celular da página às vezes rende uma prévia maior
+            tentativas.append(f"https://www.amazon.com.br/gp/aw/d/{asin.group(1)}")
+        melhor, lado = None, -1
+        for i, tentativa in enumerate(dict.fromkeys(tentativas)):
+            foto = await foto_da_loja(cliente, tentativa, f"{nome}_{i}" if i else nome)
+            if not foto:
+                continue
+            tamanho = lado_maior(foto)
+            if tamanho > lado:
+                melhor, lado = foto, tamanho
+            if tamanho >= FOTO_BOA or not tamanho:   # já veio boa (ou não deu para medir): não precisa tentar os outros
+                break
+        if melhor:
+            if 0 < lado < FOTO_BOA:
+                log(f"monitor: só achei foto pequena ({lado} px, {tipo})")
+            return melhor
         log(f"monitor: sem foto oficial na prévia do link ({tipo})")
         return None
     return None
