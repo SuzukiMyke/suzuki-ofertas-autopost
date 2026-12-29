@@ -25,3 +25,6 @@ O Claude lê a conversa em https://muse.ai/ antes de mexer em Reel ou Story e an
 - Reel do fone OWS: está publicado (https://www.instagram.com/reel/DhUUwZLJLI4/) com R$ 32,20.
 - Reel do suporte de notebook (R$ 19,99, https://s.shopee.com.br/8AYinoTfsx): prévia no Telegram para 28/12 19h, sem aprovação. Não publicar outro no mesmo horário sem o dono cancelar este.
 - 10 amostras de Reel "convite" (3 produtos, um pedido por vídeo, canal do WhatsApp ou seguir o perfil), não publicadas: branch `claude/reels-convite`.
+
+## Qualidade (dono, 28/12)
+- Todo pedido de Reel segue `conhecimento/padrao-de-excelencia-reels.md`: pedido completo, 4 quadros antes, vídeo assistido e com notas antes da prévia.

@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-28 - Padrão de excelência para Reels e balanço dos vídeos (dono; chat de estudo)
+- O dono pediu mais detalhe e excelência nos vídeos. Criado `conhecimento/padrao-de-excelencia-reels.md` (citado em `muse-reels.md`).
+- Balanço de tudo que foi enviado: `conhecimento/2026-12-28-balanco-geral-dos-videos.md`.
+
 ## 2026-12-28 - Estudo: 7 vídeos e análise do perfil sem seguidores (chat de estudo)
 - Perfil: 56 posts, 13 seguidores, segue 0; 2 Reels com 6 e 0 views. Nota em `conhecimento/2026-12-28-analise-videos-e-por-que-sem-seguidores.md`.
 - Proposto ao dono: 1 Reel por dia por 14 dias, interação real diária e Destaques. Nenhum vídeo novo resolve sozinho.
