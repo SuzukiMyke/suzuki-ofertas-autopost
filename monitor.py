@@ -10,14 +10,11 @@ TG_API_ID/TG_API_HASH no ~/.suzuki.env, o login feito com `entrar_monitor.py`, a
 Só lê os canais: não posta nada com essa conta, não baixa mídia e não guarda o texto dos posts.
 """
 import asyncio
-import io
 import os
 import re
 import threading
 import time
 from pathlib import Path
-
-import requests
 
 from ofertas import cupons, encaminhar, imagem_post
 from ofertas.cupons import codigos_esgotados
@@ -108,25 +105,6 @@ async def foto_da_loja(cliente, url: str, nome: str) -> str | None:
         return None
 
 
-# imagem oficial do produto pelo código (ASIN): até 1200 px; a prévia do Telegram vem em 600x315 e ficava borrada (dono, 29/12/2026)
-FOTO_AMAZON = "https://m.media-amazon.com/images/P/{}.01._SCRM_SL1500_.jpg"
-
-
-def foto_amazon(asin: str, nome: str) -> str | None:
-    """Foto grande da Amazon. Código sem foto ali devolve uma imagem de 1 px: aí segue a prévia do Telegram."""
-    from PIL import Image
-    try:
-        r = requests.get(FOTO_AMAZON.format(asin), timeout=15)
-        r.raise_for_status()
-        if max(Image.open(io.BytesIO(r.content)).size) < 500:
-            return None
-        caminho = imagem_post.pasta() / f"loja_{nome}.jpg"
-        caminho.write_bytes(r.content)
-        return str(caminho)
-    except Exception:
-        return None
-
-
 async def foto_oficial(cliente, m: dict, nome: str, log=print) -> str | None:
     """Lojas sem API (Magalu, Netshoes, Awin): foto oficial pela prévia do Telegram. O link do post costuma ser um
     encurtador (ofertou.ai...): abre até a loja e pede a prévia da página final; se não vier foto, tenta o link original."""
@@ -142,11 +120,7 @@ async def foto_oficial(cliente, m: dict, nome: str, log=print) -> str | None:
             continue
         tentativas = [alvo, u]
         asin = tipo == "amazon" and re.search(r"/(?:dp|gp/product|gp/aw/d|d)/([A-Z0-9]{10})(?:[/?#]|$)", alvo)
-        if asin:
-            grande = await loop.run_in_executor(None, foto_amazon, asin.group(1), nome)
-            if grande:
-                return grande
-            # a página limpa do produto, sem os parâmetros do outro canal
+        if asin:   # a página limpa do produto, sem os parâmetros do outro canal
             tentativas.insert(0, f"https://www.amazon.com.br/dp/{asin.group(1)}")
         for tentativa in dict.fromkeys(tentativas):
             foto = await foto_da_loja(cliente, tentativa, nome)

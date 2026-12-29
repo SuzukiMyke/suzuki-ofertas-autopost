@@ -5,11 +5,14 @@ O dono quer reaproveitá-las, MENOS quando trazem o logo/marca d'água/@ do cana
 reaproveitamos imagem com preço escrito (o preço pode ter mudado). Quem olha é o Claude do servidor (mesma assinatura do
 `usos.py`, sem custo por imagem). Na dúvida, ou se a checagem falhar, vale a foto da loja.
 """
+import io
 import os
 import shutil
 import subprocess
 import time
 from pathlib import Path
+
+import requests
 
 PROMPT = (
     "Leia a imagem no arquivo {arquivo} (use a ferramenta Read) e responda com UMA palavra.\n"
@@ -47,6 +50,25 @@ def limpa(arquivo: str) -> bool:
         return False
     palavras = (r.stdout or "").upper().split()
     return r.returncode == 0 and "LIMPA" in palavras[-3:] and "MARCA" not in palavras
+
+
+# imagem oficial do produto pelo código (ASIN): até 1200 px; a prévia do Telegram vem em 600x315 e ficava borrada (dono, 29/12/2026)
+FOTO_AMAZON = "https://m.media-amazon.com/images/P/{}.01._SCRM_SL1500_.jpg"
+
+
+def foto_amazon(asin: str) -> str | None:
+    """Foto grande da Amazon. Código sem foto ali devolve uma imagem de 1 px: devolve None (vale a prévia do Telegram)."""
+    from PIL import Image
+    try:
+        r = requests.get(FOTO_AMAZON.format(asin), timeout=15)
+        r.raise_for_status()
+        if max(Image.open(io.BytesIO(r.content)).size) < 500:
+            return None
+        caminho = pasta() / f"amazon_{asin}.jpg"
+        caminho.write_bytes(r.content)
+        return str(caminho)
+    except Exception:
+        return None
 
 
 def escolher(foto_post: str | None, foto_loja: str | None) -> list:
