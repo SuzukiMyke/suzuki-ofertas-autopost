@@ -125,3 +125,28 @@ def test_foto_oficial_resolve_o_encurtador_e_pede_a_previa_da_loja(monkeypatch):
     m = {"text": "Jogo\nhttps://ofertou.ai/qcWr-Magalu"}
     assert asyncio.run(monitor.foto_oficial(None, m, "x")) == "/tmp/loja.jpg"
     assert pedidas == ["https://www.magazineluiza.com.br/jogo/p/241923300/"]
+
+
+def test_amazon_usa_a_foto_grande_e_sem_ela_cai_na_previa(monkeypatch, tmp_path):
+    import asyncio
+    import io
+
+    from PIL import Image
+    monkeypatch.setenv("FOTOS_POST_DIR", str(tmp_path))
+    lado = {"px": 1200}
+
+    def baixar(url, timeout):
+        assert "/images/P/B0DCKD3M48." in url
+        b = io.BytesIO()
+        Image.new("RGB", (lado["px"], lado["px"]), "white").save(b, "JPEG")
+        return NS(content=b.getvalue(), raise_for_status=lambda: None)
+
+    async def previa(cliente, url, nome):
+        return "/tmp/previa.jpg"
+    monkeypatch.setattr(monitor.requests, "get", baixar)
+    monkeypatch.setattr(monitor, "foto_da_loja", previa)
+    m = {"text": "Churrasqueira\nhttps://www.amazon.com.br/dp/B0DCKD3M48?tag=outro-20"}
+    grande = asyncio.run(monitor.foto_oficial(None, m, "x"))
+    assert Image.open(grande).size == (1200, 1200)
+    lado["px"] = 1   # código sem foto
+    assert asyncio.run(monitor.foto_oficial(None, m, "y")) == "/tmp/previa.jpg"
