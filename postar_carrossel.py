@@ -158,8 +158,12 @@ CALENDARIO = [
 # ---- TEMA ÚNICO POR POST (relatório de crescimento do dono, 08/12/2026, erro 2: "cada post mistura produtos sem nenhuma relação") ----
 # Quando o calendário não manda um tema sazonal, o carrossel roda por CATEGORIA: todos os produtos do mesmo assunto (título da loja com alguma palavra de `exige`,
 # nenhuma de `evita`), até R$ 100 cada (achados), 5 a 6 itens. Gancho da legenda: "6 achados pra organizar a casa por R$ 211,00"; 4 hashtags do assunto.
+# Peça íntima ou de usar no corpo não entra em categoria nenhuma (29/12/2026: "Adesivos Para O Peito Em Forma De Manga" no carrossel de cozinha).
+INTIMOS = ["sutiã", "sutia", "lingerie", "calcinha", "mamilo", "para o peito", "para os seios"]
+
+
 def _categoria(chave: str, assunto: str, gancho: str, rotulo: str, buscas: list[str], exige: list[str], tags: list[str], evita: list[str] | None = None) -> dict:
-    return {"max_preco": TETO_ATE, "buscas": buscas, "exige": exige, "evita": evita or [], "capa_foto": True, "categoria_achados": True,
+    return {"max_preco": TETO_ATE, "buscas": buscas, "exige": exige, "evita": (evita or []) + INTIMOS, "capa_foto": True, "categoria_achados": True,
             "titulo": f"Achados {assunto}", "gancho": gancho, "rotulo": rotulo, "hashtags": tags}
 
 
@@ -392,6 +396,9 @@ def _palavra_no_titulo(w: str, titulo: str) -> bool:
 VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:/\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)|\b\d+\s+ou\s+\d+\s*(?:potes|pcs|peças|pecas|unid|andares|metros)", re.I)
 
 
+EM_FORMA_DE = re.compile(r"\b(?:em|no|com) (?:forma|formato) (?:de|da|do)\b")
+
+
 def serve_ao_tema(o: dict, t: dict, exigir: bool = True) -> bool:
     """Título da loja tem alguma palavra do tema (`exige`) e nenhuma proibida (`evita`). Sem listas no tema, vale tudo."""
     titulo = " " + (o.get("titulo") or "").lower() + " "
@@ -401,7 +408,8 @@ def serve_ao_tema(o: dict, t: dict, exigir: bool = True) -> bool:
         return False
     if t.get("vendas_min") and o.get("vendas") is not None and o["vendas"] < t["vendas_min"]:
         return False
-    if exigir and t.get("exige") and not any(_palavra_no_titulo(w, titulo) for w in t["exige"]):
+    sem_formato = EM_FORMA_DE.sub(" ", titulo)   # "em forma de manga" descreve o formato, não é forma de assar
+    if exigir and t.get("exige") and not any(_palavra_no_titulo(w, sem_formato) for w in t["exige"]):
         return False
     return not any(_palavra_no_titulo(w, titulo) for w in t.get("evita", []))
 
