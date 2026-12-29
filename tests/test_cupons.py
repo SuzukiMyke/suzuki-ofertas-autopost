@@ -139,8 +139,9 @@ def test_esgotado_do_ml_usa_a_arte_do_dono_e_de_outra_loja_nao(bot, monkeypatch,
     assert encaminhar.processar({"text": "❌ CUPOM BOASFESTAS ESGOTADO ❌"}, automatico=True) == "esgotado avisado"
     assert bot["canal"][0][2] == [str(cupons.IMAGEM_ML_ESGOTADO)] and cupons.IMAGEM_ML_ESGOTADO.is_file()
     cupons.registrar(["VENTILAR10"], 8, "shopee")
-    assert encaminhar.processar({"text": "❌ CUPOM VENTILAR10 ESGOTADO ❌"}, automatico=True) == "esgotado avisado"
-    assert not any(bot["canal"][1][2] or [])
+    # outra loja sem imagem aproveitável: não sai post só com texto (dono, 29/12/2026); o dono é avisado
+    assert encaminhar.processar({"text": "❌ CUPOM VENTILAR10 ESGOTADO ❌"}, automatico=True) == "esgotado sem imagem: não postei"
+    assert len(bot["canal"]) == 1 and "VENTILAR10" in bot["avisos"][-1]
 
 
 def test_dois_avisos_de_esgotado_viram_um_post_so(bot, monkeypatch, tmp_path):

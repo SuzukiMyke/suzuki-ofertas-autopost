@@ -39,7 +39,7 @@ def test_automatico_respeita_desconto_minimo_e_limite_por_hora(bot, monkeypatch)
     monkeypatch.setattr(encaminhar, "_config_monitor", lambda: {"canais": ["x"], "desconto_minimo": 0,
                                                                 "max_por_hora": 1, "repetir_depois_horas": 24})
     assert encaminhar.processar({"text": POST_ML}, automatico=True) == "postado"
-    o2 = {"id": "outro", "titulo": "Outro", "foto": None, "preco": 10.0, "preco_original": None, "link_afiliado": "https://x"}
+    o2 = {"id": "outro", "titulo": "Outro", "foto": "https://f/1.jpg", "preco": 10.0, "preco_original": None, "link_afiliado": "https://x"}
     monkeypatch.setitem(encaminhar.CONVERSORES, "mercadolivre", lambda url: dict(o2))
     assert encaminhar.processar({"text": "Outro\nPor R$ 10,00\nhttps://meli.la/y"}, automatico=True) == "limite por hora"
 
@@ -55,7 +55,7 @@ BIKE = ("Bicicleta Eletrica Dobravel TOP-A 400W\n\nPor apenas: R$1.829,93😍\no
 
 
 def _shopee(monkeypatch, preco):
-    o = {"id": "shopee:58273296466", "titulo": "Bicicleta Eletrica Dobravel TOP-A 400W", "foto": None, "preco": preco,
+    o = {"id": "shopee:58273296466", "titulo": "Bicicleta Eletrica Dobravel TOP-A 400W", "foto": "https://f/1.jpg", "preco": preco,
          "preco_original": 3315.95, "link_afiliado": "https://s.shopee.com.br/NOSSO"}
     monkeypatch.setitem(encaminhar.CONVERSORES, "shopee", lambda url: dict(o))
 

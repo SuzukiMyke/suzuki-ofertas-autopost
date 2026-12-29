@@ -10,6 +10,13 @@ ADIDAS_POST = _post(
     "De R$ 199 por R$ 125 no Pix 💥", "Use o cupom: PROMOCOESDODIA ⚠️", "", "Loja Oficial Netshoes:", "https://tinyurl.com/4jfzv5cb")
 
 
+@pytest.fixture(autouse=True)
+def _com_foto(monkeypatch):
+    """Sem foto o canal não recebe post; aqui o que se testa é preço, cupom e link."""
+    from ofertas import encaminhar
+    monkeypatch.setattr(encaminhar.imagem_post, "escolher", lambda post, loja: ["https://f/p.jpg"])
+
+
 def test_awin_nike_vira_o_nosso_link_e_tira_o_rastreio_do_outro_afiliado():
     o = parceiros.converter_awin(NIKE)
     assert o["link_afiliado"] == ("https://www.awin1.com/cread.php?awinmid=17652&awinaffid=3135264&ued="

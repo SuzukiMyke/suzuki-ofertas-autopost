@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-29 - Regra do dono: canal nunca recebe post só com texto
+- Sem foto (ou foto recusada no envio), não publica nem marca como postado. 3 faltas em 1 hora: aviso ao dono no Telegram (no máximo 1 a cada 6 h).
+- Aviso de cupom esgotado de outra loja sem imagem aproveitável também não sai; o dono recebe mensagem e o cupom segue bloqueado.
+
 ## 2026-12-29 - Post sem foto e sem nome do produto (dono; chat do conversor)
 - Link curto `link.amazon` não traz o código: a foto grande não era buscada e a prévia veio vazia. Agora a busca fica no conversor, onde o código já é conhecido (`imagem_post.foto_amazon`).
 - Nome do produto: linha que começa em minúsculas (resto de chamada) não vale mais como nome.
