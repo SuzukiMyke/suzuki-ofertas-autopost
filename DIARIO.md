@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-28 - Padrão de excelência dos Reels: falta enviar ao Muse (chat dos Reels)
+- Pedido do dono vindo do chat de estudo (`conhecimento/padrao-de-excelencia-reels.md`), para valer já no Reel de teste.
+- NÃO enviado: a extensão Claude in Chrome estava desconectada (duas tentativas). Reenviar quando o Chrome conectar.
+
 ## 2026-12-28 - Padrão de excelência para Reels e balanço dos vídeos (dono; chat de estudo)
 - O dono pediu mais detalhe e excelência nos vídeos. Criado `conhecimento/padrao-de-excelencia-reels.md` (citado em `muse-reels.md`).
 - Balanço de tudo que foi enviado: `conhecimento/2026-12-28-balanco-geral-dos-videos.md`.
