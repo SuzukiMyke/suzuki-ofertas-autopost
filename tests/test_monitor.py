@@ -125,3 +125,18 @@ def test_foto_oficial_resolve_o_encurtador_e_pede_a_previa_da_loja(monkeypatch):
     m = {"text": "Jogo\nhttps://ofertou.ai/qcWr-Magalu"}
     assert asyncio.run(monitor.foto_oficial(None, m, "x")) == "/tmp/loja.jpg"
     assert pedidas == ["https://www.magazineluiza.com.br/jogo/p/241923300/"]
+
+
+def test_previa_pequena_tenta_outro_endereco_e_fica_com_a_maior(monkeypatch):
+    import asyncio
+    lados = {"a": 300, "b": 600}
+    pedidas = []
+
+    async def fake(cliente, url, nome):
+        pedidas.append(url)
+        return "a" if len(pedidas) == 1 else "b"
+    monkeypatch.setattr(monitor, "foto_da_loja", fake)
+    monkeypatch.setattr(monitor, "lado_maior", lados.get)
+    m = {"text": "Kit\nhttps://www.amazon.com.br/dp/B07P861TF4?tag=outro-20"}
+    assert asyncio.run(monitor.foto_oficial(None, m, "x")) == "b"
+    assert len(pedidas) == 2
