@@ -245,3 +245,13 @@ def test_casa_sem_pasta_de_documento_nem_opcoes_com_ou():
     assert not pc.serve_ao_tema({"titulo": "Porta Temperos Giratório 6, 9 ou 12 Potes de Vidro"}, casa, exigir=False)
     assert not pc.serve_ao_tema({"titulo": "Pasta Sanfonada Para Documento A4"}, casa, exigir=False)
     assert pc.serve_ao_tema({"titulo": "Kit Organizadores Com 14 Multiuso Gavetas"}, casa)
+
+
+def test_adesivo_de_peito_nao_entra_na_cozinha():
+    """29/12/2026: "em Forma de Manga" casava com "forma" e o adesivo de peito foi parar no carrossel de cozinha."""
+    adesivo = {"titulo": "Adesivos Para O Peito Em Forma De Manga De Silicone Levantam Pétalas De Auto-Adesivas Sem Alças Tampa Invisível"}
+    t = pc.TEMAS["cat_cozinha"]
+    assert not pc.serve_ao_tema(adesivo, t)
+    assert not pc.serve_ao_tema(adesivo, t, exigir=False)
+    assert not pc.serve_ao_tema({"titulo": "Enfeite em forma de coração"}, t)
+    assert pc.serve_ao_tema({"titulo": "Forma de silicone para bolo"}, t)

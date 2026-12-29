@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-29 - 18h (cozinha) rejeitado: adesivo de peito no meio (dono; chat dos carrosséis)
+- "Em Forma De Manga" casava com "forma". Agora "em forma de" não conta, e peça íntima fica barrada em todas as categorias (teste novo).
+- Provável que a conferência do Claude tenha falhado na geração (a IA não aprovaria isso): não confirmado no servidor. O login do Claude CLI deste PC expirou.
+- Refeito pela fila (ver `fila_servidor.json`); aguarda o dono aprovar.
+
 ## 29/12/2026: foto pequena da loja
 - Post das 17h41 borrado: foto do canal de origem tinha logo, a Amazon não tinha a foto grande pelo ASIN e a prévia veio em 300x251. Creators API recusa (conta não elegível) e a página dá 503 ao servidor (não contornar).
 - Agora, se a prévia vier com menos de 500 px, o monitor tenta os outros endereços do mesmo produto, fica com a maior e registra "só achei foto pequena" no journal. Falta medir se ajuda; ampliação por IA depende do ok do dono para baixar o modelo.
