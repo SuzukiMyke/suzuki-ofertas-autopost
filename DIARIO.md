@@ -6,7 +6,7 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 ## 2026-12-29 - Foto borrada nos posts da Amazon (dono; chat do conversor)
 - Causa: quando a foto do canal de origem tem selo, o post usava a prévia de 600x315 da Amazon, ampliada para 2560 px.
 - Correção: `monitor.foto_amazon` busca a imagem oficial grande pelo código do produto (até 1200 px); sem ela, segue a prévia. Teste em 40 produtos recentes: 32 com foto grande.
-- Pendente: o dono conferir a prévia no Telegram; só então fazer o merge.
+- O dono aprovou a prévia no Telegram ("ficou boa, aplique"); merge feito (PR #281).
 
 ## 2026-12-28 - Modelo de chamada "DE / POR" aprovado, sem publicar (dono; chat dos carrosséis)
 - Imagem com produto real do canal em cenário do Gemini. Dono gostou do modelo, mas não publicar a fechadura sozinha (pouco impacto).
