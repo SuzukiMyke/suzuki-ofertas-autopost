@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: causa da queda da ponte (investigação só de leitura; chat geral)
+- 06:28:56 BRT: `WHATSAPP_DESCONECTADO` com motivo LOGOUT, 31 s depois de o canal validar; QR 2 s depois. Sem falta de memória, reinício do contêiner ou erro de rede no momento: quem encerrou a sessão foi o WhatsApp. O motivo dele não aparece no servidor (hipótese: cliente não oficial).
+- Histórico de quedas com QR: 06/12, 07/12, 21/12, 28/12, 30/12. O servidor reiniciou de repente às 01:32 (provável queda de energia), sem relação: a ponte seguiu por 5 h.
+- Proposto ao dono (aguarda ok): vincular por código de 8 caracteres enviado no Telegram, sem QR nem PC.
+
 ## 30/12/2026: ponte vinculada de novo por QR (dono; chat geral)
 - A ponte Telegram → WhatsApp estava parada pedindo QR (conferido 07h11), dois dias depois da queda de 28/12. O dono escaneou; estado PONTE_ATIVA.
 - Pendente: a ponte registrou 2 posts para conferência (não reenviar sem olhar o canal); causa das quedas ainda desconhecida.
