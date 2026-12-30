@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: item repetido e já postado no carrossel refeito (dono; chat dos carrosséis)
+- Limpeza das 18h: dois de mop, limpa vidros e roupeiro já postados, cueca e bucha de banho. Mop, limpa vidros e roupeiro agora bloqueiam por 30 dias e não se repetem no mesmo carrossel.
+- Pendente: login do Claude no servidor (sem ele só o filtro de palavras age).
+
 ## 30/12/2026: ponte passa a gravar o motivo da saída (autorizado pelo dono; chat geral)
 - Produção alterada: só `whatsapp.cjs` (registro `WHATSAPP_MOTIVO_SAIDA` e `WHATSAPP_CONSOLE_SAIDA`); 94 testes passando; ponte reiniciada e publicando. Cópia anterior: `whatsapp.cjs.bak-motivo-20261230`. Codex: comparar com a produção antes de sobrescrever.
 - Na próxima queda: `docker logs hideki-bridge-amfhaoie-bridge-1 2>&1 | grep SAIDA`, e o dono olha Aparelhos conectados antes de ler o QR. O registro só foi testado com página simulada, não numa queda real.

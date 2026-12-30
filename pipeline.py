@@ -51,11 +51,12 @@ PALAVRAS_MESMO_TIPO = 3      # com 2 palavras o catálogo secava: casa 63 -> 6, 
 
 # Itens cujo nome sozinho já diz o tipo: 2 palavras não chegam às 3 da regra geral (26/12/2026: fita isolante, soquete e brocas voltaram 4 dias depois).
 NOMES_DE_TIPO = ("fita isolante", "soquete", "broca", "trena")
+NOMES_DE_TIPO_30 = ("mop", "limpa vidro", "roupeiro")   # 30/12/2026: voltaram depois dos 14 dias (ou 4, no roupeiro): 30 dias
 
 
 def _nomes_de_tipo(titulo: str) -> set[str]:
     t = titulo.lower()
-    return {n for n in NOMES_DE_TIPO if re.search(rf"\b{n}s?\b", t)}
+    return {n for n in NOMES_DE_TIPO + NOMES_DE_TIPO_30 if re.search(rf"\b{n}s?\b", t)}
 
 
 def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) -> bool:
@@ -70,7 +71,8 @@ def parecido_recente(o: dict, recentes: list[dict], hoje: date | None = None) ->
             return True
         if dia >= corte_tipo and len(tipo_o & _tipo(r["titulo"])) >= PALAVRAS_MESMO_TIPO:
             return True
-        if dia >= corte_tipo and _nomes_de_tipo(o["titulo"]) & _nomes_de_tipo(r["titulo"]):
+        comuns = _nomes_de_tipo(o["titulo"]) & _nomes_de_tipo(r["titulo"])
+        if comuns and (dia >= corte_tipo or (dia >= corte and comuns & set(NOMES_DE_TIPO_30))):
             return True
     return False
 

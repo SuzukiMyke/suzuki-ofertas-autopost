@@ -278,3 +278,18 @@ def test_celular_e_pet_sem_a_ia_nao_aceitam_os_intrusos_de_30_12():
                          ("cat_celular", "Carregador de Tomada Turbo 20W USB-C"),
                          ("cat_pet", "Cama Caminha Pet Suede com Zíper")):
         assert pc.serve_ao_tema({"titulo": titulo}, pc.TEMAS[tema]), titulo
+
+
+def test_nao_repete_mop_limpa_vidros_nem_roupeiro_ja_postados():
+    """30/12/2026: o dono reclamou de item repetido e já postado (mop 11 dias antes, limpa vidros 18, roupeiro 4)."""
+    from datetime import date
+
+    import pipeline as pl
+    import postar_carrossel as pc
+    recentes = [{"dia": "2026-12-12", "titulo": "Limpa Vidros Jimo Spray Aerossol 400ml"},
+                {"dia": "2026-12-19", "titulo": "Esfregao Rodo Limpeza Triangulo Mop Giratorio 360"},
+                {"dia": "2026-12-26", "titulo": "Guarda Roupa Dobrável Armário Roupeiro Cabideiro"}]
+    for titulo in ("Limpa Vidros Magnético Dupla Face", "Cabo Mop Giratório Completo 140 Cm", "Roupeiro Cesto de Roupas Grande 72 Litros"):
+        assert pl.parecido_recente({"titulo": titulo}, recentes, date(2026, 12, 30)), titulo
+    for titulo in ("Kit Com 10 Cuecas Box Microfibra", "Esponja Silicone Escova Banho Lava Corpo"):
+        assert not pc.serve_ao_tema({"titulo": titulo}, pc.TEMAS["cat_limpeza"]), titulo
