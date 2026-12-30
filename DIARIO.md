@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: ponte passa a gravar o motivo da saída (autorizado pelo dono; chat geral)
+- Produção alterada: só `whatsapp.cjs` (registro `WHATSAPP_MOTIVO_SAIDA` e `WHATSAPP_CONSOLE_SAIDA`); 94 testes passando; ponte reiniciada e publicando. Cópia anterior: `whatsapp.cjs.bak-motivo-20261230`. Codex: comparar com a produção antes de sobrescrever.
+- Na próxima queda: `docker logs hideki-bridge-amfhaoie-bridge-1 2>&1 | grep SAIDA`, e o dono olha Aparelhos conectados antes de ler o QR. O registro só foi testado com página simulada, não numa queda real.
+
 ## 30/12/2026: busca do motivo do LOGOUT da ponte (só leitura; chat geral)
 - Descartado: armazenamento negado ao navegador (causa conhecida de LOGOUT falso, PRs 201936/201937 do whatsapp-web.js): no servidor `navigator.storage.persisted()` dá `true`.
 - Volume no dia 29/12: cerca de 290 posts no canal. Volume alto em cliente não oficial é hipótese, sem prova.
