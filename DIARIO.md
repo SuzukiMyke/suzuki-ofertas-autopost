@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: busca do motivo do LOGOUT da ponte (só leitura; chat geral)
+- Descartado: armazenamento negado ao navegador (causa conhecida de LOGOUT falso, PRs 201936/201937 do whatsapp-web.js): no servidor `navigator.storage.persisted()` dá `true`.
+- Volume no dia 29/12: cerca de 290 posts no canal. Volume alto em cliente não oficial é hipótese, sem prova.
+- O motivo exato não está registrado. Proposta esperando ok do dono: a ponte gravar o `logout_reason` do endereço `post_logout=1` na próxima queda (mexe na produção e reinicia a ponte).
+
 ## 30/12/2026: causa da queda da ponte (investigação só de leitura; chat geral)
 - 06:28:56 BRT: `WHATSAPP_DESCONECTADO` com motivo LOGOUT, 31 s depois de o canal validar; QR 2 s depois. Sem falta de memória, reinício do contêiner ou erro de rede no momento: quem encerrou a sessão foi o WhatsApp. O motivo dele não aparece no servidor (hipótese: cliente não oficial).
 - Histórico de quedas com QR: 06/12, 07/12, 21/12, 28/12, 30/12. O servidor reiniciou de repente às 01:32 (provável queda de energia), sem relação: a ponte seguiu por 5 h.
