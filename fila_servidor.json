@@ -393,8 +393,10 @@
    "--hora",
    "16"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-30",
-  "pedido_por": "chat dos carrosseis: rejeitados"
+  "pedido_por": "chat dos carrosseis: rejeitados",
+  "saida": "térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-30-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-30T14:22:54"
  }
 ]
