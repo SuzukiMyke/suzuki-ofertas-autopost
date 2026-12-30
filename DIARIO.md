@@ -7,6 +7,10 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 - Produção alterada: só `whatsapp.cjs` (registro `WHATSAPP_MOTIVO_SAIDA` e `WHATSAPP_CONSOLE_SAIDA`); 94 testes passando; ponte reiniciada e publicando. Cópia anterior: `whatsapp.cjs.bak-motivo-20261230`. Codex: comparar com a produção antes de sobrescrever.
 - Na próxima queda: `docker logs hideki-bridge-amfhaoie-bridge-1 2>&1 | grep SAIDA`, e o dono olha Aparelhos conectados antes de ler o QR. O registro só foi testado com página simulada, não numa queda real.
 
+## 30/12/2026: carrosséis de 29 e 30/12 rejeitados de madrugada e não refeitos (dono; chat dos carrosséis)
+- Celular levou vassoura e adaptador de tomada; pet levou pegador de gelo e bermudas (só o filtro de palavras agindo). Filtro dos dois apertado, com teste.
+- Refeitos pela fila do servidor. Rejeição não avisa o chat: quem rejeitar precisa contar, ou a sessão olha a agenda.
+
 ## 30/12/2026: busca do motivo do LOGOUT da ponte (só leitura; chat geral)
 - Descartado: armazenamento negado ao navegador (causa conhecida de LOGOUT falso, PRs 201936/201937 do whatsapp-web.js): no servidor `navigator.storage.persisted()` dá `true`.
 - Volume no dia 29/12: cerca de 290 posts no canal. Volume alto em cliente não oficial é hipótese, sem prova.
