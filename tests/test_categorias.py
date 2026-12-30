@@ -293,3 +293,15 @@ def test_nao_repete_mop_limpa_vidros_nem_roupeiro_ja_postados():
         assert pl.parecido_recente({"titulo": titulo}, recentes, date(2026, 12, 30)), titulo
     for titulo in ("Kit Com 10 Cuecas Box Microfibra", "Esponja Silicone Escova Banho Lava Corpo"):
         assert not pc.serve_ao_tema({"titulo": titulo}, pc.TEMAS["cat_limpeza"]), titulo
+
+
+def test_escritorio_sem_a_ia_nao_aceita_unha_maquiagem_nem_varias_cores():
+    """30/12/2026: kit de unha, porta-maquiagem, bobina e lápis "12 / 24 / 36" (preço do menor) entraram no de escritório."""
+    import postar_carrossel as pc
+    t = pc.TEMAS["cat_escritorio"]
+    for titulo in ("Lápis de Cor 12 / 24 / 36 / 48 Cores Escolar Sextavado",
+                   "Papel Bobina Rolo Semi Kraft Pardo Embalagem",
+                   "Kit Polygel + Lixadeira Caneta + Cabine Sun Mini",
+                   "Caixa de Armazenamento Rotativa Para Pincéis e Maquiagens, Organizador de Mesa"):
+        assert not pc.serve_ao_tema({"titulo": titulo}, t), titulo
+    assert pc.serve_ao_tema({"titulo": "Caderno Tipo Moleskine Sketchbook Sem Pauta"}, t)
