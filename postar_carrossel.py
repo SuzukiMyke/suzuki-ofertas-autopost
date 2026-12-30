@@ -184,14 +184,14 @@ TEMAS["cat_beleza"] = _categoria("beleza", "de beleza e cuidados", "de beleza e 
                                   "sabão", "sabao", "roupa", "frase", "placa", "quadro", "garrafa", "térmica", "termica"])   # esmalte sintético p/ portão e aroma de ambiente passaram em beleza (17/12/2026)
 TEMAS["cat_celular"] = _categoria("celular", "pro celular e tecnologia", "pro celular e tecnologia", "Celular e tecnologia",
                                   ["carregador", "cabo usb", "suporte para celular", "fone bluetooth", "capinha", "power bank", "mouse"],
-                                  ["carregador", "cabo", "fone", "suporte", "capinha", "película", "pelicula", "power", "usb", "bluetooth", "mouse", "teclado", "caixa de som", "ring light", "hub"],
+                                  ["carregador", "cabo", "fone", "suporte para celular", "suporte de celular", "suporte celular", "suporte veicular", "suporte para notebook", "suporte de notebook", "suporte notebook", "suporte para tablet", "capinha", "película", "pelicula", "power", "usb", "bluetooth", "mouse", "teclado", "caixa de som", "ring light", "hub"],
                                   ["#tecnologia", "#acessoriosparacelular", "#achadinhos", "#ofertas"],
-                                  ["massagem", "massageador", "liquidificador"])   # entraram por "USB" (dono rejeitou o de 23/12 10h)
+                                  ["massagem", "massageador", "liquidificador", "vassoura", "adaptador tomada", "adaptador de tomada", "tomada usb", "tomada com usb", "carro elétrico", "carro eletrico"])   # entraram por "USB", "suporte" e "carregador" (rejeitados em 23/12 e 30/12)
 TEMAS["cat_pet"] = _categoria("pet", "para o pet", "pro seu pet", "Achados para pets",
                               ["coleira", "petisco", "caminha pet", "brinquedo para cachorro", "arranhador", "comedouro", "tapete higiênico"],
                               ["pet", "cão", "cães", "cachorro", "gato", "gatos", "ração", "racao", "coleira", "petisco", "arranhador", "comedouro", "caminha", "antipulgas", "tapete higi"],
                               ["#pet", "#amopets", "#achadinhos", "#ofertas"],
-                              ["natal", "almofada", "decoração", "decoracao", "sofá", "sofa", "enfeite", "humano", "petisqueira", "churrasco", "festa", "frios", "servir"])   # almofada de Natal entrou por "ração" dentro de "decoração" (17/12/2026)
+                              ["natal", "almofada", "decoração", "decoracao", "sofá", "sofa", "enfeite", "humano", "petisqueira", "churrasco", "festa", "frios", "servir", "gelo", "caminhada"])   # almofada de Natal entrou por "ração" dentro de "decoração" (17/12/2026)
 TEMAS["cat_fitness"] = _categoria("fitness", "para treinar", "pra treinar", "Achados para treinar",
                                   ["elástico de resistência", "corda de pular", "garrafa academia", "tapete yoga", "luva de treino", "halter"],
                                   ["elástico", "elastico", "treino", "academia", "fitness", "yoga", "halter", "corda", "garrafa", "legging", "top ", "faixa", "caneleira", "munhequeira", "tapete yoga", "tapete de yoga", "tapete de treino", "tapete para treino", "squeeze"],

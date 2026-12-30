@@ -265,3 +265,16 @@ def test_beleza_sem_a_ia_nao_aceita_placa_sabao_nem_garrafa():
                    "Garrafa Inox Térmica Com Capinha Protetora De Silicone"):
         assert not pc.serve_ao_tema({"titulo": titulo}, t), titulo
     assert pc.serve_ao_tema({"titulo": "NIVEA Loção Deo-Hidratante Corporal Milk 200ml"}, t)
+
+
+def test_celular_e_pet_sem_a_ia_nao_aceitam_os_intrusos_de_30_12():
+    """30/12/2026: sem a conferência da IA entraram vassoura e adaptador de tomada no de celular, pegador de gelo e bermudas no de pet."""
+    for tema, titulo in (("cat_celular", "Suporte De Parede Vassoura Rodo Pá Organizador Inox Com Gancho"),
+                         ("cat_celular", "Adaptador Tomada 20a P/ 10a Carregador Carro Elétrico Bivolt"),
+                         ("cat_pet", "Pegador de Gelo em Aço Inox para Bar Bebidas e Drinks Petiscos"),
+                         ("cat_pet", "Kit 4 Bermudas Masculinas Tactel Caminhada Academia Piscina Praia")):
+        assert not pc.serve_ao_tema({"titulo": titulo}, pc.TEMAS[tema]), titulo
+    for tema, titulo in (("cat_celular", "Suporte para Celular de Mesa Ajustável"),
+                         ("cat_celular", "Carregador de Tomada Turbo 20W USB-C"),
+                         ("cat_pet", "Cama Caminha Pet Suede com Zíper")):
+        assert pc.serve_ao_tema({"titulo": titulo}, pc.TEMAS[tema]), titulo
