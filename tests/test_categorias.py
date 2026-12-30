@@ -305,3 +305,14 @@ def test_escritorio_sem_a_ia_nao_aceita_unha_maquiagem_nem_varias_cores():
                    "Caixa de Armazenamento Rotativa Para Pincéis e Maquiagens, Organizador de Mesa"):
         assert not pc.serve_ao_tema({"titulo": titulo}, t), titulo
     assert pc.serve_ao_tema({"titulo": "Caderno Tipo Moleskine Sketchbook Sem Pauta"}, t)
+
+
+def test_casa_sem_a_ia_nao_aceita_canfora_nem_gancho_ja_postado():
+    """30/12/2026: pastilha de cânfora entrou em organização por "gavetas", e gancho adesivo voltou 17 dias depois."""
+    from datetime import date
+
+    import pipeline as pl
+    import postar_carrossel as pc
+    assert not pc.serve_ao_tema({"titulo": "Pastilhas de Cânfora Antimofo para Armários e Gavetas"}, pc.TEMAS["cat_casa"])
+    recentes = [{"dia": "2026-12-13", "titulo": "Gancho de Parede Cabide Auto Adesivo"}]
+    assert pl.parecido_recente({"titulo": "15 PCS Ganchos De Parede Autocolantes"}, recentes, date(2026, 12, 30))
