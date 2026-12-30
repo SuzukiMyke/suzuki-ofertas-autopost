@@ -12,7 +12,7 @@
   "status": "feito",
   "criado": "2026-12-03",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "a de mÃƒÂºsica natal' falhou (RuntimeError), tentativa 1\n[tema] busca 'caixa de mÃƒÂºsica natal' falhou (RuntimeError), tentativa 2\n[tema] busca 'caixa de mÃƒÂºsica natal' falhou (RuntimeError), tentativa 3\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-03-carrossel-decoracao com 16 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
+  "saida": "a de mÃƒÆ’Ã‚Âºsica natal' falhou (RuntimeError), tentativa 1\n[tema] busca 'caixa de mÃƒÆ’Ã‚Âºsica natal' falhou (RuntimeError), tentativa 2\n[tema] busca 'caixa de mÃƒÆ’Ã‚Âºsica natal' falhou (RuntimeError), tentativa 3\nPrÃƒÆ’Ã‚Â©via enviada ao dono. Carrossel 2026-12-03-carrossel-decoracao com 16 produtos aguardando aprovaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.",
   "terminado": "2026-12-03T00:17:59"
  },
  {
@@ -24,7 +24,7 @@
    "10"
   ],
   "status": "feito",
-  "saida": "r'}}]\n[tema] busca 'garrafa tÃ©rmica' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃ©via enviada ao dono. Carrossel 2026-12-10-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "r'}}]\n[tema] busca 'garrafa tÃƒÂ©rmica' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-10-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-09T10:02:44"
  },
  {
@@ -36,7 +36,7 @@
   "status": "feito",
   "criado": "2026-12-15",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-15T22:50:24"
  },
  {
@@ -48,7 +48,7 @@
   "status": "feito",
   "criado": "2026-12-15",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "[canal] fonte ignorada: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))\n[tema] sem ofertas suficientes para 'cat_limpeza': tentando 'cat_cozinha'\nPrÃ©via enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "[canal] fonte ignorada: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))\n[tema] sem ofertas suficientes para 'cat_limpeza': tentando 'cat_cozinha'\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-16-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-15T22:59:45"
  },
  {
@@ -64,7 +64,7 @@
   "status": "feito",
   "criado": "2026-12-17",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-17-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-17-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-17T08:23:33"
  },
  {
@@ -80,7 +80,7 @@
   "status": "feito",
   "criado": "2026-12-18",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-18-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-18-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-18T00:09:58"
  },
  {
@@ -94,7 +94,7 @@
   "status": "feito",
   "criado": "2026-12-18",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-18-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-18-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-18T00:24:54"
  },
  {
@@ -106,7 +106,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T10:54:15"
  },
  {
@@ -118,7 +118,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
-  "saida": "[tema] sem ofertas suficientes para 'cat_fitness': tentando 'cat_limpeza'\nPrÃ©via enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "[tema] sem ofertas suficientes para 'cat_fitness': tentando 'cat_limpeza'\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-19-carrossel com 5 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T10:59:41"
  },
  {
@@ -134,7 +134,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, a pedido do dono",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T11:27:56"
  },
  {
@@ -150,7 +150,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, a pedido do dono (sem repetidos)",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T12:30:03"
  },
  {
@@ -166,7 +166,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, a pedido do dono (sem repetidos)",
-  "saida": "[tema] busca 'organizador' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 5 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "[tema] busca 'organizador' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 5 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T12:34:37"
  },
  {
@@ -182,7 +182,7 @@
   "status": "feito",
   "criado": "2026-12-19",
   "pedido_por": "sessao local, a pedido do dono (sem repetidos)",
-  "saida": "r'}}]\n[tema] busca 'faca de cozinha' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "r'}}]\n[tema] busca 'faca de cozinha' falhou 5x: RuntimeError: Shopee API: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-20-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-19T12:42:36"
  },
  {
@@ -196,7 +196,7 @@
   "status": "feito",
   "criado": "2026-12-21",
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer",
-  "saida": "PI: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\n[tema] sem ofertas suficientes para 'cat_pet': tentando 'cat_fitness'\nPrÃ©via enviada ao dono. Carrossel 2026-12-21-carrossel-10h com 5 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PI: [{'message': 'error [10000]: System Error', 'path': ['productOfferV2'], 'extensions': {'code': 10000, 'message': 'System Error'}}]\n[tema] sem ofertas suficientes para 'cat_pet': tentando 'cat_fitness'\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-21-carrossel-10h com 5 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-21T08:35:54"
  },
  {
@@ -210,7 +210,7 @@
   "status": "feito",
   "criado": "2026-12-21",
   "pedido_por": "sessao local: hoje nada foi aprovado",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-22-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-22-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-21T18:31:10"
  },
  {
@@ -222,7 +222,7 @@
   "status": "feito",
   "criado": "2026-12-21",
   "pedido_por": "sessao local: hoje nada foi aprovado",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 5 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 5 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-21T18:35:04"
  },
  {
@@ -234,7 +234,7 @@
   "status": "feito",
   "criado": "2026-12-21",
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer; sempre 6 itens",
-  "saida": " ofertas suficientes para 'cat_ferramentas': tentando 'cat_viagem'\n[tema] sem ofertas suficientes para 'cat_viagem': tentando 'cat_jardim'\n[tema] sem ofertas suficientes para 'cat_jardim': tentando 'cat_casa'\nPrÃ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": " ofertas suficientes para 'cat_ferramentas': tentando 'cat_viagem'\n[tema] sem ofertas suficientes para 'cat_viagem': tentando 'cat_jardim'\n[tema] sem ofertas suficientes para 'cat_jardim': tentando 'cat_casa'\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-21T18:49:42"
  },
  {
@@ -246,7 +246,7 @@
   "status": "feito",
   "criado": "2026-12-21",
   "pedido_por": "sessao local, regra do dono: rejeitado = refazer; sempre 6 itens",
-  "saida": "PrÃ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "PrÃƒÂ©via enviada ao dono. Carrossel 2026-12-22-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-21T18:58:26"
  },
  {
@@ -257,7 +257,7 @@
    "2026-12-23-reel"
   ],
   "status": "feito",
-  "saida": "prÃ©via do Reel 2026-12-23-reel enviada | preÃ§o e vÃ­deo ok",
+  "saida": "prÃƒÂ©via do Reel 2026-12-23-reel enviada | preÃƒÂ§o e vÃƒÂ­deo ok",
   "terminado": "2026-12-21T23:57:41"
  },
  {
@@ -291,7 +291,7 @@
    "10"
   ],
   "status": "feito",
-  "saida": "tÃ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃ©via enviada ao dono. Carrossel 2026-12-23-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "tÃƒÂ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-23-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-22T23:30:45"
  },
  {
@@ -301,7 +301,7 @@
    "18"
   ],
   "status": "erro",
-  "saida": "JÃ¡ existe carrossel para 2026-12-23 (status aguardando): nada a fazer.",
+  "saida": "JÃƒÂ¡ existe carrossel para 2026-12-23 (status aguardando): nada a fazer.",
   "terminado": "2026-12-22T23:37:49"
  },
  {
@@ -313,7 +313,7 @@
    "10"
   ],
   "status": "feito",
-  "saida": "tÃ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃ©via enviada ao dono. Carrossel 2026-12-23-carrossel-10h com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "tÃƒÂ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-23-carrossel-10h com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-22T23:59:32"
  },
  {
@@ -323,7 +323,7 @@
    "18"
   ],
   "status": "feito",
-  "saida": "afa tÃ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃ©via enviada ao dono. Carrossel 2026-12-23-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "afa tÃƒÂ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-23-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-23T00:06:58"
  },
  {
@@ -334,7 +334,7 @@
    "2026-12-28-reel"
   ],
   "status": "feito",
-  "saida": "prÃ©via do Reel 2026-12-28-reel enviada | preÃ§o e vÃ­deo ok",
+  "saida": "prÃƒÂ©via do Reel 2026-12-28-reel enviada | preÃƒÂ§o e vÃƒÂ­deo ok",
   "terminado": "2026-12-26T12:29:23"
  },
  {
@@ -346,7 +346,7 @@
   "status": "feito",
   "criado": "2026-12-26",
   "pedido_por": "chat dos carrosseis: 18h rejeitado",
-  "saida": "afa tÃ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃ©via enviada ao dono. Carrossel 2026-12-26-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
+  "saida": "afa tÃƒÂ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃƒÂ©via enviada ao dono. Carrossel 2026-12-26-carrossel com 6 produtos aguardando aprovaÃƒÂ§ÃƒÂ£o.",
   "terminado": "2026-12-26T12:48:54"
  },
  {
@@ -358,7 +358,7 @@
   "status": "erro",
   "criado": "2026-12-26",
   "pedido_por": "chat dos carrosseis: itens errados na refeita",
-  "saida": "JÃ¡ existe carrossel para 2026-12-26 (status aguardando): nada a fazer.",
+  "saida": "JÃƒÂ¡ existe carrossel para 2026-12-26 (status aguardando): nada a fazer.",
   "terminado": "2026-12-26T12:58:04"
  },
  {
@@ -370,7 +370,29 @@
   "status": "feito",
   "criado": "2026-12-29",
   "pedido_por": "chat dos carrosseis: 18h rejeitado (adesivo de peito)",
-  "saida": "afa térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-29-carrossel com 6 produtos aguardando aprovação.",
+  "saida": "afa tÃ©rmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrÃ©via enviada ao dono. Carrossel 2026-12-29-carrossel com 6 produtos aguardando aprovaÃ§Ã£o.",
   "terminado": "2026-12-29T19:13:46"
+ },
+ {
+  "id": "refazer-18h-3012",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-30",
+  "pedido_por": "chat dos carrosseis: rejeitados"
+ },
+ {
+  "id": "refazer-10h-3012",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "16"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-30",
+  "pedido_por": "chat dos carrosseis: rejeitados"
  }
 ]
