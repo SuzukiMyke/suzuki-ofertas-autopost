@@ -200,7 +200,7 @@ TEMAS["cat_limpeza"] = _categoria("limpeza", "para a limpeza", "pra limpeza da c
                                   ["rodo", "vassoura", "esponja", "pano de microfibra", "balde", "mop", "limpa vidros"],
                                   ["limpeza", "rodo", "vassoura", "pano", "esponja", "detergente", "mop", "balde", "microfibra", "limpa", "escova", "desentupidor", "lixeira"],
                                   ["#limpeza", "#casalimpa", "#achadinhos", "#ofertas"],
-                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem", "tinta", "pintar", "pintura", "toalha de banho", "toalhas de banho", "piscina"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
+                                  ["pet", "cães", "cão", "gato", "ração", "carro", "automotivo", "vedação", "vedacao", "som", "refil", "oral-b", "dental", "dente", "elétrica", "eletrica", "bluetooth", "cabelo", "facial", "maquiagem", "tinta", "pintar", "pintura", "toalha de banho", "toalhas de banho", "piscina", "cueca", "roupeiro", "banho", "corporal"])   # fita de vedação de carro e refil Oral-B passaram por "esponja"/"limpa" (16/12/2026)
 # ---- Mais categorias (dono, 21/12/2026: "mais temas, para ter mais opções de escolha"; catálogo de fitness/limpeza era raso) ----
 TEMAS["cat_cama_banho"] = _categoria("cama_banho", "de cama e banho", "de cama e banho", "Cama e banho",
                                      ["toalha de banho", "jogo de lençol", "travesseiro", "cobertor", "tapete de banheiro", "fronha", "roupão"],
@@ -470,6 +470,8 @@ def escolher(n: int, historico: dict, recentes: list[dict], tema: str | None = N
 
     def cabe(o):  # sem dois produtos do mesmo tipo no mesmo carrossel
         if categoria and sum(1 for e in escolhidas if categoria(e["titulo"]) == categoria(o["titulo"])) >= cap["v"]:
+            return False
+        if any(pl._nomes_de_tipo(o["titulo"]) & pl._nomes_de_tipo(e["titulo"]) for e in escolhidas):   # dois mops no mesmo carrossel (30/12/2026)
             return False
         if genericas:
             tipo = _tipo(o["titulo"]) - genericas
