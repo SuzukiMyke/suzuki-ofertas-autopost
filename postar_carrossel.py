@@ -217,7 +217,7 @@ TEMAS["cat_escritorio"] = _categoria("escritorio", "para escritório e estudos",
                                      ["caderno", "caneta", "agenda", "organizador de mesa", "mouse pad", "suporte notebook", "lápis"],
                                      ["caderno", "caneta", "agenda", "lápis", "lapis", "marca texto", "pasta", "mouse pad", "suporte notebook", "suporte para notebook", "organizador de mesa", "papel", "grampeador", "régua", "regua", "post-it", "planner"],
                                      ["#escritorio", "#papelaria", "#achadinhos", "#ofertas"],
-                                     ["pet", "cães", "cão", "gato", "natal", "sutiã", "papel higiênico", "papel higienico", "papel toalha", "papel de parede", "parede", "infantil", "fantasia", "cabelo", "unha", "carro", "laço", "laco", "lupa", "amplificador", "estilete", "cortadora", "broche", "maquiagem", "joias", "gaveteiro", "cílios", "henna", "sobrancelha", "microblading", "papelão", "papelao", "capa agenda", "cartão", "cartao"])
+                                     ["pet", "cães", "cão", "gato", "natal", "sutiã", "papel higiênico", "papel higienico", "papel toalha", "papel de parede", "parede", "infantil", "fantasia", "cabelo", "unha", "carro", "laço", "laco", "lupa", "amplificador", "estilete", "cortadora", "broche", "maquiagem", "joias", "gaveteiro", "cílios", "henna", "sobrancelha", "microblading", "papelão", "papelao", "capa agenda", "cartão", "cartao", "maquiagens", "pincéis", "pinceis", "polygel", "lixadeira", "bobina"])
 TEMAS["cat_viagem"] = _categoria("viagem", "pra viagem", "pra viagem", "Viagem",
                                  ["mala de viagem", "mochila", "necessaire", "organizador de mala", "travesseiro de pescoço", "garrafa dobrável", "cadeado"],
                                  ["mala", "mochila", "necessaire", "bagagem", "viagem", "pescoço", "pescoco", "cadeado", "etiqueta de mala", "pochete", "bolsa de viagem"],
@@ -394,7 +394,7 @@ def _palavra_no_titulo(w: str, titulo: str) -> bool:
 
 
 # Anúncio com várias opções no título ("Kit 6/12", "1/2/3 Caneta", "6/12 peças"): o preço é o da menor e a foto é da maior (26/12/2026).
-VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:/\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)|\b\d+\s+ou\s+\d+\s*(?:potes|pcs|peças|pecas|unid|andares|metros)", re.I)
+VARIAS_OPCOES = re.compile(r"\bkit\s*\d+/\d+|(?<![\d/.,])\d+(?:\s?/\s?\d+){2,}(?![\d/])|\b\d+/\d+\s*(?:pcs|peças|pecas|unid|un\b)|\b\d+\s+ou\s+\d+\s*(?:potes|pcs|peças|pecas|unid|andares|metros)", re.I)
 
 
 EM_FORMA_DE = re.compile(r"\b(?:em|no|com) (?:forma|formato) (?:de|da|do)\b")

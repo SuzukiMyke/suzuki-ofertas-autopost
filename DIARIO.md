@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: prévia das 16h (escritório) saiu com itens de fora (chat dos carrosséis)
+- Kit de unha, porta-maquiagem, bobina e lápis com várias quantidades. Filtro corrigido com teste; sem o login do Claude no servidor o filtro de palavras segue falhando em temas novos.
+
 ## 30/12/2026: item repetido e já postado no carrossel refeito (dono; chat dos carrosséis)
 - Limpeza das 18h: dois de mop, limpa vidros e roupeiro já postados, cueca e bucha de banho. Mop, limpa vidros e roupeiro agora bloqueiam por 30 dias e não se repetem no mesmo carrossel.
 - Pendente: login do Claude no servidor (sem ele só o filtro de palavras age).
