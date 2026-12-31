@@ -421,9 +421,11 @@
    "--hora",
    "10"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-30",
-  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa"
+  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa",
+  "saida": "térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-31-carrossel-10h com 6 produtos aguardando aprovação.",
+  "terminado": "2026-12-30T22:53:11"
  },
  {
   "id": "gerar-18h-3112",
