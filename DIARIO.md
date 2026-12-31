@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (1h15) - Skills HyperFrames instaladas no Codex e 2º Reel de teste (dono; chat geral)
+- Copiadas `hyperframes`, `hyperframes-cli`, `hyperframes-registry` e `media-use` para `~/.codex/skills`. O 1º teste não as usou (fez renderizador próprio).
+- Chat "Executar pedido com Hyperframes" (6.3 Astra, Leve) em andamento; pedido em `saida/reels/2026-12-31-teste-codex-2/PEDIDO.md`. Só teste.
+
 ## 2026-12-31 (1h) - Chave nova do Instagram no servidor; leitura de comentários ainda vem vazia (dono; chat geral)
 - O dono gravou a chave com as 6 permissões; serviço ativo. O portfólio Suzuki Ofertas não tem Página do Facebook (o programa não exige mais).
 - Teste só de leitura: sem erro, mas o post de 18/12 conta 2 comentários e a API devolve 0. Provável limite do app não publicado (Acesso Padrão), sem prova.
