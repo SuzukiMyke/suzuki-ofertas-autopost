@@ -61,6 +61,8 @@ Todo carrossel tem exatamente 6 produtos, de um tema único. Nunca gerar nem env
 ## Trava de seguidor no CTA (decidido pelo dono em 22/12/2026)
 - A 1ª linha de toda legenda de carrossel e Reel é "Segue o perfil e comenta QUERO + o número pra DM chegar 📩" (produto único: sem "+ o número"), e o comentário fixado repete a frase. O gerador já monta assim (`contexto.trava_cta`). A voz do vídeo não muda. Bio (WhatsApp, depois Telegram): não mexer.
 
+- Todo Reel aprovado manda ao dono, logo depois de publicar, a DM pronta com o botão "Copiar mensagem da DM" (dono, 31/12/2026; `aprovar_e_publicar._enviar_dm`).
+
 ## Reels são do Muse (decidido pelo dono em 26/12/2026)
 - O Muse (IA da Meta) monta e publica os Reels; o Claude não gera Reel sem o dono pedir e repassa ao Muse os comandos de Reel. Antes de mexer em Reel ou Story, ler a conversa dele. Detalhes: `conhecimento/muse-reels.md`.
 

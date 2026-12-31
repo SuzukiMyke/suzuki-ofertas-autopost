@@ -104,6 +104,17 @@ def enviar_cola(oferta, legenda_resumo="", imagem=None):
     return _chamar("sendMessage", {**dados, "text": texto})
 
 
+def enviar_dm_reel(oferta):
+    """Depois que o Reel sai: manda ao dono a DM pronta de quem comentar QUERO, com botão de copiar."""
+    if len(texto_dm(oferta)) > 256:   # o botão de copiar só aceita 256: nome comprido não pode tirar o botão
+        oferta = {"nome": "produto do Reel", "link_afiliado": oferta["link_afiliado"]}
+    dados = {"chat_id": os.environ["TELEGRAM_DONO_CHAT_ID"], "text": texto_dm(oferta)}
+    botoes = botoes_cola(oferta)
+    if botoes:
+        dados["reply_markup"] = json.dumps(botoes)
+    return _chamar("sendMessage", dados)
+
+
 def avisar_dono(texto):
     """Aviso simples ao dono (ex.: post cancelado, ainda sem aprovação)."""
     chat = os.environ.get("TELEGRAM_DONO_CHAT_ID")

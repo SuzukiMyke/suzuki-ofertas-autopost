@@ -72,6 +72,20 @@ def _liberar_reel(ag, agora) -> bool:
     return True
 
 
+def _enviar_dm(ag):
+    """A DM de quem comentar QUERO no Reel; sem o nome do produto, sai genérica em vez de não sair."""
+    try:
+        oferta = postar_reel.shopee.converter(ag["link"])
+    except Exception:
+        oferta = {}
+    if not (oferta.get("nome") or "").strip():
+        oferta = {"nome": "produto do Reel"}
+    try:
+        tg.enviar_dm_reel({**oferta, "link_afiliado": ag["link"]})
+    except Exception as e:
+        print(f"[reel] DM não enviada ({type(e).__name__})", flush=True)
+
+
 def _publicar(ag):
     if ag.get("tipo") == "reel":
         return instagram.publicar_reel(ag["url_video"], ag["legenda"])
@@ -98,6 +112,8 @@ def publicar_aprovados():
         ag.update({"status": "publicado", "instagram_id": r["id"], "instagram_link": r["link"]})
         pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Post {id_post} publicado")
         tg.avisar_dono(f"✅ Post publicado no Instagram: {r['link']}" + (f"\n{ag['lembrete']}" if ag.get("lembrete") else ""))
+        if ag.get("tipo") == "reel":
+            _enviar_dm(ag)
         if ag.get("tipo") == "carrossel":  # os produtos (com link de afiliado) vão para o canal do Telegram
             for o, url in zip(ag["ofertas"], ag["urls_produtos"]):
                 if not deve_postar_no_canal(o):   # já está no canal (veio dele ou o mesmo produto foi postado lá): não repete
