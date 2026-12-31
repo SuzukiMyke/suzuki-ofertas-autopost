@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h55) - 2º teste do Codex usou o HyperFrames, mas não gerou o vídeo (chat geral)
+- No Codex, o Chrome fechava na captura e o Edge estourava o tempo. A mesma composição renderizou aqui em 21 s (`saida/reels/2026-12-31-teste-codex-2/reel-codex.mp4`), então o problema é o ambiente do Codex (causa exata não confirmada).
+- Saída por ora: o Codex monta a composição e o Claude renderiza. Nada publicado.
+
 ## 2026-12-31 (1h40) - Skill de edição com sons CC0 instalada no Claude e no Codex (dono; chat geral)
 - `editing-videos` (kmilo93sd/agent-video-editor, MIT, commit 8e32c0a): 128 sons/músicas CC0 (segundo o autor) e regras de corte e áudio. Só no PC, em `~/.claude/skills` e `~/.codex/skills`.
 - Programas lidos antes: sem envio de dados nas buscas; removidos `gen-voice.mjs` e `gen-illustrations.mjs` (APIs pagas). Música em Reel continua dependendo da aprovação do dono.
