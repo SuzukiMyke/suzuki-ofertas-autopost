@@ -11,7 +11,7 @@ description: >-
 # contexto-redes
 
 Fonte única do **jeito de falar** da conta. Erros de linguagem (ex.: "achados" para um celular de R$ 4.000) acontecem quando quem escreve não tem este contexto.
-Depois de ler isto, use a skill do formato: `reel-listao` (Reel de lista), `ig-caption`, `ig-carousel`, `ig-story`, `ig-dm`, `ig-reel`
+Depois de ler isto, para qualquer Reel comece por `roteiro-reel` e então use a skill do formato: `reel-listao` (Reel de lista), `ig-caption`, `ig-carousel`, `ig-story`, `ig-dm`, `ig-reel`
 (elas leem `conhecimento/instagram-agent/voice.md`, que resume esta skill). Regras de ouro do projeto: `CLAUDE.md`.
 
 ## Quem somos
