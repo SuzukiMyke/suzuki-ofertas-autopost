@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-30 (23h50) - HyperFrames instalado e Reel de teste feito no Claude (dono; chat dos Reels)
+- O dono pediu para investigar skills de vídeo, instalar e testar aqui com o Opus 5.6. Os Reels seguem com o Muse; isto é teste.
+- Instaladas só no PC, em `~/.claude/skills`: `hyperframes`, `hyperframes-cli`, `hyperframes-registry` e `media-use` (heygen-com/hyperframes, Apache 2.0, commit 4dd2af4, CLI 0.10.84). Rodar com `HYPERFRAMES_NO_TELEMETRY=1` e `DO_NOT_TRACK=1`: a ferramenta envia estatística de uso por padrão.
+- Teste: suporte de notebook (R$ 19,98 na API), 22,5 s, foto real recortada (rembg/BiRefNet), voz Kokoro `pm_alex` local, efeitos da skill (licença Pixabay), sem música. Custo zero, render em ~25 s. Fonte em `saida/reels/2026-12-30-teste-hyperframes/` (fora do git).
+- Pendente (dono): dizer se gostou. Nada agendado nem publicado.
+
 ## 2026-12-30 (23h28) - Reel de teste pelo método completo repassado ao Muse (chat dos Reels)
 - Pedido do dono vindo do chat de estudo: um produto; ele aprova o produto e 4 imagens antes; notas abaixo de 8 refazem; pago só com preço e o sim dele.
 - O Muse anotou: primeiro o monitor, depois sugere o produto. HyperFrames não foi passado nem instalado.
