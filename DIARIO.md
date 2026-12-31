@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (tarde) - Dono reprovou misturar pessoa real com animação (chat dos Reels)
+- A versão com o Flow (pessoa, animação, pessoa, animação) ficou estranha. Decisão do dono: manter tudo em animação. Regra na skill `roteiro-reel`: um estilo só por Reel.
+- Segunda, 04/01, 19h segue com a versão toda em animação (`2027-01-04-reel`), que ele já tinha aprovado em vídeo. Falta o toque em Aprovar no Telegram.
+
 ## 2026-12-31 (15h) - Teste do Google Flow junto com o 3D no Reel do copo (dono; chat dos Reels)
 - O dono pediu para testar o Flow. Feitas 6 cenas de 4 s (12 créditos cada, sem gasto em dinheiro): 4 na conta grátis (50 por dia) e 2 na conta Plus dele, poupada porque os créditos duram até 15/01.
 - Versão nova, 23,6 s: uma pessoa com a caneca vazia, a câmera mergulha e a caneca real vira a nossa em 3D; a mesma pessoa bebe no copo antes do preço. A cena com o produto usou a foto real como referência e saiu fiel. Letras, preço e voz seguem na nossa montagem.
