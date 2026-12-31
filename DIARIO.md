@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h50) - Permissões de comentários liberadas na Meta; falta a chave nova (dono pediu "faça você"; chat geral)
+- App "Suzuki Ofertas Posts": adicionadas `pages_read_engagement` e `pages_show_list` (comentários já estava); a configuração de login passou de 3 para 6 permissões.
+- Chave não foi gerada por mim. Dono: botão "Gerar token" (caso de uso do Instagram, passo 2) e depois `python3 trocar_chave_instagram.py` no servidor. A chave atual segue valendo.
+
 ## 2026-12-31 (0h40) - Resposta automática a "QUERO" pronta e DESLIGADA (dono pediu "preparar"; chat geral)
 - `responder_comentarios.py` (rodada a cada 3 min no servidor, só com `RESPOSTA_AUTOMATICA=1`; `--simular` não envia nada). Testes passando; nunca rodou contra o Instagram real.
 - A chave precisa ganhar `instagram_manage_comments`, `pages_read_engagement` e `pages_show_list` (hoje tem basic, content_publish, manage_messages).
