@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-30 (23h55) - Dono gostou do Reel de teste do Claude; falta a voz (chat dos Reels)
+- Aprovou o estilo (HyperFrames, suporte de notebook) e pediu só para trocar a voz (a reprovada: Kokoro `pm_alex`). Enviadas 3 opções grátis: `pf_dora`, Piper `cadu` e `pm_santa`.
+- Muse avisado. A voz dele que o dono aprovou em 28/12 é interna (`avocado_v2:vdc_11859_pt_br`), grátis lá; ele já gravou a narração deste Reel no chat. Uso comercial não respondido.
+- O suporte também está na fila do Muse para sexta: ele não publica sem o dono escolher qual vale.
+- Pendente (dono): escolher a voz, ou autorizar baixar o áudio do Muse. Nada agendado nem publicado.
+
 ## 2026-12-30 (23h50) - HyperFrames instalado e Reel de teste feito no Claude (dono; chat dos Reels)
 - O dono pediu para investigar skills de vídeo, instalar e testar aqui com o Opus 5.6. Os Reels seguem com o Muse; isto é teste.
 - Instaladas só no PC, em `~/.claude/skills`: `hyperframes`, `hyperframes-cli`, `hyperframes-registry` e `media-use` (heygen-com/hyperframes, Apache 2.0, commit 4dd2af4, CLI 0.10.84). Rodar com `HYPERFRAMES_NO_TELEMETRY=1` e `DO_NOT_TRACK=1`: a ferramenta envia estatística de uso por padrão.
