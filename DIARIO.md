@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 30/12/2026: 2 vídeos novos estudados (chat de estudo)
+- Nota `conhecimento/2026-12-30-direcao-de-animacao-e-antes-depois.md`: luz no produto, movimento suave, som em cada entrada, contador no listão. Nada enviado ao Muse ainda.
+
 ## 30/12/2026: refeita das 22h (casa) conferida por foto (dono; chat dos carrosséis)
 - Cânfora fora do tema e gancho já postado. Filtro corrigido. Dono passou a renovar o login do Claude no servidor (passo a passo enviado; sem confirmação ainda). Ver as fotos antes de ele aprovar.
 
