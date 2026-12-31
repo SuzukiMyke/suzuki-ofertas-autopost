@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (tarde) - 2 Reels de teste com mundos próprios (dono; chat dos Reels)
+- Parafusadeira numa oficina, com parafusos de rosto (19,6 s): pronta e enviada; o dono disse que a ideia "parece que ficou bom".
+- Copo térmico: deserto e cidade em miniatura reprovados. De três ideias novas (cozinha, café, neve) o dono escolheu a cozinha: canecas com rosto, preço no jogo dos copinhos e QUERO saindo pelo canudo (21,4 s).
+- Voz do Muse reaproveitada, sem custo. Arquivos em `saida/reels/2026-12-31-novos/` (só no PC), com o pedido cena a cena ao lado.
+- Nada publicado nem agendado. Pendente antes de postar: `postar_reel.py` só confere preço na Shopee, e estes dois links são do Mercado Livre. Espera o dono: assistir e dizer se aprova.
+
 ## 2026-12-31 (manhã) - Reels não podem repetir o layout (dono; chat dos Reels)
 - Dono reprovou "a moça sentada de novo" nos testes da parafusadeira e do copo. Regra nova em `conhecimento/padrao-de-excelencia-reels.md`: cada Reel com personagem, cenário, câmera, revelação do preço e final próprios.
 - Ideias novas em imagens de teste: parafusadeira numa oficina com parafusos que têm rosto; copo num deserto com cactos com sede. Os dois vídeos com a boneca ficam parados.
