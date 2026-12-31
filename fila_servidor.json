@@ -433,8 +433,10 @@
    "--hora",
    "18"
   ],
-  "status": "pendente",
+  "status": "erro",
   "criado": "2026-12-30",
-  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa"
+  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa",
+  "saida": "(HTTPError)\n[amazon] busca 'garrafa térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nSó 5 ofertas boas hoje (mínimo 6): nenhum carrossel gerado.",
+  "terminado": "2026-12-30T23:15:33"
  }
 ]
