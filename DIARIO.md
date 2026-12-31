@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (15h) - Teste do Google Flow junto com o 3D no Reel do copo (dono; chat dos Reels)
+- O dono pediu para testar o Flow. Feitas 6 cenas de 4 s (12 créditos cada, sem gasto em dinheiro): 4 na conta grátis (50 por dia) e 2 na conta Plus dele, poupada porque os créditos duram até 15/01.
+- Versão nova, 23,6 s: uma pessoa com a caneca vazia, a câmera mergulha e a caneca real vira a nossa em 3D; a mesma pessoa bebe no copo antes do preço. A cena com o produto usou a foto real como referência e saiu fiel. Letras, preço e voz seguem na nossa montagem.
+- Dá certo usar um quadro do nosso 3D como quadro final no Flow: a cena real emenda sem corte.
+- O Reel de segunda (`2027-01-04-reel`) continua o antigo, ainda esperando o toque em Aprovar. Espera o dono: escolher qual versão vai.
+
 ## 31/12/2026 - local: skill nova de roteiro de Reel (o dono deixou a escolha com a IA)
 - Criada `.claude/skills/roteiro-reel/`: ideia com humor, cenas em que algo muda, 3 ganchos com travas, versão muda e loop. Adaptada de 3 skills MIT, nada instalado.
 - Vale para Claude, Muse e Codex antes de escrever o pedido do Reel. Ainda não foi medida em vídeo publicado.
