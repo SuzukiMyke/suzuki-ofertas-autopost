@@ -5,7 +5,7 @@ O dono quer pedidos mais detalhados e vídeos muito bons. Método inspirado num 
 Vale para todo pedido de Reel (Muse, Claude ou outra IA). Antes do texto, ler a skill `contexto-redes`.
 
 ## REGRA: pedido detalhado antes de todo Reel (dono, 31/12/2026: "detalhes fazem a diferença")
-Nenhum Reel começa sem o pedido escrito, seja Claude, Muse ou Codex. Além do modelo no fim desta página, ele traz:
+Primeiro a skill `roteiro-reel` (ideia, cenas e gancho). Nenhum Reel começa sem o pedido escrito, seja Claude, Muse ou Codex. Além do modelo no fim desta página, ele traz:
 - **Fatos do anúncio, só estes** (lidos na página no dia), preço com data e hora, e link ativo. Link que não abre o produto = produto fora.
 - **Tabela cena a cena**: tempo, o que aparece, o que se mexe, letra na tela, fala, som.
 - **3 ganchos pensados** e por que um ganhou. O gancho é uma ação que se entende sem som.

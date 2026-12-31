@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 31/12/2026 - local: skill nova de roteiro de Reel (o dono deixou a escolha com a IA)
+- Criada `.claude/skills/roteiro-reel/`: ideia com humor, cenas em que algo muda, 3 ganchos com travas, versão muda e loop. Adaptada de 3 skills MIT, nada instalado.
+- Vale para Claude, Muse e Codex antes de escrever o pedido do Reel. Ainda não foi medida em vídeo publicado.
+
 ## 31/12/2026 - local: busca de skills para roteiro de Reel (pedido do dono)
 - Busquei no skills.sh, no catálogo da conta, no GitHub e na web (pt/en/es/zh). Nada instalado; só li o começo dos principais.
 - Melhores (licença MIT): `jtydhr88/screenwriting-skills` (comédia e cena), `mbfinotti/advertising-skills` (ad-hook-analyzer), `social-media-skills/skills` (short-form-video-script).
