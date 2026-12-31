@@ -15,6 +15,7 @@ import sys
 import time
 
 import aprovar_e_publicar as ap
+import responder_comentarios
 import automacao
 import monitor
 import pipeline as pl
@@ -63,6 +64,7 @@ def main():
     log("servidor iniciado")
     proxima_publicacao, ultimo_gerar, ultima_limpeza, proxima_atualizacao = 0.0, None, None, time.time() + 300
     proxima_ponte = time.time() + 150   # registro de eventos da ponte do WhatsApp (só lê, não alerta)
+    proxima_resposta = time.time() + 90   # resposta a quem comenta QUERO (desligada sem RESPOSTA_AUTOMATICA=1)
     proxima_vigia = time.time() + 120   # vigia do link curto da Amazon (serviço do PC do dono)
     videos.iniciar()
     monitor.iniciar(log)   # monitor de canais (thread); desligado até ter conta, login e canais
@@ -78,6 +80,14 @@ def main():
                 if automacao.atualizar_codigo(log, tg.avisar_dono):
                     log("reiniciando para usar o código novo")
                     automacao.reiniciar()
+            if time.time() >= proxima_resposta:
+                proxima_resposta = time.time() + 180
+                try:
+                    n = responder_comentarios.rodar(log=log)
+                    if n:
+                        log(f"comentários respondidos: {n}")
+                except Exception as e:   # nunca derruba o servidor
+                    log(f"resposta a comentários: erro {type(e).__name__}")
             if time.time() >= proxima_vigia:
                 proxima_vigia = time.time() + vigia_amazon.INTERVALO
                 try:
