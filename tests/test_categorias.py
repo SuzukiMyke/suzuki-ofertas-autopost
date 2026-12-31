@@ -316,3 +316,12 @@ def test_casa_sem_a_ia_nao_aceita_canfora_nem_gancho_ja_postado():
     assert not pc.serve_ao_tema({"titulo": "Pastilhas de Cânfora Antimofo para Armários e Gavetas"}, pc.TEMAS["cat_casa"])
     recentes = [{"dia": "2026-12-13", "titulo": "Gancho de Parede Cabide Auto Adesivo"}]
     assert pl.parecido_recente({"titulo": "15 PCS Ganchos De Parede Autocolantes"}, recentes, date(2026, 12, 30))
+
+
+def test_nao_repete_kit_viagem_de_frascos():
+    """30/12/2026: o kit de frascos de viagem voltou 17 dias depois de publicado (14/12)."""
+    from datetime import date
+
+    import pipeline as pl
+    recentes = [{"dia": "2026-12-14", "titulo": "Kit Viagem 11 Peças Frascos para Shampoo, Creme e Sabonete Líquido"}]
+    assert pl.parecido_recente({"titulo": "Kit Viagem para Cosméticos - Frascos de Spray, Loção e Perfume"}, recentes, date(2026, 12, 31))
