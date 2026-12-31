@@ -438,5 +438,16 @@
   "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa",
   "saida": "(HTTPError)\n[amazon] busca 'garrafa térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nSó 5 ofertas boas hoje (mínimo 6): nenhum carrossel gerado.",
   "terminado": "2026-12-30T23:15:33"
+ },
+ {
+  "id": "previa-reel-suporte-3112",
+  "script": "reel",
+  "args": [
+   "--id",
+   "2026-12-31-reel"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-31",
+  "pedido_por": "chat dos Reels: dono pediu para a manha"
  }
 ]
