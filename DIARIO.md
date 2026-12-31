@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-30 (noite, chat dos carrosséis): prévias de 31/12
+- A rotina das 21h07 não tinha gerado nada às 22h33 (causa não apurada); pedidas pela fila. 10h saiu (beleza); 18h não fechou 6 produtos (Amazon com HTTPError nas buscas).
+- Na das 10h o kit de frascos de viagem repete o de 14/12: "kit viagem" agora fica 30 dias sem repetir. Pendente: dono rejeitar a das 10h e renovar o login do Claude no servidor.
+
 ## 30/12/2026: refeita das 22h (casa) conferida por foto (dono; chat dos carrosséis)
 - Cânfora fora do tema e gancho já postado. Filtro corrigido. Dono passou a renovar o login do Claude no servidor (passo a passo enviado; sem confirmação ainda). Ver as fotos antes de ele aprovar.
 

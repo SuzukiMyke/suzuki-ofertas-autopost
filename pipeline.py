@@ -51,7 +51,7 @@ PALAVRAS_MESMO_TIPO = 3      # com 2 palavras o catálogo secava: casa 63 -> 6, 
 
 # Itens cujo nome sozinho já diz o tipo: 2 palavras não chegam às 3 da regra geral (26/12/2026: fita isolante, soquete e brocas voltaram 4 dias depois).
 NOMES_DE_TIPO = ("fita isolante", "soquete", "broca", "trena")
-NOMES_DE_TIPO_30 = ("mop", "limpa vidro", "roupeiro", "gancho")   # 30/12/2026: voltaram depois dos 14 dias (ou 4, no roupeiro): 30 dias
+NOMES_DE_TIPO_30 = ("mop", "limpa vidro", "roupeiro", "gancho", "kit viagem")   # 30/12/2026: voltaram depois dos 14 dias (ou 4, no roupeiro): 30 dias
 
 
 def _nomes_de_tipo(titulo: str) -> set[str]:
