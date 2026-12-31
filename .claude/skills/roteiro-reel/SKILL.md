@@ -55,6 +55,8 @@ Depois de publicar, anotar a retenção do Metricool/Instagram ao lado do gancho
 Acrescente aqui o caso e a regra em 2 linhas.
 - 30/12: pescoço do boneco solto. Cabeça, pescoço e tronco se movem juntos.
 - 31/12: "a moça sentada" repetida em vídeos seguidos. A ideia e o cenário nascem de cada produto.
+- 31/12: pessoa realista e animação alternadas no mesmo Reel ("fica estranho"). Um estilo só do início ao fim: tudo animação ou
+  tudo pessoa real.
 
 ## Origem
 Ideias adaptadas (texto próprio) de três skills de licença MIT: `jtydhr88/screenwriting-skills` (comédia e cena),
