@@ -36,9 +36,9 @@ def problema(chave: str, ig_id: str) -> str | None:
         return "faltam permissões: " + ", ".join(sorted(NECESSARIAS - tem))
     if "System User" not in consultar("me", chave, fields="name").get("name", ""):
         return "essa chave é de uma pessoa, não do usuário do sistema (ela vence)"
-    paginas = consultar("me/accounts", chave, fields="instagram_business_account").get("data", [])
-    if not any((p.get("instagram_business_account") or {}).get("id") == ig_id for p in paginas):
-        return "a chave não enxerga a Página ligada ao @suzukiofertas"
+    # Sem exigir Página do Facebook: a publicação sempre funcionou sem ela (31/12/2026). Basta enxergar a conta.
+    if consultar(ig_id, chave, fields="username").get("username") != "suzukiofertas":
+        return "a chave não enxerga a conta @suzukiofertas"
     return None
 
 

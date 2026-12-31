@@ -21,6 +21,6 @@ def test_aceita_chave_completa_do_usuario_do_sistema(monkeypatch):
             return {"data": [{"permission": n, "status": "granted"} for n in tc.NECESSARIAS]}
         if caminho == "me":
             return {"name": "X System User"}
-        return {"data": [{"instagram_business_account": {"id": "9"}}]}
+        return {"username": "suzukiofertas"}
     monkeypatch.setattr(tc, "consultar", meta)
     assert tc.problema("x", "9") is None
