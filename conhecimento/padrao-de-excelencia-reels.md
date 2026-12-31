@@ -4,6 +4,18 @@ O dono quer pedidos mais detalhados e vídeos muito bons. Método inspirado num 
 (objetivo claro, papéis, críticos sem dó, testar e melhorar); o assunto do vídeo (um jogo) não interessa.
 Vale para todo pedido de Reel (Muse, Claude ou outra IA). Antes do texto, ler a skill `contexto-redes`.
 
+## REGRA: pedido detalhado antes de todo Reel (dono, 31/12/2026: "detalhes fazem a diferença")
+Nenhum Reel começa sem o pedido escrito, seja Claude, Muse ou Codex. Além do modelo no fim desta página, ele traz:
+- **Fatos do anúncio, só estes** (lidos na página no dia), preço com data e hora, e link ativo. Link que não abre o produto = produto fora.
+- **Tabela cena a cena**: tempo, o que aparece, o que se mexe, letra na tela, fala, som.
+- **3 ganchos pensados** e por que um ganhou. O gancho é uma ação que se entende sem som.
+- **Defeitos a evitar**, começando pelos já reprovados.
+
+## Estilo que o dono aprovou (31/12/2026: "o vídeo todo em si ficou bom")
+Boneca 3D de moletom amarelo vivendo o problema na mesa; o produto real cai na mesa e o fundo muda de cor; produto no pedestal com palavra
+gigante 3D atrás; "R$ ??" que vira o preço; ela digita QUERO no notebook. O mesmo visual sai em minutos com menos passadas de luz (12 a 14)
+em 810x1440, ampliado para 1080x1920.
+
 ## Esforço do modelo (dono, 31/12/2026)
 Não usar Extra alto nem máximo para vídeo (gasta muito o limite). Esforço menor com pedido muito mais detalhado:
 cena a cena, o que se mexe, e os defeitos a evitar. Já reprovado: **pescoço do boneco solto do corpo** durante a animação
