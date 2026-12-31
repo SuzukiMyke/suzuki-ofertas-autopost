@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-30 (23h28) - Reel de teste pelo método completo repassado ao Muse (chat dos Reels)
+- Pedido do dono vindo do chat de estudo: um produto; ele aprova o produto e 4 imagens antes; notas abaixo de 8 refazem; pago só com preço e o sim dele.
+- O Muse anotou: primeiro o monitor, depois sugere o produto. HyperFrames não foi passado nem instalado.
+- Visto no Muse: monitor publicado após aprovação às 22h54, mas o dono apontou preço com a seta invertida e placa na frente do monitor; Muse vai refazer. Créditos do Muse quase zerados até ~03/01 (dito por ele).
+
 ## 31/12/2026: skill de vídeo pesquisada (dono não está satisfeito com os Reels; chat de estudo)
 - Candidata: `heygen-com/hyperframes` (Apache 2.0, roda no PC, vídeo a partir de HTML; do roteiro ao render). Outra: `remotion-dev/skills`. Nada instalado.
 - Último Reel (kit body splash): 8 s, quase uma cena só, preço repetido, sem logo, 0 visualizações. Espera o dono: testar ou não (teste fora deste chat; Reels seguem com o Muse até ele decidir).
