@@ -4,6 +4,11 @@ O dono quer pedidos mais detalhados e vídeos muito bons. Método inspirado num 
 (objetivo claro, papéis, críticos sem dó, testar e melhorar); o assunto do vídeo (um jogo) não interessa.
 Vale para todo pedido de Reel (Muse, Claude ou outra IA). Antes do texto, ler a skill `contexto-redes`.
 
+## Esforço do modelo (dono, 31/12/2026)
+Não usar Extra alto nem máximo para vídeo (gasta muito o limite). Esforço menor com pedido muito mais detalhado:
+cena a cena, o que se mexe, e os defeitos a evitar. Já reprovado: **pescoço do boneco solto do corpo** durante a animação
+(cabeça, pescoço e tronco presos no mesmo grupo; conferir quadros do meio do movimento).
+
 ## Antes de entregar
 1. Preencher o pedido abaixo inteiro. Campo vazio = pesquisar, não inventar.
 2. Passar pelos papéis, um de cada vez: pesquisa, roteiro, cena/design, voz e som, edição, crítico.

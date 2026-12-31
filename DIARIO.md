@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (1h40) - Dono avaliou o Reel do Codex em Extra alto (chat geral)
+- Gostou; defeito: o pescoço do boneco às vezes sai do corpo. Decidido: não usar Extra alto para vídeo; esforço menor com pedido muito detalhado (em `conhecimento/padrao-de-excelencia-reels.md`).
+
 ## 2026-12-31 (1h10) - Codex gerou o Reel no 3º teste (dono; chat geral)
 - Causa da falha: a sessão do Codex roda comandos numa caixa isolada (o navegador não abre lá) e recusa sozinha o pedido de rodar fora; além disso o pedido anterior mandava parar.
 - Teste 3 (6.3 Astra, pedido detalhado com `editing-videos`) saiu em `saida/reels/2026-12-31-teste-codex-3/reel-codex.mp4`; o Codex deixa `renderizar.cmd` para gerar fora da caixa. Nada publicado.
