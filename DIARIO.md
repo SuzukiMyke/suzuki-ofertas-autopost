@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 31/12/2026 - local: busca de skills para roteiro de Reel (pedido do dono)
+- Busquei no skills.sh, no catálogo da conta, no GitHub e na web (pt/en/es/zh). Nada instalado; só li o começo dos principais.
+- Melhores (licença MIT): `jtydhr88/screenwriting-skills` (comédia e cena), `mbfinotti/advertising-skills` (ad-hook-analyzer), `social-media-skills/skills` (short-form-video-script).
+- Recomendação: uma skill própria de roteiro que aproveite os três, com crédito. Espera o dono.
+
 ## 2026-12-31 (13h) - Reel do copo aprovado pelo dono; preço do Mercado Livre conferido pelo robô (chat dos Reels)
 - O dono aprovou o vídeo do copo térmico na cozinha (R$ 48,99). Prévia no Telegram para segunda, 04/01, 19h (`2027-01-04-reel`); só publica com o toque em Aprovar e se o preço bater na hora.
 - `postar_reel.py` só conferia preço na Shopee. Agora link `meli.la` é conferido na página do próprio link, na prévia e na hora de publicar, e a DM leva o nome do produto (PR 318).
