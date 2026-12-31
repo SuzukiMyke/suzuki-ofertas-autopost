@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 31/12/2026 (madrugada) - local: teste do Reel no esforço máximo
+- Claude no esforço máximo fez o mesmo Reel do suporte (pasta `saida/reels/2026-12-31-teste-claude-max/`): visual melhor, mas cerca de 3h30 (quase tudo render 3D) e muito uso. Pescoço sem defeito nos quadros conferidos; áudio não foi ouvido.
+- Só teste: nada publicado. A pedido do dono, o PC foi desligado ao terminar; o servidor segue sozinho.
+- Espera o dono: ver o vídeo e testar o comentário "QUERO" por outra conta.
+
 ## 2026-12-31 (1h40) - Dono avaliou o Reel do Codex em Extra alto (chat geral)
 - Gostou; defeito: o pescoço do boneco às vezes sai do corpo. Decidido: não usar Extra alto para vídeo; esforço menor com pedido muito detalhado (em `conhecimento/padrao-de-excelencia-reels.md`).
 
