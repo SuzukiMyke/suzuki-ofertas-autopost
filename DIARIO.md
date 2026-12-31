@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 31/12/2026: skill de vídeo pesquisada (dono não está satisfeito com os Reels; chat de estudo)
+- Candidata: `heygen-com/hyperframes` (Apache 2.0, roda no PC, vídeo a partir de HTML; do roteiro ao render). Outra: `remotion-dev/skills`. Nada instalado.
+- Último Reel (kit body splash): 8 s, quase uma cena só, preço repetido, sem logo, 0 visualizações. Espera o dono: testar ou não (teste fora deste chat; Reels seguem com o Muse até ele decidir).
+
 ## 30/12/2026: 2 vídeos novos estudados (chat de estudo)
 - Nota `conhecimento/2026-12-30-direcao-de-animacao-e-antes-depois.md`: luz no produto, movimento suave, som em cada entrada, contador no listão. Nada enviado ao Muse ainda.
 
