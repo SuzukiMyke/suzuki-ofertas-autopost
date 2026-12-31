@@ -87,3 +87,22 @@ def test_dm_do_reel_com_nome_comprido_ainda_tem_botao(monkeypatch):
     monkeypatch.setattr(ap.tg, "_chamar", lambda metodo, dados, arquivos=None: enviados.append(dados))
     ap.tg.enviar_dm_reel({"nome": "Supercalifragilistico " * 15, "link_afiliado": "https://s.shopee.com.br/abc"})
     assert "copy_text" in enviados[0]["reply_markup"]
+
+
+def _pagina_ml(preco):
+    return f'<meta property="og:title" content="Copo Térmico 1,2l - R$ {preco}"><meta property="og:image" content="https://x/a.jpg">'
+
+
+def test_reel_do_mercado_livre_confere_o_preco_na_pagina_do_link(monkeypatch):
+    def nao(link):
+        raise AssertionError("link do Mercado Livre não vai para a Shopee")
+    monkeypatch.setattr(postar_reel.shopee, "converter", nao)
+    monkeypatch.setattr(postar_reel.mercadolivre, "_pagina", lambda url: _pagina_ml("48,99"))
+    assert postar_reel.problema_de_preco("https://meli.la/abc", 48.99) is None
+    assert "Mercado Livre agora é R$ 48,99" in postar_reel.problema_de_preco("https://meli.la/abc", 45.99)
+    assert postar_reel.oferta_do_link("https://meli.la/abc")["nome"] == "Copo Térmico 1,2l"
+
+
+def test_pagina_do_mercado_livre_sem_produto_nao_libera(monkeypatch):
+    monkeypatch.setattr(postar_reel.mercadolivre, "_pagina", lambda url: "<html></html>")
+    assert "sem nome/preço" in postar_reel.problema_de_preco("https://meli.la/abc", 48.99)

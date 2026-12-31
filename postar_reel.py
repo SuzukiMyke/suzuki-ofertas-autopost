@@ -12,21 +12,34 @@ import instagram
 import pipeline as pl
 from contexto import trava_cta
 import telegram_bot as tg
-from ofertas import shopee
+from ofertas import mercadolivre, shopee
 
 TMP = Path("saida/reels")
+
+
+def _do_mercado_livre(link: str) -> bool:
+    return any(d in link.lower() for d in ("meli.la/", "mercadolivre.com"))
+
+
+def oferta_do_link(link: str) -> dict:
+    """Nome e preço de agora. Mercado Livre: lê a página do nosso próprio link (sem login); o resto é API da Shopee."""
+    if not _do_mercado_livre(link):
+        return shopee.converter(link)
+    o = mercadolivre.ler_pagina(mercadolivre._pagina(link))
+    return {**o, "nome": o["titulo"]}
 
 
 def problema_de_preco(link: str, preco: float) -> str | None:
     """None se o link leva a um produto com o preço do vídeo; senão, o motivo. Erro de rede/API levanta exceção."""
     try:
-        o = shopee.converter(link)
+        o = oferta_do_link(link)
     except ValueError as e:
         return str(e)
     if o.get("preco") is None:
         return "o produto saiu da vitrine de afiliados (sem preço oficial)"
     if abs(o["preco"] - preco) >= 0.01:
-        return f"o preço na Shopee agora é R$ {o['preco']:.2f} e o vídeo diz R$ {preco:.2f}".replace(".", ",")
+        loja = "no Mercado Livre" if _do_mercado_livre(link) else "na Shopee"
+        return f"o preço {loja} agora é R$ {o['preco']:.2f} e o vídeo diz R$ {preco:.2f}".replace(".", ",")
     return None
 
 
