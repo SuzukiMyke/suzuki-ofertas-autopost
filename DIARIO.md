@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h40) - Resposta automática a "QUERO" pronta e DESLIGADA (dono pediu "preparar"; chat geral)
+- `responder_comentarios.py` (rodada a cada 3 min no servidor, só com `RESPOSTA_AUTOMATICA=1`; `--simular` não envia nada). Testes passando; nunca rodou contra o Instagram real.
+- A chave precisa ganhar `instagram_manage_comments`, `pages_read_engagement` e `pages_show_list` (hoje tem basic, content_publish, manage_messages).
+- Falta: dono gerar a chave nova, aprovar os textos e um teste com conta de fora (a documentação da Meta não garante DM ao público sem revisão do app). Só então ligar.
+
 ## 2026-12-31 (0h20) - Todo Reel publicado manda o botão "Copiar DM" (pedido do dono; chat geral)
 - Depois de publicar, o bot manda ao dono a DM pronta com botão de copiar. Passo de aprovação sem mudança. Testes passando.
 - Dono perguntou sobre responder comentários e mandar a DM automaticamente: a estudar (API da Meta), nada ativado.
