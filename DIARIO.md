@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (1h10) - Codex gerou o Reel no 3º teste (dono; chat geral)
+- Causa da falha: a sessão do Codex roda comandos numa caixa isolada (o navegador não abre lá) e recusa sozinha o pedido de rodar fora; além disso o pedido anterior mandava parar.
+- Teste 3 (6.3 Astra, pedido detalhado com `editing-videos`) saiu em `saida/reels/2026-12-31-teste-codex-3/reel-codex.mp4`; o Codex deixa `renderizar.cmd` para gerar fora da caixa. Nada publicado.
+- Para os próximos: pedir história, movimento e efeitos explicitamente, e gerar o vídeo fora da caixa (comando na pasta ou o Claude).
+
 ## 2026-12-31 (0h55) - 2º teste do Codex usou o HyperFrames, mas não gerou o vídeo (chat geral)
 - No Codex, o Chrome fechava na captura e o Edge estourava o tempo. A mesma composição renderizou aqui em 21 s (`saida/reels/2026-12-31-teste-codex-2/reel-codex.mp4`), então o problema é o ambiente do Codex (causa exata não confirmada).
 - Saída por ora: o Codex monta a composição e o Claude renderiza. Nada publicado.
