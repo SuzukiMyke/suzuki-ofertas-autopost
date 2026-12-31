@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (1h40) - Skill de edição com sons CC0 instalada no Claude e no Codex (dono; chat geral)
+- `editing-videos` (kmilo93sd/agent-video-editor, MIT, commit 8e32c0a): 128 sons/músicas CC0 (segundo o autor) e regras de corte e áudio. Só no PC, em `~/.claude/skills` e `~/.codex/skills`.
+- Programas lidos antes: sem envio de dados nas buscas; removidos `gen-voice.mjs` e `gen-illustrations.mjs` (APIs pagas). Música em Reel continua dependendo da aprovação do dono.
+
 ## 2026-12-31 (1h15) - Skills HyperFrames instaladas no Codex e 2º Reel de teste (dono; chat geral)
 - Copiadas `hyperframes`, `hyperframes-cli`, `hyperframes-registry` e `media-use` para `~/.codex/skills`. O 1º teste não as usou (fez renderizador próprio).
 - Chat "Executar pedido com Hyperframes" (6.3 Astra, Leve) em andamento; pedido em `saida/reels/2026-12-31-teste-codex-2/PEDIDO.md`. Só teste.
