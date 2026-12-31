@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (13h) - Reel do copo aprovado pelo dono; preço do Mercado Livre conferido pelo robô (chat dos Reels)
+- O dono aprovou o vídeo do copo térmico na cozinha (R$ 48,99). Prévia no Telegram para segunda, 04/01, 19h (`2027-01-04-reel`); só publica com o toque em Aprovar e se o preço bater na hora.
+- `postar_reel.py` só conferia preço na Shopee. Agora link `meli.la` é conferido na página do próprio link, na prévia e na hora de publicar, e a DM leva o nome do produto (PR 318).
+- O Reel do suporte de notebook saiu hoje às 11h. O Muse foi avisado e confirmou a segunda às 19h reservada; a sexta continua com ele.
+- Espera o dono: tocar em Aprovar; dizer se a parafusadeira também vai (pronta, sem data).
+
 ## 2026-12-31 (tarde) - 2 Reels de teste com mundos próprios (dono; chat dos Reels)
 - Parafusadeira numa oficina, com parafusos de rosto (19,6 s): pronta e enviada; o dono disse que a ideia "parece que ficou bom".
 - Copo térmico: deserto e cidade em miniatura reprovados. De três ideias novas (cozinha, café, neve) o dono escolheu a cozinha: canecas com rosto, preço no jogo dos copinhos e QUERO saindo pelo canudo (21,4 s).
