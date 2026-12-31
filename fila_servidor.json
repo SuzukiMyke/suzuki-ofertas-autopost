@@ -412,5 +412,27 @@
   "pedido_por": "chat dos carrosseis: rejeitado pelo dono",
   "saida": "térmica' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'fone de ouvido' ignorada: Amazon: falha na busca (HTTPError)\n[amazon] busca 'ferramentas' ignorada: Amazon: falha na busca (HTTPError)\nPrévia enviada ao dono. Carrossel 2026-12-30-carrossel-10h com 6 produtos aguardando aprovação.",
   "terminado": "2026-12-30T20:43:54"
+ },
+ {
+  "id": "gerar-10h-3112",
+  "args": [
+   "--turno",
+   "10h",
+   "--hora",
+   "10"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-30",
+  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa"
+ },
+ {
+  "id": "gerar-18h-3112",
+  "args": [
+   "--hora",
+   "18"
+  ],
+  "status": "pendente",
+  "criado": "2026-12-30",
+  "pedido_por": "chat dos carrosseis: rotina das 21h07 sem previa"
  }
 ]
