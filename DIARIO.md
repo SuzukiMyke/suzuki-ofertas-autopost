@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h10) - Reel de teste também no Codex (pedido do dono; chat geral)
+- Chat novo no Codex (app ChatGPT, projeto SuzukiOfertas-Autopost, "Leia e execute quadros parados"), GPT-6.3 Astra em "Leve", em andamento. Ele mostra 4 quadros antes de animar.
+- Pedido em `saida/reels/2026-12-31-teste-codex/PEDIDO.md` (fora do git): mesmo produto e mesma voz do Muse, skills HyperFrames de `~/.claude/skills`; só teste, sem publicar, agendar nem mexer no git.
+
 ## 2026-12-31 (0h05) - Reel do suporte marcado para hoje, 31/12, às 11h (dono; chat dos Reels)
 - O dono mandou publicar de manhã. Marcado às 11h porque o carrossel das 10h já está aprovado. Prévia pedida pela fila (`2026-12-31-reel`, R$ 19,98); só sai com o Aprovar no Telegram.
 - Voz do Muse: o dono confirmou na conversa dele que achou e que é gratuita. O Muse cancelou o suporte dele de sexta; falta combinar o que entra no lugar.
