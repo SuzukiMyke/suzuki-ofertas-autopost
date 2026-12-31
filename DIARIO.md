@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h05) - Reel do suporte marcado para hoje, 31/12, às 11h (dono; chat dos Reels)
+- O dono mandou publicar de manhã. Marcado às 11h porque o carrossel das 10h já está aprovado. Prévia pedida pela fila (`2026-12-31-reel`, R$ 19,98); só sai com o Aprovar no Telegram.
+- Voz do Muse: o dono confirmou na conversa dele que achou e que é gratuita. O Muse cancelou o suporte dele de sexta; falta combinar o que entra no lugar.
+- Atenção: a prévia antiga de 28/12 (mesmo produto, R$ 19,99) segue "aguardando" no Telegram. O dono deve cancelar essa.
+
 ## 2026-12-31 (0h) - Reel de teste do suporte com a voz do Muse (dono; chat dos Reels)
 - O dono reprovou as vozes grátis locais (Kokoro e Piper) e escolheu a do Muse. Ele autorizou baixar sempre os áudios que o Muse gravar. O Muse grava a narração de graça e o Claude sincroniza as cenas.
 - Prévia enviada: 23 s, R$ 19,98, em `saida/reels/2026-12-30-teste-hyperframes/reel-voz-muse.mp4` (fora do git). Nada agendado nem publicado.
