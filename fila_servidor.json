@@ -459,8 +459,10 @@
    "--id",
    "2027-01-04-reel"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-31",
-  "pedido_por": "chat dos Reels: dono aprovou o video"
+  "pedido_por": "chat dos Reels: dono aprovou o video",
+  "saida": "prévia do Reel 2027-01-04-reel enviada | Se nada mudar, NÃO publico: o link da Shopee não leva a um produto (cupom ou loja?).",
+  "terminado": "2026-12-31T13:16:48"
  }
 ]
