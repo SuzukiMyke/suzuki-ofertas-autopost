@@ -5,7 +5,7 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 
 ## 2026-12-31 (manhã) - Reels não podem repetir o layout (dono; chat dos Reels)
 - Dono reprovou "a moça sentada de novo" nos testes da parafusadeira e do copo. Regra nova em `conhecimento/padrao-de-excelencia-reels.md`: cada Reel com personagem, cenário, câmera, revelação do preço e final próprios.
-- Ideias novas em imagens de teste: parafusadeira numa oficina com parafusos que têm rosto; copo num deserto com cactos com sede. Os dois vídeos antigos não serão publicados.
+- Ideias novas em imagens de teste: parafusadeira numa oficina com parafusos que têm rosto; copo num deserto com cactos com sede. Os dois vídeos com a boneca ficam parados.
 - Nada publicado nem agendado. Espera o dono: aprovar as imagens antes de animar.
 
 ## 2026-12-31 (9h) - Pedido detalhado virou regra; 2 Reels de teste novos (dono; chat dos Reels)
