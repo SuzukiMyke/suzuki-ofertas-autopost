@@ -59,3 +59,31 @@ def test_reel_ganha_a_trava_de_seguidor_na_primeira_linha():
     assert nova == "Segue o perfil e comenta QUERO pra DM chegar 📩\n\nChuta quanto custa? 👀\nFone por R$ 22,99\nPreço sujeito a alteração"
     assert com_trava(nova) == nova
     assert com_trava("Três achados\nComenta QUERO + o número").startswith("Segue o perfil e comenta QUERO + o número pra DM chegar 📩")
+
+
+def test_reel_publicado_manda_dm_com_botao_de_copiar(monkeypatch):
+    enviados = []
+    monkeypatch.setenv("TELEGRAM_DONO_CHAT_ID", "1")
+    monkeypatch.setattr(postar_reel.shopee, "converter", lambda link: {"nome": "Suporte para notebook", "preco": 19.98})
+    monkeypatch.setattr(ap.tg, "_chamar", lambda metodo, dados, arquivos=None: enviados.append(dados))
+    ap._enviar_dm({"link": "https://s.shopee.com.br/abc"})
+    assert "https://s.shopee.com.br/abc" in enviados[0]["text"]
+    assert "copy_text" in enviados[0]["reply_markup"]
+
+
+def test_dm_do_reel_sai_mesmo_sem_nome(monkeypatch):
+    enviados = []
+    def cai(link):
+        raise RuntimeError("api fora")
+    monkeypatch.setattr(postar_reel.shopee, "converter", cai)
+    monkeypatch.setattr(ap.tg, "enviar_dm_reel", enviados.append)
+    ap._enviar_dm({"link": "https://s.shopee.com.br/abc"})
+    assert enviados == [{"nome": "produto do Reel", "link_afiliado": "https://s.shopee.com.br/abc"}]
+
+
+def test_dm_do_reel_com_nome_comprido_ainda_tem_botao(monkeypatch):
+    enviados = []
+    monkeypatch.setenv("TELEGRAM_DONO_CHAT_ID", "1")
+    monkeypatch.setattr(ap.tg, "_chamar", lambda metodo, dados, arquivos=None: enviados.append(dados))
+    ap.tg.enviar_dm_reel({"nome": "Supercalifragilistico " * 15, "link_afiliado": "https://s.shopee.com.br/abc"})
+    assert "copy_text" in enviados[0]["reply_markup"]

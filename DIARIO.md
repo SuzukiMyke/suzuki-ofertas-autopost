@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h20) - Todo Reel publicado manda o botão "Copiar DM" (pedido do dono; chat geral)
+- Depois de publicar, o bot manda ao dono a DM pronta com botão de copiar. Passo de aprovação sem mudança. Testes passando.
+- Dono perguntou sobre responder comentários e mandar a DM automaticamente: a estudar (API da Meta), nada ativado.
+
 ## 2026-12-31 (0h10) - Reel de teste também no Codex (pedido do dono; chat geral)
 - Chat novo no Codex (app ChatGPT, projeto SuzukiOfertas-Autopost, "Leia e execute quadros parados"), GPT-6.3 Astra em "Leve", em andamento. Ele mostra 4 quadros antes de animar.
 - Pedido em `saida/reels/2026-12-31-teste-codex/PEDIDO.md` (fora do git): mesmo produto e mesma voz do Muse, skills HyperFrames de `~/.claude/skills`; só teste, sem publicar, agendar nem mexer no git.
