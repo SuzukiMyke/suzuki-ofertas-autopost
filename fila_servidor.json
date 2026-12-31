@@ -472,8 +472,10 @@
    "--id",
    "2027-01-04-reel"
   ],
-  "status": "pendente",
+  "status": "erro",
   "criado": "2026-12-31",
-  "pedido_por": "chat dos Reels: repetir com o codigo novo (preco do Mercado Livre)"
+  "pedido_por": "chat dos Reels: repetir com o codigo novo (preco do Mercado Livre)",
+  "saida": "s.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['git', '-c', 'user.name=autopost', '-c', 'user.email=autopost@users.noreply.github.com', 'commit', '-m', 'Reel 2027-01-04-reel aguardando aprovação']' returned non-zero exit status 1.",
+  "terminado": "2026-12-31T13:25:04"
  }
 ]
