@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (19h) - Primeiro teste da skill `roteiro-reel` em vídeo (dono; chat dos Reels)
+- O dono pediu para passar a usar a skill nos roteiros, sempre em animação, e testar com os mesmos produtos já aprovados.
+- Feitos 2 Reels de teste em 3D, sem gasto: copo "O café com frio" (22 s, R$ 48,99) e parafusadeira "Pronto-socorro dos móveis" (21,6 s, R$ 50,99). Preços conferidos na loja às 17h57; voz do Muse. Arquivos só no PC do dono, em `saida/reels/2026-12-31-novos/`.
+- Nada agendado com eles. A segunda, 04/01, 19h continua com o copo na cozinha, à espera do toque em Aprovar. Espera o dono: dizer o que achou dos dois testes.
+
 ## 2026-12-31 (tarde) - Dono reprovou misturar pessoa real com animação (chat dos Reels)
 - A versão com o Flow (pessoa, animação, pessoa, animação) ficou estranha. Decisão do dono: manter tudo em animação. Regra na skill `roteiro-reel`: um estilo só por Reel.
 - Segunda, 04/01, 19h segue com a versão toda em animação (`2027-01-04-reel`), que ele já tinha aprovado em vídeo. Falta o toque em Aprovar no Telegram.
