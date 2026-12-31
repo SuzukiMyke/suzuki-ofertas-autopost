@@ -55,13 +55,12 @@ def responder(comentario_id: str, texto: str):
 
 
 def mandar_dm(comentario_id: str, texto: str):
-    """Mensagem privada ao autor do comentário. Exige o token da Página, obtido com o token do sistema."""
+    """Mensagem privada ao autor do comentário. Usa o token da Página quando existe; senão o próprio token do sistema."""
     uid = os.environ["INSTAGRAM_USER_ID"]
     paginas = instagram._chamar("GET", "me/accounts", fields="access_token,instagram_business_account").get("data", [])
     token = next((p["access_token"] for p in paginas
                   if (p.get("instagram_business_account") or {}).get("id") == uid), None)
-    if not token:
-        raise RuntimeError("Página do Instagram não encontrada na chave")
+    token = token or os.environ["INSTAGRAM_TOKEN"]
     r = requests.post(f"{instagram.BASE}/{uid}/messages", headers={"Authorization": f"Bearer {token}"}, timeout=60,
                       json={"recipient": {"comment_id": comentario_id}, "message": {"text": texto}})
     if r.status_code != 200:
