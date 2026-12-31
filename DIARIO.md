@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (manhã) - Reels não podem repetir o layout (dono; chat dos Reels)
+- Dono reprovou "a moça sentada de novo" nos testes da parafusadeira e do copo. Regra nova em `conhecimento/padrao-de-excelencia-reels.md`: cada Reel com personagem, cenário, câmera, revelação do preço e final próprios.
+- Ideias novas em imagens de teste: parafusadeira numa oficina com parafusos que têm rosto; copo num deserto com cactos com sede. Os dois vídeos com a boneca ficam parados.
+- Nada publicado nem agendado. Espera o dono: aprovar as imagens antes de animar.
+
 ## 2026-12-31 (9h) - Pedido detalhado virou regra; 2 Reels de teste novos (dono; chat dos Reels)
 - Dono gostou do vídeo do teste no esforço máximo e tornou regra o pedido detalhado cena a cena antes de todo Reel (`conhecimento/padrao-de-excelencia-reels.md`).
 - Feitos com a mesma boneca 3D e a voz do Muse, produtos do canal conferidos hoje na loja: parafusadeira Gemtork 12V (R$ 50,99, post 11621) e copo térmico 1,2 L (R$ 48,99, post 11640). Imagem 3D gerada em 12 a 13 minutos cada, em vez de 3h30. Arquivos em `saida/reels/2026-12-31-novos/` (só no PC).
