@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (9h) - Pedido detalhado virou regra; 2 Reels de teste novos (dono; chat dos Reels)
+- Dono gostou do vídeo do teste no esforço máximo e tornou regra o pedido detalhado cena a cena antes de todo Reel (`conhecimento/padrao-de-excelencia-reels.md`).
+- Feitos com a mesma boneca 3D e a voz do Muse, produtos do canal conferidos hoje na loja: parafusadeira Gemtork 12V (R$ 50,99, post 11621) e copo térmico 1,2 L (R$ 48,99, post 11640). Imagem 3D gerada em 12 a 13 minutos cada, em vez de 3h30. Arquivos em `saida/reels/2026-12-31-novos/` (só no PC).
+- O link do mini compressor (post 11593) não abre mais o produto; ficou fora.
+- Nada publicado nem agendado. Espera o dono: assistir e dizer se quer publicar.
+
 ## 31/12/2026 (madrugada) - local: teste do Reel no esforço máximo
 - Claude no esforço máximo fez o mesmo Reel do suporte (pasta `saida/reels/2026-12-31-teste-claude-max/`): visual melhor, mas cerca de 3h30 (quase tudo render 3D) e muito uso. Pescoço sem defeito nos quadros conferidos; áudio não foi ouvido.
 - Só teste: nada publicado. A pedido do dono, o PC foi desligado ao terminar; o servidor segue sozinho.
