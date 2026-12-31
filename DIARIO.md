@@ -5,6 +5,7 @@ Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de toke
 
 ## 30/12/2026: 2 vídeos novos estudados (chat de estudo)
 - Nota `conhecimento/2026-12-30-direcao-de-animacao-e-antes-depois.md`: luz no produto, movimento suave, som em cada entrada, contador no listão. Nada enviado ao Muse ainda.
+
 ## 2026-12-30 (noite, chat dos carrosséis): prévias de 31/12
 - A rotina das 21h07 não tinha gerado nada às 22h33 (causa não apurada); pedidas pela fila. 10h saiu (beleza); 18h não fechou 6 produtos (Amazon com HTTPError nas buscas).
 - Na das 10h o kit de frascos de viagem repete o de 14/12: "kit viagem" agora fica 30 dias sem repetir. Pendente: dono rejeitar a das 10h e renovar o login do Claude no servidor.
