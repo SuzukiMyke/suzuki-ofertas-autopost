@@ -11,10 +11,13 @@ Nenhum Reel começa sem o pedido escrito, seja Claude, Muse ou Codex. Além do m
 - **3 ganchos pensados** e por que um ganhou. O gancho é uma ação que se entende sem som.
 - **Defeitos a evitar**, começando pelos já reprovados.
 
-## Estilo que o dono aprovou (31/12/2026: "o vídeo todo em si ficou bom")
-Boneca 3D de moletom amarelo vivendo o problema na mesa; o produto real cai na mesa e o fundo muda de cor; produto no pedestal com palavra
-gigante 3D atrás; "R$ ??" que vira o preço; ela digita QUERO no notebook. O mesmo visual sai em minutos com menos passadas de luz (12 a 14)
-em 810x1440, ampliado para 1080x1920.
+## REGRA: cada Reel com ideia e visual próprios (dono, 31/12/2026: "tem tanta coisa que dá pra fazer")
+O dono reprovou repetir "a moça sentada" nos Reels da parafusadeira e do copo. O que ele aprovou no primeiro vídeo foi o acabamento
+(luz 3D, movimento, humor), não um molde para copiar. O cenário nasce do produto. Antes de montar, comparar com os 3 últimos Reels e
+**não repetir**: personagem, cenário, cores de fundo, ângulo da câmera, jeito de revelar o preço e cena final. Ficam iguais só a logo,
+o produto real, o texto do CTA e o aviso de preço. Teste rápido: folhas de quadros lado a lado; se parecerem o mesmo vídeo, refazer.
+- Já usados: boneca de moletom amarelo na mesa; produto em pedestal redondo; "R$ ??" em fundo vermelho com confete; QUERO no notebook.
+- Render rápido: 12 a 14 passadas de luz em 810x1440, ampliado para 1080x1920.
 
 ## Esforço do modelo (dono, 31/12/2026)
 Não usar Extra alto nem máximo para vídeo (gasta muito o limite). Esforço menor com pedido muito mais detalhado:
