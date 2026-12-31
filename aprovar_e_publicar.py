@@ -52,7 +52,7 @@ def deve_postar_no_canal(o: dict) -> bool:
     return not (o.get("fonte") == "canal" or o.get("ja_no_canal"))
 
 
-ESPERA_PRECO = timedelta(hours=2)   # Reel: por quanto tempo insiste se a API da Shopee estiver fora
+ESPERA_PRECO = timedelta(hours=2)   # Reel: por quanto tempo insiste se a loja estiver fora
 
 
 def _liberar_reel(ag, agora) -> bool:
@@ -63,7 +63,7 @@ def _liberar_reel(ag, agora) -> bool:
         if agora - datetime.fromisoformat(ag["data_post"]) < ESPERA_PRECO:
             print(f"[reel] preço não conferido ({type(e).__name__}); tento de novo", flush=True)
             return False
-        motivo = "não consegui conferir o preço na Shopee por 2 horas"
+        motivo = "não consegui conferir o preço na loja por 2 horas"
     if motivo:
         ag["status"] = "falhou"
         pl.salvar_dados({pl.caminho_agenda(ag["id"]): ag}, f"Reel {ag['id']} não publicado")
@@ -75,7 +75,7 @@ def _liberar_reel(ag, agora) -> bool:
 def _enviar_dm(ag):
     """A DM de quem comentar QUERO no Reel; sem o nome do produto, sai genérica em vez de não sair."""
     try:
-        oferta = postar_reel.shopee.converter(ag["link"])
+        oferta = postar_reel.oferta_do_link(ag["link"])
     except Exception:
         oferta = {}
     if not (oferta.get("nome") or "").strip():
