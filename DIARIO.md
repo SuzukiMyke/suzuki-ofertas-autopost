@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (0h) - Reel de teste do suporte com a voz do Muse (dono; chat dos Reels)
+- O dono reprovou as vozes grátis locais (Kokoro e Piper) e escolheu a do Muse. Ele autorizou baixar sempre os áudios que o Muse gravar. O Muse grava a narração de graça e o Claude sincroniza as cenas.
+- Prévia enviada: 23 s, R$ 19,98, em `saida/reels/2026-12-30-teste-hyperframes/reel-voz-muse.mp4` (fora do git). Nada agendado nem publicado.
+- O Muse diz não saber se a voz pode ser usada em conteúdo comercial e não tem termos para mostrar.
+- Pendente (dono): aprovar o vídeo; dizer se sexta sai este ou o do Muse.
+
 ## 2026-12-30 (23h55) - Dono gostou do Reel de teste do Claude; falta a voz (chat dos Reels)
 - Aprovou o estilo (HyperFrames, suporte de notebook) e pediu só para trocar a voz (a reprovada: Kokoro `pm_alex`). Enviadas 3 opções grátis: `pf_dora`, Piper `cadu` e `pm_santa`.
 - Muse avisado. A voz dele que o dono aprovou em 28/12 é interna (`avocado_v2:vdc_11859_pt_br`), grátis lá; ele já gravou a narração deste Reel no chat. Uso comercial não respondido.
