@@ -446,8 +446,10 @@
    "--id",
    "2026-12-31-reel"
   ],
-  "status": "pendente",
+  "status": "feito",
   "criado": "2026-12-31",
-  "pedido_por": "chat dos Reels: dono pediu para a manha"
+  "pedido_por": "chat dos Reels: dono pediu para a manha",
+  "saida": "prévia do Reel 2026-12-31-reel enviada | preço e vídeo ok",
+  "terminado": "2026-12-31T00:04:12"
  }
 ]
