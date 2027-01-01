@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2026-12-31 (23h40) - Ponte Telegram-WhatsApp caiu às 22h16 e foi religada (chat geral)
+- O WhatsApp saiu da conta (`WHATSAPP_MOTIVO_SAIDA`: postLogout=1, motivo vazio). Antes: queda de conexão (21h48), Telegram 429 e reinício (22h14), timeouts. Causa não provada.
+- Sem a sessão, o contêiner reiniciava a cada 5 min. O dono leu o QR novo; ponte ativa e canal validado. Nenhuma oferta chegou ao canal no período (fonte e fila no mesmo post).
+- Aberto o QR por `session-check.cjs --qr`, parar antes o contêiner com `docker stop` (as aspas do `sh -c` se perdem no PowerShell 5.1).
+
 ## 2026-12-31 (19h) - Primeiro teste da skill `roteiro-reel` em vídeo (dono; chat dos Reels)
 - O dono pediu para passar a usar a skill nos roteiros, sempre em animação, e testar com os mesmos produtos já aprovados.
 - Feitos 2 Reels de teste em 3D, sem gasto: copo "O café com frio" (22 s, R$ 48,99) e parafusadeira "Pronto-socorro dos móveis" (21,6 s, R$ 50,99). Preços conferidos na loja às 17h57; voz do Muse. Arquivos só no PC do dono, em `saida/reels/2026-12-31-novos/`.
