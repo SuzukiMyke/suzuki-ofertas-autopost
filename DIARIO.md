@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 (14h) - Reel de segunda trocado pela versão sem preço (dono; chat dos Reels)
+- `2027-01-04-reel` voltou a `aguardando`: copo na cozinha, 20 s, sem valor no vídeo; no lugar do preço, "QUANTO? / TÁ NA LEGENDA!". Fala nova do Muse, sem custo. Crítico: 8 ou mais em tudo, depois de uma correção. Primeiro Reel com `{preco}` na legenda.
+- O preço do copo oscila: R$ 48,99 ao meio-dia, R$ 63,99 às 13h15 e R$ 48,99 às 14h. A trava dos 10% conta a partir de R$ 48,99: se estiver a R$ 63,99 na segunda às 19h, não sai e o servidor avisa.
+- Espera o dono: Aprovar a prévia nova no Telegram (a aprovação antiga foi retirada).
+- O Muse tem 5 vídeos prontos sem publicar (prateleira, multivitamínico, kit de óleo, desk pad, formas de airfryer), todos com preço no vídeo; o dono ainda não decidiu o que fazer com eles.
+
 ## 2027-01-02 - Vídeo das skills do Muse estudado (chat de estudo)
 - Nada instalado: o Muse já não monta vídeos; nota `conhecimento/2027-01-02-skills-muse-e-modelo-visual.md`.
 - Aproveitável nos Reels: o modelo visual do vídeo (objeto 3D por item, título curto, cartão, abre e fecha no mesmo objeto). Avisado ao chat dos Reels.
