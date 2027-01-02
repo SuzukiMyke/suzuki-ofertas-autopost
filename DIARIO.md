@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 - Guia de táticas de Reels (pedido do dono; chat de estudo)
+- `conhecimento/guia-taticas-reels.md`: gancho, ritmo, texto junto da fala, área segura e fechamento, com números de criadores. Nada enviado aos Reels ainda.
+
 ## 2027-01-02 - 1 vídeo novo estudado (chat de estudo)
 - Anúncio de curso; nota `conhecimento/2027-01-02-anuncio-curso-ritmo-e-cartoes.md`: pergunta-gancho, troca de imagem, o citado aparece na tela, tela final limpa. Nada enviado aos Reels.
 
