@@ -14,7 +14,7 @@ O Claude lê a conversa em https://muse.ai/ antes de mexer em Reel ou Story e an
 ## Regras do dono para os Reels
 - Desde 02/01/2027 o preço não aparece no vídeo nem na fala: fica só na legenda (`{preco}` em `reels/<id>.json`; o servidor preenche ao publicar), que termina com uma pergunta de opinião.
 - Nada é publicado sem a aprovação do dono.
-- 3 Reels por semana: segunda, quarta e sexta, 19h.
+- Pelo menos 1 Reel por dia, 19h, sem repetir produto (dono, 02/01/2027; antes eram 3 por semana). Lista em `reels-produtos-usados.md`.
 - Vídeo só da foto exata do anúncio do link; só publica se o link existir e o preço bater no dia. Preço do dia, sem inventar característica.
 - Produtos relacionados no mesmo vídeo e no mesmo patamar de preço (o mais caro até 5x o mais barato). "Achado" só até R$ 100; acima disso, "oferta".
 - Texto inteiro dentro do quadro; voz junto com a imagem.

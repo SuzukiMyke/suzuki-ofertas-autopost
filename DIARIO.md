@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 (tarde) - Um Reel por dia, sem repetir produto (dono; chat dos Reels)
+- O dono quer pelo menos 1 Reel por dia e reprovou repetir produto. Lista do que já foi usado: `conhecimento/reels-produtos-usados.md`.
+- Dono aprovou o copo de segunda (04/01, 19h) no Telegram.
+- Candidatos tirados do canal, com link e preço conferidos hoje: pipoqueira, luminária de emergência, mini compressor, lixeira automática, espremedor de laranja e pato comedouro. Cozedor de ovos fora: subiu de R$ 35,00 para R$ 51,40.
+
 ## 2027-01-02 - Arco de roteiro testado contra 5 virais (pedido do dono; chat de estudo)
 - `conhecimento/2027-01-02-arco-de-picos-testado.md`: abrir forte vale (4 de 5); picos com respiro é um desenho, não regra (3 de 5); os números do vídeo não se confirmam.
 - Gasto: 60 créditos do plano gratuito do vidIQ (restam 110), sem custo em dinheiro. Enviado ao chat dos Reels.
