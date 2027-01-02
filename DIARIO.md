@@ -3,6 +3,9 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 - 1 vídeo novo estudado (chat de estudo)
+- Anúncio de curso; nota `conhecimento/2027-01-02-anuncio-curso-ritmo-e-cartoes.md`: pergunta-gancho, troca de imagem, o citado aparece na tela, tela final limpa. Nada enviado aos Reels.
+
 ## 2026-12-31 (23h40) - Ponte Telegram-WhatsApp caiu às 22h16 e foi religada (chat geral)
 - O WhatsApp saiu da conta (`WHATSAPP_MOTIVO_SAIDA`: postLogout=1, motivo vazio). Antes: queda de conexão (21h48), Telegram 429 e reinício (22h14), timeouts. Causa não provada.
 - Sem a sessão, o contêiner reiniciava a cada 5 min. O dono leu o QR novo; ponte ativa e canal validado. Nenhuma oferta chegou ao canal no período (fonte e fila no mesmo post).
