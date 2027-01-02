@@ -3,6 +3,12 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 (13h) - Agente crítico nos Reels; copo da segunda com preço mudado (dono; chat dos Reels)
+- Regra do dono: antes de toda prévia de Reel, um agente que não montou o vídeo dá notas de 0 a 10 pelo padrão e pelo guia de táticas; abaixo de 8, refazer.
+- Passaram pelo crítico os 4 Reels prontos e nenhum foi aprovado de primeira. O copo na cozinha foi corrigido (palavras na tela por mais tempo, marca livre, textos na área segura, recorte liso) e ficou com 8 ou mais em tudo. Os outros três seguem com defeitos, sem conserto pedido.
+- Preços mudaram hoje: copo de R$ 48,99 para R$ 63,99; parafusadeira de R$ 50,99 para R$ 60,00. Os vídeos mostram os preços antigos: não publicar sem trocar.
+- O `2027-01-04-reel` (aprovado, versão antiga, R$ 48,99) só sai segunda às 19h se o preço voltar; se não, o servidor barra e avisa. O dono decidiu esperar o preço voltar. A versão corrigida está só no PC dele (`reel-copo-cozinha-v2-celular.mp4`) e precisa de Aprovar para entrar no lugar.
+
 ## 2027-01-02 - Guia de táticas de Reels (pedido do dono; chat de estudo)
 - `conhecimento/guia-taticas-reels.md`: gancho, ritmo, texto junto da fala, área segura e fechamento, com números de criadores. Nada enviado aos Reels ainda.
 
