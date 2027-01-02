@@ -3,7 +3,9 @@
 Uso (no servidor, pela fila): python postar_reel.py --id 2026-12-23-reel
 Entrada na branch de dados: reels/<id>.json = {"data_post", "legenda", "link", "preco", "lembrete"} e reels/<id>.mp4.
 Antes de mandar a prévia, confere o preço do link na API e testa se o Instagram aceita o vídeo (cria o container, NÃO publica).
-Com o toque em Aprovar, `aprovar_e_publicar.py` publica na hora marcada, só se o link existir e o preço ainda bater."""
+Com o toque em Aprovar, `aprovar_e_publicar.py` publica na hora marcada, só se o link existir e o preço ainda bater.
+Preço só na legenda (dono, 02/01/2027): se a legenda tiver a marca {preco}, o vídeo não diz o valor e o servidor escreve o preço
+do momento ao publicar; se subir mais de 10% desde a prévia (ou cair a menos da metade, sinal de leitura errada), não publica e avisa."""
 import argparse
 from datetime import datetime
 from pathlib import Path
@@ -27,6 +29,29 @@ def oferta_do_link(link: str) -> dict:
         return shopee.converter(link)
     o = mercadolivre.ler_pagina(mercadolivre._pagina(link))
     return {**o, "nome": o["titulo"]}
+
+
+MARCA = "{preco}"
+ALTA_MAXIMA, QUEDA_MAXIMA = 1.10, 0.5
+
+
+def reais(valor: float) -> str:
+    return "R$ " + f"{valor:,.2f}".translate(str.maketrans(",.", ".,"))
+
+
+def preco_para_legenda(link: str, base: float | None = None) -> tuple[float | None, str | None]:
+    """(preço de agora, None) se dá para publicar; senão (None, motivo). `base`: preço que o dono viu na prévia. Erro de rede/API levanta exceção."""
+    try:
+        atual = oferta_do_link(link).get("preco")
+    except ValueError as e:
+        return None, str(e)
+    if atual is None:
+        return None, "o produto saiu da vitrine de afiliados (sem preço oficial)"
+    if base and atual > base * ALTA_MAXIMA + 0.001:
+        return None, f"o preço subiu mais de 10%: era {reais(base)} na prévia e agora é {reais(atual)}"
+    if base and atual < base * QUEDA_MAXIMA:
+        return None, f"o preço caiu a menos da metade ({reais(base)} para {reais(atual)}); confira se a loja está certa"
+    return atual, None
 
 
 def problema_de_preco(link: str, preco: float) -> str | None:
@@ -61,19 +86,26 @@ def gerar(id_post: str) -> str:
     video = pl.baixar_dados(f"reels/{id_post}.mp4", TMP / f"{id_post}.mp4")
     url = pl.url_publica(f"reels/{id_post}.mp4")
     avisos = []
-    legenda = com_trava(spec["legenda"])
+    modelo, preco = com_trava(spec["legenda"]), spec["preco"]
     try:
-        motivo = problema_de_preco(spec["link"], spec["preco"])
+        if MARCA in modelo:
+            atual, motivo = preco_para_legenda(spec["link"])
+            preco = atual or preco   # a trava dos 10% conta a partir do preço desta prévia
+        else:
+            motivo = problema_de_preco(spec["link"], preco)
         if motivo:
             avisos.append(f"Se nada mudar, NÃO publico: {motivo}.")
     except Exception as e:
         avisos.append(f"Não consegui conferir o preço agora ({type(e).__name__}); confiro de novo na hora de publicar.")
+    legenda = modelo.replace(MARCA, reais(preco))
     try:
         instagram.testar_reel(url, legenda)
     except Exception as e:
         avisos.append(f"O Instagram não aceitou o vídeo no teste: {e}")
     ag = {"id": id_post, "tipo": "reel", "status": "aguardando", "url_video": url, "data_post": spec["data_post"],
-          "legenda": legenda, "link": spec["link"], "preco": spec["preco"], "lembrete": f"📌 Comente e fixe no Reel: {legenda.splitlines()[0]}"}
+          "legenda": legenda, "link": spec["link"], "preco": preco, "lembrete": f"📌 Comente e fixe no Reel: {legenda.splitlines()[0]}"}
+    if MARCA in modelo:
+        ag["legenda_modelo"] = modelo
     pl.salvar_dados({pl.caminho_agenda(id_post): ag}, f"Reel {id_post} aguardando aprovação")
     quando = f"{datetime.fromisoformat(spec['data_post']):%d/%m às %H:%M}"
     tg.pedir_aprovacao_reel(id_post, video, quando, legenda, spec["link"], " ".join(avisos))

@@ -30,7 +30,7 @@ cena a cena, o que se mexe, e os defeitos a evitar. Já reprovado: **pescoço do
 3. Escrever 3 ganchos diferentes e escolher o melhor, dizendo por quê.
 4. Mostrar 4 quadros parados ao dono antes de animar.
 5. **Assistir o vídeo pronto** e dar nota de 0 a 10 em: parar o dedo (2 s), clareza sem som, ritmo, produto visível,
-   preço certo, leitura no celular, voz, CTA. Qualquer nota abaixo de 8: corrigir e rever.
+   preço (nenhum valor no vídeo ou na fala; só na legenda), leitura no celular, voz, CTA. Qualquer nota abaixo de 8: corrigir e rever.
 6. Só então mandar a prévia. Nada publica sem o dono aprovar.
 
 ## Pedido (copiar e preencher)
@@ -44,7 +44,8 @@ PERGUNTA EM ABERTO: o que só se descobre no fim
 CENAS: para cada uma: segundos, o que aparece, movimento, texto, fala, som
 ESTILO: produto recortado, uma palavra gigante atrás, cenas ligadas sem corte seco, cores da marca
 ÁUDIO: voz [..], som em cada virada, volume igual do começo ao fim
-FECHO: CTA do CLAUDE.md e "Preço sujeito a alteração"
+FECHO: CTA do CLAUDE.md, sem preço no vídeo
+LEGENDA: trava do CTA, {preco}, "Preço sujeito a alteração" e, no fim, uma pergunta de opinião
 PROIBIDO: inventar função, preço, depoimento ou urgência; copiar vídeo de outro; IA paga sem avisar o custo
 ENTREGA: 4 quadros primeiro; depois o vídeo com as notas do crítico
 ```

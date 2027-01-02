@@ -38,16 +38,16 @@ Das aprovadas, compare duas a duas ("qual eu poria no ar primeiro, e por quê?")
 
 ## 5. Prender até o fim
 - **Escreva primeiro a versão muda**: só com imagem e letras a história fecha.
-- Deixe **uma pergunta aberta** cedo (o preço, ou como o aperto acaba) e responda perto do fim. O gancho não pode entregá-la.
+- Deixe **uma pergunta aberta** cedo (como o aperto acaba; o preço fica só na legenda, `CLAUDE.md`) e responda perto do fim. O gancho não pode entregá-la.
 - Fala curta, uma ideia por frase. Corte tudo que não avança.
 - Final: a última imagem conversa com a primeira (o mesmo objeto ou enquadramento, agora resolvido) para o vídeo rodar de novo,
-  sem tirar o CTA do `CLAUDE.md` nem "Preço sujeito a alteração". Um pedido só.
+  sem tirar o CTA do `CLAUDE.md`. Um pedido só. "Preço sujeito a alteração" vai na legenda, junto do `{preco}`, e ela termina com uma pergunta de opinião.
 
 ## 6. Entrega
 1. A frase da ideia escolhida e por que ganhou das outras duas.
 2. Os 3 ganchos e a ordem.
 3. Tabela cena a cena: tempo | o que aparece | o que se mexe | letra na tela | fala | som | **o que muda**.
-4. Conferência: fatos só da lista? mudo dá para entender? parecido com algum Reel anterior? CTA e aviso de preço?
+4. Conferência: fatos só da lista? mudo dá para entender? parecido com algum Reel anterior? CTA? vídeo e fala sem preço?
 
 Depois de publicar, anotar a retenção do Metricool/Instagram ao lado do gancho usado; é o único jeito de saber o que funciona.
 

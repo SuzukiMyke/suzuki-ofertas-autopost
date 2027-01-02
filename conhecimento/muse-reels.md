@@ -12,6 +12,7 @@ Depois de cada ação (criou, agendou, publicou, falhou, mudou preço ou horári
 O Claude lê a conversa em https://muse.ai/ antes de mexer em Reel ou Story e anota o que importa no `DIARIO.md`.
 
 ## Regras do dono para os Reels
+- Desde 02/01/2027 o preço não aparece no vídeo nem na fala: fica só na legenda (`{preco}` em `reels/<id>.json`; o servidor preenche ao publicar), que termina com uma pergunta de opinião.
 - Nada é publicado sem a aprovação do dono.
 - 3 Reels por semana: segunda, quarta e sexta, 19h.
 - Vídeo só da foto exata do anúncio do link; só publica se o link existir e o preço bater no dia. Preço do dia, sem inventar característica.
