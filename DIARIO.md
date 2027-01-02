@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 - Vídeo das skills do Muse estudado (chat de estudo)
+- Nada instalado: o Muse já não monta vídeos; nota `conhecimento/2027-01-02-skills-muse-e-modelo-visual.md`.
+- Aproveitável nos Reels: o modelo visual do vídeo (objeto 3D por item, título curto, cartão, abre e fecha no mesmo objeto). Avisado ao chat dos Reels.
+
 ## 2027-01-02 (tarde) - Reels com preço só na legenda e pergunta no final (dono; chat dos Reels)
 - Motivo: o preço muda e o vídeo pronto se perde (copo e parafusadeira subiram hoje). Agora `{preco}` na legenda vira o valor do momento ao publicar; alta acima de 10% desde a prévia, queda a menos da metade ou produto sem preço: não publica e avisa.
 - Reel sem a marca segue a regra antiga (preço igual ao do vídeo), como o `2027-01-04-reel`. Aprovação não muda.
