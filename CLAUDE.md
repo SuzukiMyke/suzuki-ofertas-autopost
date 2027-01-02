@@ -63,8 +63,9 @@ Todo carrossel tem exatamente 6 produtos, de um tema único. Nunca gerar nem env
 
 - Todo Reel aprovado manda ao dono, logo depois de publicar, a DM pronta com o botão "Copiar mensagem da DM" (dono, 31/12/2026; `aprovar_e_publicar._enviar_dm`).
 
-## Reels são do Muse (decidido pelo dono em 26/12/2026)
-- O Muse (IA da Meta) monta e publica os Reels; o Claude não gera Reel sem o dono pedir e repassa ao Muse os comandos de Reel. Antes de mexer em Reel ou Story, ler a conversa dele. Detalhes: `conhecimento/muse-reels.md`.
+## Vídeos (Reels) são do Claude (decidido pelo dono em 02/01/2027)
+- O Claude monta os Reels até o dono decidir diferente; o Muse (IA da Meta) parou de montar vídeos e desativou a produção diária dele no Flow. Isto substitui a decisão de 26/12/2026.
+- Nada muda na aprovação: todo Reel passa pelo agente crítico (nota 8 ou mais) e só sai com o toque em Aprovar. Ritmo, regras e uso da voz do Muse: `conhecimento/muse-reels.md`.
 
 ## Hermes Agent (decidido pelo dono em 02/12/2026)
 - O trabalho do projeto é feito no Claude Code. O Hermes Agent (instalado no Windows do dono) serve só como ponte para outros modelos

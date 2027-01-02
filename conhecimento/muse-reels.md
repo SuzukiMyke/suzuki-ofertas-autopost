@@ -1,9 +1,10 @@
-# Reels: quem faz é o Muse (decisão do dono em 26/12/2026)
+# Reels: quem faz é o Claude (decisão do dono em 02/01/2027)
 
-O Muse monta e publica os Reels. O Claude não gera Reel sem o dono pedir. Carrosséis (10h e 18h) continuam com o Claude e o servidor.
-Se o dono der um comando de Reel ao Claude, o Claude repassa ao Muse.
+O Claude monta os Reels (chat dos Reels) até o dono decidir diferente. O Muse, que fazia isso desde 26/12/2026, parou de montar vídeos
+e desativou a produção diária dele no Flow. Carrosséis (10h e 18h) continuam com o Claude e o servidor.
+A narração vem sendo gravada pelo Muse, de graça (voz que o dono escolheu em 30/12); ele não disse se isso muda.
 
-## Como o Muse avisa o Claude
+## Como o Muse avisa o Claude (vale para o que ele ainda fizer, como Stories)
 Depois de cada ação (criou, agendou, publicou, falhou, mudou preço ou horário, recebeu ordem nova do dono), o Muse escreve na conversa dele:
 
 `ATUALIZAÇÃO PARA O CLAUDE: data e hora | o que foi feito | produto, preço e link | situação (aguardando / agendado / publicado / falhou) | link do post`
