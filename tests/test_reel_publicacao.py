@@ -106,3 +106,39 @@ def test_reel_do_mercado_livre_confere_o_preco_na_pagina_do_link(monkeypatch):
 def test_pagina_do_mercado_livre_sem_produto_nao_libera(monkeypatch):
     monkeypatch.setattr(postar_reel.mercadolivre, "_pagina", lambda url: "<html></html>")
     assert "sem nome/preço" in postar_reel.problema_de_preco("https://meli.la/abc", 48.99)
+
+
+def _ag_legenda():
+    return {**_ag(), "preco": 50.0, "legenda": "Copo por R$ 50,00", "legenda_modelo": "Copo por {preco}"}
+
+
+def test_preco_so_na_legenda_usa_o_valor_do_momento(monkeypatch):
+    for atual, texto in ((55.0, "Copo por R$ 55,00"), (41.9, "Copo por R$ 41,90")):
+        assert not _preparar(monkeypatch, atual)
+        ag = _ag_legenda()
+        assert ap._liberar_reel(ag, datetime(2026, 12, 23, 19, 0))
+        assert ag["legenda"] == texto
+
+
+def test_preco_na_legenda_barra_alta_acima_de_10_por_cento_queda_absurda_e_produto_sem_preco(monkeypatch):
+    for atual, trecho in ((55.5, "subiu mais de 10%"), (20.0, "menos da metade"), (None, "saiu da vitrine")):
+        avisos = _preparar(monkeypatch, atual)
+        ag = _ag_legenda()
+        assert not ap._liberar_reel(ag, datetime(2026, 12, 23, 19, 0))
+        assert ag["status"] == "falhou" and trecho in avisos[0]
+
+
+def test_previa_mostra_o_preco_de_agora_e_guarda_o_modelo(monkeypatch):
+    salvo, pedido = {}, []
+    spec = {"data_post": "2027-01-06T19:00:00", "link": "https://s.shopee.com.br/x", "preco": 50.0, "legenda": "TV por {preco}"}
+    monkeypatch.setattr(postar_reel.pl, "ler_dados", lambda c, *a, **k: spec if c.startswith("reels/") else None)
+    monkeypatch.setattr(postar_reel.pl, "baixar_dados", lambda *a: "v.mp4")
+    monkeypatch.setattr(postar_reel.pl, "url_publica", lambda c: "https://x/" + c)
+    monkeypatch.setattr(postar_reel.pl, "salvar_dados", lambda d, m: salvo.update(d))
+    monkeypatch.setattr(postar_reel.instagram, "testar_reel", lambda *a: None)
+    monkeypatch.setattr(postar_reel.tg, "pedir_aprovacao_reel", lambda *a: pedido.append(a))
+    monkeypatch.setattr(postar_reel.shopee, "converter", lambda link: {"preco": 1234.5})
+    assert "preço e vídeo ok" in postar_reel.gerar("2027-01-06-reel")
+    ag = next(iter(salvo.values()))
+    assert "R$ 1.234,50" in ag["legenda"] and "{preco}" in ag["legenda_modelo"] and ag["preco"] == 1234.5
+    assert "{preco}" not in pedido[0][3]

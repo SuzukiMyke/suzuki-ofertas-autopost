@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 (tarde) - Reels com preço só na legenda e pergunta no final (dono; chat dos Reels)
+- Motivo: o preço muda e o vídeo pronto se perde (copo e parafusadeira subiram hoje). Agora `{preco}` na legenda vira o valor do momento ao publicar; alta acima de 10% desde a prévia, queda a menos da metade ou produto sem preço: não publica e avisa.
+- Reel sem a marca segue a regra antiga (preço igual ao do vídeo), como o `2027-01-04-reel`. Aprovação não muda.
+- A legenda termina com uma pergunta de opinião; testar em 3 Reels e comparar os comentários.
+
 ## 2027-01-02 (tarde) - Vídeos passam do Muse para o Claude (decisão do dono; chat dos Reels)
 - O Muse para de montar vídeos e desativou a produção diária no Flow. Os Reels ficam com o Claude até o dono decidir diferente. `CLAUDE.md` e `conhecimento/muse-reels.md` atualizados.
 - Ritmo segue seg/qua/sex às 19h, com Aprovar. Quarta (06/01) e sexta (08/01) ainda sem Reel definido aqui.

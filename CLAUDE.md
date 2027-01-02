@@ -66,6 +66,8 @@ Todo carrossel tem exatamente 6 produtos, de um tema único. Nunca gerar nem env
 ## Vídeos (Reels) são do Claude (decidido pelo dono em 02/01/2027)
 - O Claude monta os Reels até o dono decidir diferente; o Muse (IA da Meta) parou de montar vídeos e desativou a produção diária dele no Flow. Isto substitui a decisão de 26/12/2026.
 - Nada muda na aprovação: todo Reel passa pelo agente crítico (nota 8 ou mais) e só sai com o toque em Aprovar. Ritmo, regras e uso da voz do Muse: `conhecimento/muse-reels.md`.
+- **Preço só na legenda do Reel** (dono, 02/01/2027, para poder adiantar vídeos): vídeo e fala sem valor nem "barato"; a legenda leva a marca `{preco}` e o servidor escreve o preço do momento ao publicar. Subiu mais de 10% desde a prévia, ou o produto sumiu: não publica e avisa. Carrossel não muda.
+- A legenda do Reel termina com **uma pergunta de opinião** ligada à história (ex.: "Você é do time que esquece o café na mesa?"). Não entra na fala e não convida a apontar erro: no vídeo o pedido continua um só, seguir e comentar QUERO.
 
 ## Hermes Agent (decidido pelo dono em 02/12/2026)
 - O trabalho do projeto é feito no Claude Code. O Hermes Agent (instalado no Windows do dono) serve só como ponte para outros modelos

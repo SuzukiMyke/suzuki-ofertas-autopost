@@ -56,9 +56,15 @@ ESPERA_PRECO = timedelta(hours=2)   # Reel: por quanto tempo insiste se a loja e
 
 
 def _liberar_reel(ag, agora) -> bool:
-    """Reel só sai se o link existe e o preço bate no momento de publicar (dono, 21/12/2026)."""
+    """Reel só sai se o link existe e o preço bate no momento de publicar (dono, 21/12/2026).
+
+    Com `legenda_modelo` o preço está só na legenda: entra o valor de agora (dono, 02/01/2027)."""
+    modelo, atual = ag.get("legenda_modelo"), None
     try:
-        motivo = postar_reel.problema_de_preco(ag["link"], ag["preco"])
+        if modelo:
+            atual, motivo = postar_reel.preco_para_legenda(ag["link"], ag["preco"])
+        else:
+            motivo = postar_reel.problema_de_preco(ag["link"], ag["preco"])
     except Exception as e:
         if agora - datetime.fromisoformat(ag["data_post"]) < ESPERA_PRECO:
             print(f"[reel] preço não conferido ({type(e).__name__}); tento de novo", flush=True)
@@ -69,6 +75,8 @@ def _liberar_reel(ag, agora) -> bool:
         pl.salvar_dados({pl.caminho_agenda(ag["id"]): ag}, f"Reel {ag['id']} não publicado")
         tg.avisar_dono(f"⚠️ NÃO publiquei o Reel {ag['id']}: {motivo}.")
         return False
+    if modelo:
+        ag["legenda"] = modelo.replace(postar_reel.MARCA, postar_reel.reais(atual))
     return True
 
 
