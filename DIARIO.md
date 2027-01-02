@@ -3,6 +3,11 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 (tarde) - Vídeos passam do Muse para o Claude (decisão do dono; chat dos Reels)
+- O Muse para de montar vídeos e desativou a produção diária no Flow. Os Reels ficam com o Claude até o dono decidir diferente. `CLAUDE.md` e `conhecimento/muse-reels.md` atualizados.
+- Ritmo segue seg/qua/sex às 19h, com Aprovar. Quarta (06/01) e sexta (08/01) ainda sem Reel definido aqui.
+- A confirmar com o dono: se os Stories continuam com o Muse (o recado só fala de vídeos).
+
 ## 2027-01-02 (13h) - Agente crítico nos Reels; copo da segunda com preço mudado (dono; chat dos Reels)
 - Regra do dono: antes de toda prévia de Reel, um agente que não montou o vídeo dá notas de 0 a 10 pelo padrão e pelo guia de táticas; abaixo de 8, refazer.
 - Passaram pelo crítico os 4 Reels prontos e nenhum foi aprovado de primeira. O copo na cozinha foi corrigido (palavras na tela por mais tempo, marca livre, textos na área segura, recorte liso) e ficou com 8 ou mais em tudo. Os outros três seguem com defeitos, sem conserto pedido.
