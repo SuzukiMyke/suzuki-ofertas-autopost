@@ -3,6 +3,10 @@
 Cada sessão (local, nuvem ou servidor) lê este arquivo ao começar e, antes de terminar, escreve uma entrada **no topo** (a mais nova primeiro).
 Regras e formato em `CLAUDE.md` ("Diário"). Repositório público: nada de token, chat_id, IP ou dado pessoal aqui.
 
+## 2027-01-02 - Arco de roteiro testado contra 5 virais (pedido do dono; chat de estudo)
+- `conhecimento/2027-01-02-arco-de-picos-testado.md`: abrir forte vale (4 de 5); picos com respiro é um desenho, não regra (3 de 5); os números do vídeo não se confirmam.
+- Gasto: 60 créditos do plano gratuito do vidIQ (restam 110), sem custo em dinheiro. Enviado ao chat dos Reels.
+
 ## 2027-01-02 (14h) - Reel de segunda trocado pela versão sem preço (dono; chat dos Reels)
 - `2027-01-04-reel` voltou a `aguardando`: copo na cozinha, 20 s, sem valor no vídeo; no lugar do preço, "QUANTO? / TÁ NA LEGENDA!". Fala nova do Muse, sem custo. Crítico: 8 ou mais em tudo, depois de uma correção. Primeiro Reel com `{preco}` na legenda.
 - O preço do copo oscila: R$ 48,99 ao meio-dia, R$ 63,99 às 13h15 e R$ 48,99 às 14h. A trava dos 10% conta a partir de R$ 48,99: se estiver a R$ 63,99 na segunda às 19h, não sai e o servidor avisa.
